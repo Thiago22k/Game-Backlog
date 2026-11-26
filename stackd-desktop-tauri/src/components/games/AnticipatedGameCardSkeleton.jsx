@@ -1,39 +1,39 @@
 const AnticipatedGameCardSkeleton = () => {
     return (
-        <div className="bg-primary-navy-dark rounded-2xl overflow-hidden pointer-events-none">
+        <div className="pointer-events-none overflow-hidden rounded-2xl bg-surface-card">
             {/* Header con Countdown Placeholder */}
-            <div className="h-12 flex items-center justify-between px-4">
+            <div className="flex h-12 items-center justify-between px-4">
                 {/* Countdown Badge Placeholder */}
-                <div className="h-6 w-24 rounded-full bg-gray-700 animate-pulse"></div>
+                <div className="h-6 w-24 animate-pulse rounded-full bg-surface-elevated" />
 
-                {/* IGDB Rating Placeholder (optional in real component, but good to have in skeleton for balance) */}
-                <div className="w-8 h-8 rounded-lg bg-gray-700 animate-pulse"></div>
+                {/* IGDB Rating Placeholder */}
+                <div className="h-8 w-8 animate-pulse rounded-lg bg-surface-elevated" />
             </div>
 
             {/* Artwork Banner Placeholder */}
             <div className="mx-4 mb-8">
-                <div className="w-full h-32 bg-gray-700 rounded-lg animate-pulse"></div>
+                <div className="h-32 w-full animate-pulse rounded-lg bg-surface-elevated" />
             </div>
 
             {/* Cover Circular Placeholder */}
-            <div className="flex justify-center -mt-12 mb-3 relative z-10">
-                <div className="w-24 h-24 rounded-full bg-gray-600 animate-pulse border-4 border-primary-navy-dark"></div>
+            <div className="relative z-10 -mt-12 mb-3 flex justify-center">
+                <div className="h-24 w-24 animate-pulse rounded-full border-4 border-surface-card bg-surface-hover" />
             </div>
 
             {/* Info Placeholder */}
             <div className="px-4 pb-4 text-center">
                 {/* Title Placeholder */}
-                <div className="min-h-[3rem] flex flex-col items-center justify-center gap-2 mb-1">
-                    <div className="w-3/4 h-4 bg-gray-700 rounded animate-pulse"></div>
+                <div className="mb-1 flex min-h-[3rem] flex-col items-center justify-center gap-2">
+                    <div className="h-4 w-3/4 animate-pulse rounded bg-surface-elevated" />
                 </div>
 
                 {/* Genre and Year Placeholder */}
-                <div className="flex justify-center mt-2 mb-3">
-                    <div className="w-1/3 h-3 bg-gray-600 rounded animate-pulse"></div>
+                <div className="mb-3 mt-2 flex justify-center">
+                    <div className="h-3 w-1/3 animate-pulse rounded bg-surface-hover" />
                 </div>
 
                 {/* Wishlist Button Placeholder */}
-                <div className="w-full h-10 rounded-lg bg-gray-700 animate-pulse"></div>
+                <div className="h-10 w-full animate-pulse rounded-lg bg-surface-elevated" />
             </div>
         </div>
     );

@@ -9,6 +9,8 @@ import { Bell, Check, Loader2 } from 'lucide-react';
 import usePageTitle from '../hooks/usePageTitle';
 import SteamIcon from '../assets/steam-icon.svg?react';
 
+const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+
 const relativeTime = (dateStr) => {
     const diff = Date.now() - new Date(dateStr).getTime();
     const mins = Math.floor(diff / 60_000);
@@ -25,20 +27,20 @@ const notifMessage = (notif) => {
     const gameName = notif.metadata?.game_name || notif.metadata?.gameName || 'a game';
 
     if (notif.type === 'LIKED_COLLECTION') {
-        return <><span className="font-semibold text-white">@{actor}</span>{' liked your collection '}<span className="italic">«{colName}»</span></>;
+        return <><span className="font-semibold text-ink-primary">@{actor}</span>{' liked your collection '}<span className="italic">«{colName}»</span></>;
     }
     if (notif.type === 'COMMENTED_COLLECTION') {
         const preview = notif.metadata?.comment_preview;
-        return <><span className="font-semibold text-white">@{actor}</span>{' commented on '}<span className="italic">«{colName}»</span>{preview ? <><br /><span className="text-gray-500 text-sm">"{preview}"</span></> : null}</>;
+        return <><span className="font-semibold text-ink-primary">@{actor}</span>{' commented on '}<span className="italic">«{colName}»</span>{preview ? <><br /><span className="text-ink-muted text-sm">"{preview}"</span></> : null}</>;
     }
     if (notif.type === 'like_review') {
-        return <><span className="font-semibold text-white">@{actor}</span>{' liked your review for '}<span className="italic">«{gameName}»</span></>;
+        return <><span className="font-semibold text-ink-primary">@{actor}</span>{' liked your review for '}<span className="italic">«{gameName}»</span></>;
     }
     if (notif.type === 'comment_review') {
-        return <><span className="font-semibold text-white">@{actor}</span>{' commented on your review for '}<span className="italic">«{gameName}»</span></>;
+        return <><span className="font-semibold text-ink-primary">@{actor}</span>{' commented on your review for '}<span className="italic">«{gameName}»</span></>;
     }
     if (notif.type === 'NEW_FOLLOWER') {
-        return <><span className="font-semibold text-white">@{actor}</span>{' started following you'}</>;
+        return <><span className="font-semibold text-ink-primary">@{actor}</span>{' started following you'}</>;
     }
     if (notif.type === 'STEAM_WISHLIST_SALE') {
         const discount = notif.metadata?.discount_percent;
@@ -46,19 +48,19 @@ const notifMessage = (notif) => {
         const initialPrice = notif.metadata?.initial_formatted;
         return (
             <>
-                <span className="font-semibold text-white">{gameName}</span>
+                <span className="font-semibold text-ink-primary">{gameName}</span>
                 {' from your wishlist is '}
                 <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-xs">
                     -{discount}% off
                 </span>
                 {' on Steam'}
                 {finalPrice ? (
-                    <span className="text-gray-300">
+                    <span className="text-ink-secondary">
                         {' ('}
                         {initialPrice && (
-                            <span className="line-through text-gray-500 mr-1">{initialPrice}</span>
+                            <span className="line-through text-ink-muted mr-1">{initialPrice}</span>
                         )}
-                        <span className="font-semibold text-emerald-400">{finalPrice}</span>
+                        <span className="font-semibold text-status-success">{finalPrice}</span>
                         {')'}
                     </span>
                 ) : null}
@@ -162,29 +164,29 @@ const Notifications = () => {
 
     if (!isAuthenticated) {
         return (
-            <div className="min-h-screen bg-primary-navy">
+            <div className="min-h-screen bg-surface-canvas">
                 <Navbar />
                 <div className="flex justify-center items-center h-[60vh]">
-                    <p className="text-gray-400">Please log in to view notifications.</p>
+                    <p className="text-ink-secondary">Please log in to view notifications.</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-primary-navy font-sans text-gray-200">
+        <div className="min-h-screen bg-surface-canvas font-sans text-ink-secondary">
             <Navbar />
 
             <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 pt-24">
                 {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-4 border-b border-gray-800 gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-4 border-b border-line-subtle gap-4">
                     <div className="flex items-center gap-3">
-                        <div className="p-3 bg-primary-navy-dark rounded-xl border border-gray-800">
-                            <Bell className="w-6 h-6 text-primary-yellow" />
+                        <div className="p-3 bg-surface-card rounded-xl border border-line-subtle">
+                            <Bell className="w-6 h-6 text-selection" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold text-white">Notifications</h1>
-                            <p className="text-gray-400 text-sm mt-1">
+                            <h1 className="text-2xl font-bold text-ink-primary">Notifications</h1>
+                            <p className="text-ink-secondary text-sm mt-1">
                                 {unreadCount > 0 ? `You have ${unreadCount} unread notification${unreadCount !== 1 ? 's' : ''}` : 'You are all caught up!'}
                             </p>
                         </div>
@@ -192,9 +194,10 @@ const Notifications = () => {
 
                     {unreadCount > 0 && (
                         <button
+                            type="button"
                             onClick={handleMarkAllRead}
                             disabled={isMarkingAll}
-                            className="flex items-center justify-center gap-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
+                            className={`flex items-center justify-center gap-2 px-4 py-2 bg-surface-elevated hover:bg-surface-hover border border-line hover:border-line-strong text-ink-primary text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${focusClasses}`}
                         >
                             {isMarkingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                             Mark all as read
@@ -206,30 +209,33 @@ const Notifications = () => {
                 <div className="space-y-4">
                     {isLoading ? (
                         <div className="flex justify-center py-12">
-                            <Loader2 className="w-8 h-8 text-primary-yellow animate-spin" />
+                            <Loader2 className="w-8 h-8 text-selection animate-spin" />
                         </div>
                     ) : notifications.length === 0 ? (
-                        <div className="text-center py-16 bg-primary-navy-dark rounded-2xl border border-gray-800">
-                            <Bell className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-                            <h3 className="text-xl font-semibold text-white mb-2">No notifications yet</h3>
-                            <p className="text-gray-400">When someone interacts with your activity, it will appear here.</p>
+                        <div className="text-center py-16 bg-surface-card rounded-2xl border border-line-subtle">
+                            <Bell className="w-12 h-12 text-ink-muted mx-auto mb-4" />
+                            <h3 className="text-xl font-semibold text-ink-primary mb-2">No notifications yet</h3>
+                            <p className="text-ink-secondary">When someone interacts with your activity, it will appear here.</p>
                         </div>
                     ) : (
                         <>
-                            <div className="bg-primary-navy-dark rounded-2xl border border-gray-800 overflow-hidden divide-y divide-gray-800 shadow-lg">
+                            <div className="bg-surface-card rounded-2xl border border-line-subtle overflow-hidden divide-y divide-line-subtle shadow-lg shadow-black/40">
                                 {notifications.map(notif => (
                                     <div
                                         key={notif.id}
+                                        role="button"
+                                        tabIndex={0}
                                         onClick={() => handleNotificationClick(notif)}
-                                        className={`p-4 sm:p-5 flex items-start gap-4 transition-colors cursor-pointer hover:bg-white/5 ${!notif.is_read ? 'bg-primary-yellow/5' : ''
+                                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleNotificationClick(notif); } }}
+                                        className={`p-4 sm:p-5 flex items-start gap-4 transition-colors cursor-pointer hover:bg-surface-hover ${focusClasses} ${!notif.is_read ? 'bg-selection-bg' : ''
                                             }`}
                                     >
                                         <div className="relative flex-shrink-0">
                                             {notif.type === 'STEAM_WISHLIST_SALE' ? (
                                                 <div
-                                                    className={`w-12 h-12 rounded-full bg-[#171a21] flex items-center justify-center transition-colors ${!notif.is_read
-                                                            ? 'ring-2 ring-primary-yellow ring-offset-2 ring-offset-primary-navy-dark'
-                                                            : 'border border-[#00adee]/40'
+                                                    className={`w-12 h-12 rounded-full bg-surface-deep flex items-center justify-center transition-colors ${!notif.is_read
+                                                        ? 'ring-2 ring-selection ring-offset-2 ring-offset-surface-card'
+                                                        : 'border border-[#00adee]/40'
                                                         }`}
                                                 >
                                                     <SteamIcon className="w-6 h-6 fill-[#00adee]" />
@@ -241,20 +247,20 @@ const Notifications = () => {
                                                         avatar_static_url: notif.actor_avatar_static_url
                                                     }, { animated: false })}
                                                     alt={notif.actor_username}
-                                                    className={`w-12 h-12 rounded-full object-cover transition-colors ${!notif.is_read ? 'ring-2 ring-primary-yellow ring-offset-2 ring-offset-primary-navy-dark' : 'border border-gray-700'}`}
+                                                    className={`w-12 h-12 rounded-full object-cover transition-colors ${!notif.is_read ? 'ring-2 ring-selection ring-offset-2 ring-offset-surface-card' : 'border border-line'}`}
                                                     onError={(e) => { e.target.src = 'https://ui-avatars.com/api/?name=' + notif.actor_username + '&background=random' }}
                                                 />
                                             )}
                                             {!notif.is_read && (
-                                                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-primary-yellow border-2 border-primary-navy-dark rounded-full"></span>
+                                                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-selection border-2 border-surface-card rounded-full"></span>
                                             )}
                                         </div>
 
                                         <div className="flex-1 min-w-0 flex flex-col justify-center min-h-[48px]">
-                                            <p className="text-gray-200 text-base leading-snug break-words pr-2">
+                                            <p className="text-ink-secondary text-base leading-snug break-words pr-2">
                                                 {notifMessage(notif)}
                                             </p>
-                                            <span className="text-gray-500 text-xs mt-1.5 font-medium">
+                                            <span className="text-ink-muted text-xs mt-1.5 font-medium">
                                                 {relativeTime(notif.created_at)}
                                             </span>
                                         </div>
@@ -266,11 +272,12 @@ const Notifications = () => {
                             {hasMore && (
                                 <div className="flex justify-center pt-6 pb-12">
                                     <button
+                                        type="button"
                                         onClick={handleLoadMore}
                                         disabled={isPaginating}
-                                        className="px-6 py-2.5 bg-gray-800 hover:bg-gray-700 text-white font-medium rounded-full transition-colors flex items-center gap-2 disabled:opacity-50"
+                                        className={`px-6 py-2.5 bg-surface-elevated hover:bg-surface-hover border border-line hover:border-line-strong text-ink-primary font-medium rounded-full transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${focusClasses}`}
                                     >
-                                        {isPaginating && <Loader2 className="w-4 h-4 animate-spin" />}
+                                        {isPaginating && <Loader2 className="w-4 h-4 animate-spin text-selection" />}
                                         {isPaginating ? 'Loading...' : 'Load More'}
                                     </button>
                                 </div>

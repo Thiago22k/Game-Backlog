@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useOutletContext } from 'react-router-dom';
+import { useParams, useOutletContext } from 'react-router-dom';
 import reviewService from '../../api/review.service';
 import ReviewPreviewCard from '../../components/reviews/ReviewPreviewCard';
 import { Loader2, Star } from 'lucide-react';
@@ -50,29 +50,29 @@ const ProfileReviews = () => {
     if (loading && reviews.length === 0) {
         return (
             <div className="flex justify-center items-center py-20">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-yellow"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-selection"></div>
             </div>
         );
     }
 
     if (error && reviews.length === 0) {
         return (
-            <div className="text-center py-20 bg-primary-navy-dark rounded-xl mt-6">
-                <h3 className="text-xl font-bold text-red-400 mb-2">Oops! Something went wrong</h3>
-                <p className="text-gray-400">{error}</p>
+            <div className="text-center py-20 bg-surface-card rounded-xl mt-6">
+                <h3 className="text-xl font-bold text-rose-400 mb-2">Oops! Something went wrong</h3>
+                <p className="text-ink-secondary">{error}</p>
             </div>
         );
     }
 
     if (reviews.length === 0) {
         return (
-            <div className="text-center py-16 bg-primary-navy-dark rounded-xl mt-6">
+            <div className="text-center py-16 bg-surface-card rounded-xl mt-6">
                 <div className="flex justify-center mb-4">
-                    <div className="p-4 bg-primary-navy rounded-full">
-                        <Star size={32} className="text-gray-500" />
+                    <div className="p-4 bg-surface-deep rounded-full">
+                        <Star size={32} className="text-ink-muted" />
                     </div>
                 </div>
-                <p className="text-gray-400 mb-6">
+                <p className="text-ink-secondary mb-6">
                     {isOwner
                         ? "You haven't written any reviews yet."
                         : `${username} hasn't written any reviews yet.`}
@@ -83,7 +83,7 @@ const ProfileReviews = () => {
 
     return (
         <div className="mt-8">
-            <h2 className="text-2xl font-bold text-white mb-6">Reviews <span className="text-gray-500 text-lg font-normal">({total})</span></h2>
+            <h2 className="text-2xl font-bold text-ink-primary mb-6">Reviews <span className="text-ink-muted text-lg font-normal">({total})</span></h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {reviews.map(review => (
                     <ReviewPreviewCard key={review.id} review={review} />
@@ -93,13 +93,14 @@ const ProfileReviews = () => {
             {hasMore && (
                 <div className="flex justify-center mt-10">
                     <button
+                        type="button"
                         onClick={() => fetchReviews(reviews.length)}
                         disabled={loadingMore}
-                        className="flex items-center gap-2 px-8 py-3 bg-gray-800 hover:bg-gray-700 text-white font-bold rounded-lg transition-all disabled:opacity-50 border border-gray-700 hover:border-gray-500 shadow-md"
+                        className="flex items-center gap-2 px-8 py-3 bg-surface-elevated hover:bg-surface-hover text-ink-primary font-bold rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer border border-line hover:border-line-strong shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
                         {loadingMore ? (
                             <>
-                                <Loader2 size={18} className="animate-spin text-primary-yellow" />
+                                <Loader2 size={18} className="animate-spin text-selection" />
                                 Loading...
                             </>
                         ) : (

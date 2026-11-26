@@ -114,34 +114,34 @@ const Register = () => {
     <AuthLayout>
       <div className="w-full">
         {/* Step indicator */}
-        <div className="flex items-center gap-3 mb-6">
+        <div className="mb-6 flex items-center gap-3">
           <div className="flex items-center gap-1.5">
             <span
-              className={`h-1 w-8 rounded-full transition-colors ${step >= 1 ? 'bg-primary-yellow' : 'bg-gray-700'
+              className={`h-1 w-8 rounded-full transition-colors ${step >= 1 ? 'bg-selection' : 'bg-surface-elevated'
                 }`}
             />
             <span
-              className={`h-1 w-8 rounded-full transition-colors ${step >= 2 ? 'bg-primary-yellow' : 'bg-gray-700'
+              className={`h-1 w-8 rounded-full transition-colors ${step >= 2 ? 'bg-selection' : 'bg-surface-elevated'
                 }`}
             />
           </div>
-          <span className="text-xs text-gray-400 font-medium">
+          <span className="text-xs font-medium text-ink-secondary">
             Step {step} of 2
           </span>
         </div>
 
         {step === 1 ? (
           <>
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 tracking-tight">
+            <h1 className="mb-2 text-3xl font-bold tracking-tight text-ink-primary md:text-4xl">
               Create your account
             </h1>
-            <p className="text-gray-400 text-sm mb-8">
+            <p className="mb-8 text-sm text-ink-secondary">
               Start with Steam or your email and password.
             </p>
 
             <form onSubmit={handleStep1Submit} className="space-y-5">
               <div>
-                <label className="block text-white text-sm font-medium mb-2">
+                <label className="mb-2 block text-sm font-medium text-ink-primary">
                   Email
                 </label>
                 <input
@@ -150,13 +150,13 @@ const Register = () => {
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="w-full h-12 bg-white/[0.07] border border-white/15 focus:border-[#8b7cf6] text-white px-4 rounded-md focus:outline-none transition-colors placeholder-gray-500 text-sm"
+                  className="h-12 w-full rounded-md border border-line bg-surface-deep px-4 text-sm text-ink-primary placeholder:text-ink-muted transition-colors hover:border-line-strong focus:border-selection focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   placeholder="you@email.com"
                 />
               </div>
 
               <div>
-                <label className="block text-white text-sm font-medium mb-2">
+                <label className="mb-2 block text-sm font-medium text-ink-primary">
                   Password
                 </label>
                 <div className="relative">
@@ -167,13 +167,13 @@ const Register = () => {
                     onChange={handleChange}
                     required
                     minLength={8}
-                    className="w-full h-12 bg-white/[0.07] border border-white/15 focus:border-[#8b7cf6] text-white px-4 pr-11 rounded-md focus:outline-none transition-colors placeholder-gray-500 text-sm"
+                    className="h-12 w-full rounded-md border border-line bg-surface-deep px-4 pr-11 text-sm text-ink-primary placeholder:text-ink-muted transition-colors hover:border-line-strong focus:border-selection focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     placeholder="At least 8 characters"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -181,55 +181,55 @@ const Register = () => {
               </div>
 
               {error && (
-                <div className="bg-red-500/15 border border-red-500/40 text-red-300 px-4 py-2.5 rounded-md text-xs">
+                <div className="rounded-md border border-red-400/25 bg-red-500/12 px-4 py-2.5 text-xs text-red-300">
                   {error}
                 </div>
               )}
 
               <button
                 type="submit"
-                className="w-full h-12 bg-primary-yellow hover:bg-yellow-400 text-primary-navy font-bold rounded-md transition-all shadow-md shadow-primary-yellow/10 text-sm mt-2"
+                className="mt-2 h-12 w-full rounded-md bg-action text-sm font-bold text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 Continue
               </button>
             </form>
 
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-white/10" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-primary-navy-ultra-dark px-3 text-gray-500">or</span>
-              </div>
+            {/* Divider */}
+            <div className="relative my-6 flex items-center">
+              <div className="grow border-t border-line" />
+              <span className="px-3 text-xs uppercase tracking-wider text-ink-muted">
+                or
+              </span>
+              <div className="grow border-t border-line" />
             </div>
 
             <button
               type="button"
               onClick={handleSteamSignup}
               disabled={isSteamWaiting}
-              className="w-full h-12 bg-[#171a21] hover:bg-[#1f242e] border border-white/15 text-white font-semibold rounded-md transition-all flex items-center justify-center gap-2.5 text-sm disabled:opacity-50"
+              className="flex h-12 w-full items-center justify-center gap-2.5 rounded-md border border-line bg-[#171a21] text-sm font-semibold text-ink-primary transition-colors hover:border-line-strong hover:bg-[#1f242e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <SteamIcon className="w-5 h-5 fill-[#00adee]" />
+              <SteamIcon className="h-5 w-5 fill-[#00adee]" />
               {isSteamWaiting ? 'Waiting for Steam...' : 'Continue with Steam'}
             </button>
             {isSteamWaiting && (
-              <p className="text-xs text-gray-400 mt-2 text-center">
+              <p className="mt-2 text-center text-xs text-ink-secondary">
                 Finish signing in on the Steam window.
               </p>
             )}
           </>
         ) : (
           <>
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 tracking-tight">
+            <h1 className="mb-2 text-3xl font-bold tracking-tight text-ink-primary md:text-4xl">
               Pick a username
             </h1>
-            <p className="text-gray-400 text-sm mb-8">
+            <p className="mb-8 text-sm text-ink-secondary">
               This is how you'll appear in Stackd.
             </p>
 
             <form onSubmit={handleStep2Submit} className="space-y-5">
               <div>
-                <label className="block text-white text-sm font-medium mb-2">
+                <label className="mb-2 block text-sm font-medium text-ink-primary">
                   Username
                 </label>
                 <input
@@ -240,30 +240,38 @@ const Register = () => {
                   required
                   maxLength={15}
                   disabled={isLoading}
-                  className="w-full h-12 bg-white/[0.07] border border-white/15 focus:border-[#8b7cf6] text-white px-4 rounded-md focus:outline-none transition-colors placeholder-gray-500 text-sm disabled:opacity-50"
+                  className="h-12 w-full rounded-md border border-line bg-surface-deep px-4 text-sm text-ink-primary placeholder:text-ink-muted transition-colors hover:border-line-strong focus:border-selection focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                   placeholder="Choose a username"
                 />
-                <p className="text-xs text-gray-400 mt-2">
+                <p className="mt-2 text-xs text-ink-secondary">
                   3 to 15 characters. Letters, numbers and underscores.
                 </p>
               </div>
 
               <div className="pt-1">
-                <label className="flex items-center gap-3 cursor-pointer select-none">
+                <label className="flex cursor-pointer select-none items-center gap-3">
                   <input
                     type="checkbox"
                     name="agreeTerms"
                     checked={formData.agreeTerms}
                     onChange={handleChange}
-                    className="w-4 h-4 rounded-sm bg-white/10 border-white/20 text-primary-yellow focus:ring-0 accent-primary-yellow"
+                    className="h-4 w-4 rounded-sm border-line-strong bg-surface-deep accent-selection focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   />
-                  <span className="text-xs text-gray-300">
+                  <span className="text-xs text-ink-secondary">
                     I agree to the{' '}
-                    <Link to="/terms" target="_blank" className="text-purple-400 hover:underline">
+                    <Link
+                      to="/terms"
+                      target="_blank"
+                      className="rounded-sm font-medium text-action transition-colors hover:text-action-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    >
                       Terms
                     </Link>{' '}
                     and{' '}
-                    <Link to="/privacy" target="_blank" className="text-purple-400 hover:underline">
+                    <Link
+                      to="/privacy"
+                      target="_blank"
+                      className="rounded-sm font-medium text-action transition-colors hover:text-action-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    >
                       Privacy Policy
                     </Link>
                   </span>
@@ -271,7 +279,7 @@ const Register = () => {
               </div>
 
               {error && (
-                <div className="bg-red-500/15 border border-red-500/40 text-red-300 px-4 py-2.5 rounded-md text-xs">
+                <div className="rounded-md border border-red-400/25 bg-red-500/12 px-4 py-2.5 text-xs text-red-300">
                   {error}
                 </div>
               )}
@@ -279,19 +287,19 @@ const Register = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-12 bg-primary-yellow hover:bg-yellow-400 text-primary-navy font-bold rounded-md transition-all shadow-md shadow-primary-yellow/10 disabled:opacity-50 text-sm mt-2"
+                className="mt-2 h-12 w-full rounded-md bg-action text-sm font-bold text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isLoading ? 'Creating account...' : 'Create account'}
               </button>
 
-              <div className="text-center pt-2">
+              <div className="pt-2 text-center">
                 <button
                   type="button"
                   onClick={() => {
                     setError('');
                     setStep(1);
                   }}
-                  className="text-xs text-gray-400 hover:text-white transition-colors"
+                  className="rounded-sm text-xs text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   Back
                 </button>
@@ -300,10 +308,13 @@ const Register = () => {
           </>
         )}
 
-        <div className="mt-8 text-center space-y-4">
-          <p className="text-sm text-gray-400">
+        <div className="mt-8 space-y-4 text-center">
+          <p className="text-sm text-ink-secondary">
             Already have an account?{' '}
-            <Link to="/login" className="text-purple-400 hover:text-purple-300 font-medium transition-colors">
+            <Link
+              to="/login"
+              className="rounded-sm font-medium text-action transition-colors hover:text-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            >
               Log in
             </Link>
           </p>
@@ -311,7 +322,7 @@ const Register = () => {
           <div>
             <Link
               to="/"
-              className="inline-block text-xs text-gray-500 hover:text-gray-300 transition-colors"
+              className="inline-block rounded-sm text-xs text-ink-muted transition-colors hover:text-ink-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               Continue as guest
             </Link>

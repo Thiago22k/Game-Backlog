@@ -52,12 +52,14 @@ const ReviewDetails = () => {
         return () => { isMounted = false; };
     }, [reviewId, isAuthenticated]); // Re-fetch if auth changes to update 'has_liked'
 
+    const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+
     if (loading) {
         return (
-            <div className="min-h-screen bg-primary-navy">
+            <div className="min-h-screen bg-surface-canvas">
                 <Navbar />
                 <div className="flex items-center justify-center h-[80vh]">
-                    <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-primary-yellow" />
+                    <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-selection" />
                 </div>
             </div>
         );
@@ -71,26 +73,27 @@ const ReviewDetails = () => {
             ? `https://images.igdb.com/igdb/image/upload/t_1080p/${game.artworks[0].image_id}.jpg` : '';
 
     return (
-        <div className="min-h-screen bg-primary-navy">
+        <div className="min-h-screen bg-surface-canvas">
             <Navbar />
 
             {/* Hero Banner Area */}
-            <div className={`relative w-full overflow-hidden border-b border-gray-800 ${bannerUrl ? 'h-64 md:h-80' : 'h-32'}`}>
+            <div className={`relative w-full overflow-hidden border-b border-line-subtle ${bannerUrl ? 'h-64 md:h-80' : 'h-32'}`}>
                 {bannerUrl ? (
                     <div
                         className="absolute inset-0 bg-cover bg-center"
                         style={{ backgroundImage: `url(${bannerUrl})` }}
                     />
                 ) : (
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary-navy-dark to-gray-900" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-surface-deep to-surface-card" />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-primary-navy via-primary-navy/80 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-surface-canvas via-surface-canvas/80 to-transparent" />
 
                 <div className="absolute bottom-0 left-0 w-full px-4 sm:px-6 lg:px-8 pb-8 max-w-5xl mx-auto flex items-end">
                     <div>
                         <button
+                            type="button"
                             onClick={() => navigate(-1)}
-                            className="flex items-center gap-2 text-gray-400 hover:text-white transition text-sm w-fit bg-black/40 px-3 py-1.5 rounded-lg backdrop-blur-sm"
+                            className={`flex items-center gap-2 text-ink-secondary hover:text-ink-primary bg-surface-elevated/90 hover:bg-surface-hover transition-colors text-sm w-fit px-3 py-1.5 rounded-lg backdrop-blur-sm cursor-pointer ${focusClasses}`}
                         >
                             <ArrowLeft size={16} />
                             Go Back

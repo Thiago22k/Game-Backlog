@@ -263,13 +263,19 @@ const Settings = () => {
 
   const avatarInitial = (user?.username || 'U').charAt(0).toUpperCase();
 
+  const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+  const inputClasses = `w-full bg-surface-deep border border-transparent text-ink-primary rounded-xl px-3.5 py-2.5 text-sm placeholder:text-ink-muted focus:border-selection transition-colors ${focusClasses}`;
+  const secondaryBtnClasses = `inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-elevated hover:bg-surface-hover text-xs font-semibold text-ink-primary transition-colors shrink-0 cursor-pointer ${focusClasses}`;
+  const modalCancelBtnClasses = `flex-1 py-2.5 rounded-xl bg-surface-card hover:bg-surface-hover text-ink-secondary hover:text-ink-primary text-sm font-semibold transition-colors cursor-pointer ${focusClasses}`;
+  const modalSubmitBtnClasses = `flex-1 bg-action hover:bg-action-hover active:bg-action-active text-action-ink py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer ${focusClasses}`;
+
   return (
-    <div className="min-h-screen bg-primary-navy">
+    <div className="min-h-screen bg-surface-canvas">
       <Navbar />
 
       <main className="max-w-5xl mx-auto pt-28 sm:pt-32 pb-16 px-4 sm:px-6 lg:px-8">
         {/* ── IDENTITY HEADER CARD ───────────────────────────────────────── */}
-        <div className="bg-primary-navy-dark rounded-2xl p-6 sm:p-8 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="bg-surface-card rounded-2xl p-6 sm:p-8 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-md shadow-black/30">
           <div className="flex items-center gap-4 sm:gap-5 min-w-0">
             {user?.avatar_url ? (
               <img
@@ -278,20 +284,20 @@ const Settings = () => {
                 className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover shrink-0"
               />
             ) : (
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-primary-yellow/15 flex items-center justify-center text-primary-yellow text-2xl sm:text-3xl font-black shrink-0">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-selection-bg flex items-center justify-center text-selection text-2xl sm:text-3xl font-black shrink-0">
                 {avatarInitial}
               </div>
             )}
 
             <div className="min-w-0">
               <div className="flex items-center flex-wrap gap-2.5">
-                <h1 className="text-2xl sm:text-3xl font-black text-white truncate">
+                <h1 className="text-2xl sm:text-3xl font-black text-ink-primary truncate">
                   {user?.username || 'Player'}
                 </h1>
                 <span
                   className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isProfilePublic
-                    ? 'bg-emerald-500/10 text-emerald-400'
-                    : 'bg-white/5 text-gray-400'
+                    ? 'bg-emerald-500/15 text-status-success'
+                    : 'bg-surface-elevated text-ink-secondary'
                     }`}
                 >
                   {isProfilePublic ? <Eye size={11} /> : <EyeOff size={11} />}
@@ -299,14 +305,14 @@ const Settings = () => {
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-gray-400 mt-1.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-ink-secondary mt-1.5">
                 <span className="flex items-center gap-1.5">
-                  <Calendar size={13} className="text-gray-500" />
+                  <Calendar size={13} className="text-ink-muted" />
                   Member since {memberSince}
                 </span>
                 {user?.email && (
                   <>
-                    <span className="text-gray-600">·</span>
+                    <span className="text-ink-muted">·</span>
                     <span className="truncate">{user.email}</span>
                   </>
                 )}
@@ -317,7 +323,7 @@ const Settings = () => {
           {user?.username && (
             <Link
               to={`/profile/${user.username}`}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-sm font-semibold text-white hover:text-primary-yellow transition-all shrink-0"
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-surface-elevated hover:bg-surface-hover text-sm font-semibold text-ink-primary hover:text-action transition-colors shrink-0 cursor-pointer ${focusClasses}`}
             >
               <span>View Public Profile</span>
               <ExternalLink size={15} />
@@ -329,7 +335,7 @@ const Settings = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Sticky Sidebar Nav */}
           <aside className="lg:col-span-3 lg:sticky lg:top-28">
-            <nav className="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0 custom-scrollbar">
+            <nav className="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 custom-scrollbar p-1">
               {NAV_SECTIONS.map(({ id, label, icon: Icon }) => {
                 const isActive = activeSection === id;
                 const isDanger = id === 'privacy';
@@ -338,11 +344,11 @@ const Settings = () => {
                     key={id}
                     type="button"
                     onClick={() => scrollToSection(id)}
-                    className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-left ${isActive
-                      ? 'bg-primary-navy-dark text-primary-yellow shadow-sm'
+                    className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors text-left cursor-pointer ${focusClasses} ${isActive
+                      ? 'bg-surface-card text-selection shadow-md shadow-black/30'
                       : isDanger
-                        ? 'text-gray-400 hover:text-red-400 hover:bg-white/[0.03]'
-                        : 'text-gray-400 hover:text-white hover:bg-white/[0.03]'
+                        ? 'text-ink-secondary hover:text-rose-400 hover:bg-surface-hover/50'
+                        : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover/50'
                       }`}
                   >
                     <Icon size={16} className="shrink-0" />
@@ -358,15 +364,15 @@ const Settings = () => {
             {/* 1. PUBLIC PROFILE */}
             <section
               id="settings-profile"
-              className="bg-primary-navy-dark rounded-2xl p-6 sm:p-8 scroll-mt-28"
+              className="bg-surface-card rounded-2xl p-6 sm:p-8 scroll-mt-28 shadow-md shadow-black/30"
             >
               <div className="flex items-center gap-3 mb-6">
-                <div className="p-2.5 bg-primary-yellow/10 rounded-xl">
-                  <FileText className="text-primary-yellow" size={20} />
+                <div className="p-2.5 bg-selection-bg rounded-xl">
+                  <FileText className="text-selection" size={20} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-white">Public Profile</h2>
-                  <p className="text-xs sm:text-sm text-gray-400">
+                  <h2 className="text-lg font-bold text-ink-primary">Public Profile</h2>
+                  <p className="text-xs sm:text-sm text-ink-secondary">
                     Customize your bio and gaming handles shown on your profile
                   </p>
                 </div>
@@ -375,11 +381,11 @@ const Settings = () => {
               <form onSubmit={handleUpdateProfile} className="space-y-5">
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <label className="text-xs font-bold uppercase tracking-wider text-gray-400">
+                    <label className="text-xs font-bold uppercase tracking-wider text-ink-secondary">
                       Short Bio
                     </label>
                     <span
-                      className={`text-xs font-semibold ${profileData.bio.length >= BIO_MAX_LENGTH - 5 ? 'text-amber-400' : 'text-gray-500'
+                      className={`text-xs font-semibold ${profileData.bio.length >= BIO_MAX_LENGTH - 5 ? 'text-amber-400' : 'text-ink-muted'
                         }`}
                     >
                       {profileData.bio.length}/{BIO_MAX_LENGTH}
@@ -391,16 +397,16 @@ const Settings = () => {
                     value={profileData.bio}
                     onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })}
                     placeholder="Soulslike enthusiast, achievement hunter..."
-                    className="w-full bg-primary-navy border border-transparent text-white rounded-xl px-4 py-3 focus:outline-none focus:border-primary-yellow resize-none text-sm placeholder-gray-600 transition-colors"
+                    className={`w-full bg-surface-deep border border-transparent text-ink-primary rounded-xl px-4 py-3 focus:border-selection resize-none text-sm placeholder:text-ink-muted transition-colors ${focusClasses}`}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-ink-secondary mb-3">
                     Social & Gaming Handles
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                    <div className="bg-primary-navy border border-transparent focus-within:border-purple-400/60 rounded-xl px-3.5 py-2.5 transition-colors">
+                    <div className="bg-surface-deep border border-transparent focus-within:border-purple-400/60 rounded-xl px-3.5 py-2.5 transition-colors">
                       <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-purple-400 mb-1">
                         <TwitchIcon className="w-3.5 h-3.5 fill-current" /> Twitch
                       </label>
@@ -415,11 +421,11 @@ const Settings = () => {
                           })
                         }
                         placeholder="username"
-                        className="w-full bg-transparent text-white focus:outline-none text-sm placeholder-gray-600"
+                        className="w-full bg-transparent text-ink-primary focus:outline-none text-sm placeholder:text-ink-muted"
                       />
                     </div>
 
-                    <div className="bg-primary-navy border border-transparent focus-within:border-indigo-400/60 rounded-xl px-3.5 py-2.5 transition-colors">
+                    <div className="bg-surface-deep border border-transparent focus-within:border-indigo-400/60 rounded-xl px-3.5 py-2.5 transition-colors">
                       <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-400 mb-1">
                         <DiscordIcon className="w-3.5 h-3.5 fill-current" /> Discord
                       </label>
@@ -434,11 +440,11 @@ const Settings = () => {
                           })
                         }
                         placeholder="username"
-                        className="w-full bg-transparent text-white focus:outline-none text-sm placeholder-gray-600"
+                        className="w-full bg-transparent text-ink-primary focus:outline-none text-sm placeholder:text-ink-muted"
                       />
                     </div>
 
-                    <div className="bg-primary-navy border border-transparent focus-within:border-[#00adee]/60 rounded-xl px-3.5 py-2.5 transition-colors">
+                    <div className="bg-surface-deep border border-transparent focus-within:border-[#00adee]/60 rounded-xl px-3.5 py-2.5 transition-colors">
                       <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#00adee] mb-1">
                         <SteamIcon className="w-3.5 h-3.5 fill-current" /> Steam
                       </label>
@@ -453,7 +459,7 @@ const Settings = () => {
                           })
                         }
                         placeholder="custom id"
-                        className="w-full bg-transparent text-white focus:outline-none text-sm placeholder-gray-600"
+                        className="w-full bg-transparent text-ink-primary focus:outline-none text-sm placeholder:text-ink-muted"
                       />
                     </div>
                   </div>
@@ -463,7 +469,7 @@ const Settings = () => {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="inline-flex items-center gap-2 bg-primary-yellow hover:opacity-90 text-primary-navy-dark px-5 py-2.5 rounded-xl font-bold text-sm transition-all disabled:opacity-50"
+                    className={`inline-flex items-center gap-2 bg-action hover:bg-action-hover active:bg-action-active text-action-ink px-5 py-2.5 rounded-xl font-bold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${focusClasses}`}
                   >
                     <CheckCircle2 size={16} />
                     {loading ? 'Saving...' : 'Save Profile'}
@@ -475,74 +481,74 @@ const Settings = () => {
             {/* 2. ACCOUNT & SECURITY */}
             <section
               id="settings-account"
-              className="bg-primary-navy-dark rounded-2xl p-6 sm:p-8 scroll-mt-28"
+              className="bg-surface-card rounded-2xl p-6 sm:p-8 scroll-mt-28 shadow-md shadow-black/30"
             >
               <div className="flex items-center gap-3 mb-6">
-                <div className="p-2.5 bg-primary-yellow/10 rounded-xl">
-                  <Shield className="text-primary-yellow" size={20} />
+                <div className="p-2.5 bg-selection-bg rounded-xl">
+                  <Shield className="text-selection" size={20} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-white">Account & Security</h2>
-                  <p className="text-xs sm:text-sm text-gray-400">
+                  <h2 className="text-lg font-bold text-ink-primary">Account & Security</h2>
+                  <p className="text-xs sm:text-sm text-ink-secondary">
                     Manage your credentials and sign-in methods
                   </p>
                 </div>
               </div>
 
-              <div className="divide-y divide-white/5 rounded-xl bg-primary-navy/60 overflow-hidden">
+              <div className="divide-y divide-line-subtle rounded-xl bg-surface-deep overflow-hidden">
                 {/* Username Row */}
                 <div className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="p-2 rounded-lg bg-white/5 text-gray-300 shrink-0">
+                    <div className="p-2 rounded-lg bg-surface-elevated text-ink-secondary shrink-0">
                       <UserIcon size={18} />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Username</p>
-                      <p className="text-sm font-semibold text-white truncate">{user?.username}</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Username</p>
+                      <p className="text-sm font-semibold text-ink-primary truncate">{user?.username}</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowUsernameModal(true)}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-white transition-colors shrink-0"
+                    className={secondaryBtnClasses}
                   >
                     <span>Change</span>
-                    <ChevronRight size={14} className="text-gray-400" />
+                    <ChevronRight size={14} className="text-ink-muted" />
                   </button>
                 </div>
 
                 {/* Email Row */}
                 <div className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="p-2 rounded-lg bg-white/5 text-gray-300 shrink-0">
+                    <div className="p-2 rounded-lg bg-surface-elevated text-ink-secondary shrink-0">
                       <Mail size={18} />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Email Address</p>
-                      <p className="text-sm font-semibold text-white truncate">
-                        {user?.email || <span className="text-gray-500 font-normal">No email linked</span>}
+                      <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Email Address</p>
+                      <p className="text-sm font-semibold text-ink-primary truncate">
+                        {user?.email || <span className="text-ink-muted font-normal">No email linked</span>}
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowEmailModal(true)}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-white transition-colors shrink-0"
+                    className={secondaryBtnClasses}
                   >
                     <span>{user?.email ? 'Update' : 'Add Email'}</span>
-                    <ChevronRight size={14} className="text-gray-400" />
+                    <ChevronRight size={14} className="text-ink-muted" />
                   </button>
                 </div>
 
                 {/* Password Row */}
                 <div className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="p-2 rounded-lg bg-white/5 text-gray-300 shrink-0">
+                    <div className="p-2 rounded-lg bg-surface-elevated text-ink-secondary shrink-0">
                       <Lock size={18} />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Password</p>
-                      <p className="text-sm text-gray-300">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Password</p>
+                      <p className="text-sm text-ink-secondary">
                         {user?.has_password
                           ? '••••••••••••'
                           : 'No password set (Steam sign-in only)'}
@@ -552,7 +558,7 @@ const Settings = () => {
                   <button
                     type="button"
                     onClick={() => setShowPasswordModal(true)}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-yellow/15 hover:bg-primary-yellow/25 text-xs font-bold text-primary-yellow transition-colors shrink-0"
+                    className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-action-subtle hover:bg-action/25 text-xs font-bold text-action hover:text-action-hover transition-colors shrink-0 cursor-pointer ${focusClasses}`}
                   >
                     <span>{user?.has_password ? 'Change Password' : 'Set Password'}</span>
                     <ChevronRight size={14} />
@@ -575,14 +581,14 @@ const Settings = () => {
             {/* 4. PRIVACY & DANGER ZONE */}
             <section id="settings-privacy" className="space-y-6 scroll-mt-28">
               {/* Privacy */}
-              <div className="bg-primary-navy-dark rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-surface-card rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md shadow-black/30">
                 <div className="flex items-start gap-3.5">
-                  <div className="p-2.5 bg-white/5 rounded-xl text-gray-300 shrink-0 mt-0.5">
+                  <div className="p-2.5 bg-surface-elevated rounded-xl text-ink-secondary shrink-0 mt-0.5">
                     {isProfilePublic ? <Eye size={20} /> : <EyeOff size={20} />}
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white">Profile Visibility</h3>
-                    <p className="text-xs sm:text-sm text-gray-400 mt-0.5">
+                    <h3 className="text-base font-bold text-ink-primary">Profile Visibility</h3>
+                    <p className="text-xs sm:text-sm text-ink-secondary mt-0.5">
                       {isProfilePublic
                         ? 'Your library, stats, and collections are visible to other Stackd users.'
                         : 'Your profile is hidden. Only you can see your library and activity.'}
@@ -592,28 +598,30 @@ const Settings = () => {
 
                 <button
                   type="button"
+                  role="switch"
+                  aria-checked={isProfilePublic}
                   onClick={handleTogglePrivacy}
                   disabled={loading}
                   aria-label="Toggle Profile Privacy"
-                  className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors focus:outline-none ${isProfilePublic ? 'bg-primary-yellow' : 'bg-gray-700'
+                  className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${focusClasses} ${isProfilePublic ? 'bg-selection' : 'bg-surface-elevated'
                     }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${isProfilePublic ? 'translate-x-6' : 'translate-x-1'
+                    className={`inline-block h-5 w-5 transform rounded-full shadow transition-transform ${isProfilePublic ? 'translate-x-6 bg-selection-ink' : 'translate-x-1 bg-ink-secondary'
                       }`}
                   />
                 </button>
               </div>
 
               {/* Danger Zone */}
-              <div className="bg-red-950/20 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-rose-950/20 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md shadow-black/30">
                 <div className="flex items-start gap-3.5">
-                  <div className="p-2.5 bg-red-500/15 rounded-xl text-red-400 shrink-0 mt-0.5">
+                  <div className="p-2.5 bg-rose-500/15 rounded-xl text-rose-400 shrink-0 mt-0.5">
                     <AlertTriangle size={20} />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white">Delete Account</h3>
-                    <p className="text-xs sm:text-sm text-gray-400 mt-0.5">
+                    <h3 className="text-base font-bold text-ink-primary">Delete Account</h3>
+                    <p className="text-xs sm:text-sm text-ink-secondary mt-0.5">
                       Permanently remove your account, tracked games, reviews, and collections. This cannot be undone.
                     </p>
                   </div>
@@ -622,7 +630,7 @@ const Settings = () => {
                 <button
                   type="button"
                   onClick={() => setShowDeleteModal(true)}
-                  className="px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-300 hover:text-white text-xs font-bold transition-all shrink-0"
+                  className={`px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-ink-primary text-xs font-bold transition-colors shrink-0 cursor-pointer ${focusClasses}`}
                 >
                   Delete Account
                 </button>
@@ -635,21 +643,22 @@ const Settings = () => {
         {/* Email Modal */}
         {showEmailModal && (
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4"
             onClick={() => setShowEmailModal(false)}
           >
             <div
-              className="bg-primary-navy-dark rounded-2xl max-w-md w-full p-6 shadow-2xl"
+              className="bg-surface-elevated border border-line rounded-2xl max-w-md w-full p-6 shadow-2xl shadow-black/70"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-5">
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="text-lg font-bold text-ink-primary">
                   {user?.email ? 'Update Email Address' : 'Add Email Address'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowEmailModal(false)}
-                  className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/5"
+                  aria-label="Close modal"
+                  className={`text-ink-secondary hover:text-ink-primary p-1 rounded-lg hover:bg-surface-hover transition-colors cursor-pointer ${focusClasses}`}
                 >
                   <X size={20} />
                 </button>
@@ -657,7 +666,7 @@ const Settings = () => {
 
               <form onSubmit={handleUpdateEmail} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-ink-secondary mb-2">
                     New Email
                   </label>
                   <input
@@ -665,13 +674,13 @@ const Settings = () => {
                     required
                     value={emailData.newEmail}
                     onChange={(e) => setEmailData({ ...emailData, newEmail: e.target.value })}
-                    className="w-full bg-primary-navy border border-transparent text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary-yellow"
+                    className={inputClasses}
                   />
                 </div>
 
                 {user?.has_password && (
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-ink-secondary mb-2">
                       Confirm Password
                     </label>
                     <input
@@ -679,7 +688,7 @@ const Settings = () => {
                       required
                       value={emailData.password}
                       onChange={(e) => setEmailData({ ...emailData, password: e.target.value })}
-                      className="w-full bg-primary-navy border border-transparent text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary-yellow"
+                      className={inputClasses}
                     />
                   </div>
                 )}
@@ -688,14 +697,14 @@ const Settings = () => {
                   <button
                     type="button"
                     onClick={() => setShowEmailModal(false)}
-                    className="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-semibold transition-colors"
+                    className={modalCancelBtnClasses}
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 bg-primary-yellow hover:opacity-90 text-primary-navy-dark py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 transition-all"
+                    className={modalSubmitBtnClasses}
                   >
                     {loading ? 'Updating...' : 'Save Email'}
                   </button>
@@ -708,19 +717,20 @@ const Settings = () => {
         {/* Username Modal */}
         {showUsernameModal && (
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4"
             onClick={() => setShowUsernameModal(false)}
           >
             <div
-              className="bg-primary-navy-dark rounded-2xl max-w-md w-full p-6 shadow-2xl"
+              className="bg-surface-elevated border border-line rounded-2xl max-w-md w-full p-6 shadow-2xl shadow-black/70"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-5">
-                <h3 className="text-lg font-bold text-white">Change Username</h3>
+                <h3 className="text-lg font-bold text-ink-primary">Change Username</h3>
                 <button
                   type="button"
                   onClick={() => setShowUsernameModal(false)}
-                  className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/5"
+                  aria-label="Close modal"
+                  className={`text-ink-secondary hover:text-ink-primary p-1 rounded-lg hover:bg-surface-hover transition-colors cursor-pointer ${focusClasses}`}
                 >
                   <X size={20} />
                 </button>
@@ -728,7 +738,7 @@ const Settings = () => {
 
               <form onSubmit={handleUpdateUsername} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-ink-secondary mb-2">
                     New Username
                   </label>
                   <input
@@ -737,16 +747,16 @@ const Settings = () => {
                     maxLength={15}
                     value={usernameData.newUsername}
                     onChange={(e) => setUsernameData({ ...usernameData, newUsername: e.target.value })}
-                    className="w-full bg-primary-navy border border-transparent text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary-yellow"
+                    className={inputClasses}
                   />
-                  <p className="text-xs text-gray-500 mt-1.5">
+                  <p className="text-xs text-ink-muted mt-1.5">
                     Max 15 characters. Can only be changed once every 30 days.
                   </p>
                 </div>
 
                 {user?.has_password && (
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-ink-secondary mb-2">
                       Confirm Password
                     </label>
                     <input
@@ -754,7 +764,7 @@ const Settings = () => {
                       required
                       value={usernameData.password}
                       onChange={(e) => setUsernameData({ ...usernameData, password: e.target.value })}
-                      className="w-full bg-primary-navy border border-transparent text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary-yellow"
+                      className={inputClasses}
                     />
                   </div>
                 )}
@@ -763,14 +773,14 @@ const Settings = () => {
                   <button
                     type="button"
                     onClick={() => setShowUsernameModal(false)}
-                    className="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-semibold transition-colors"
+                    className={modalCancelBtnClasses}
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 bg-primary-yellow hover:opacity-90 text-primary-navy-dark py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 transition-all"
+                    className={modalSubmitBtnClasses}
                   >
                     {loading ? 'Updating...' : 'Save Username'}
                   </button>
@@ -783,21 +793,22 @@ const Settings = () => {
         {/* Password Modal */}
         {showPasswordModal && (
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4"
             onClick={() => setShowPasswordModal(false)}
           >
             <div
-              className="bg-primary-navy-dark rounded-2xl max-w-md w-full p-6 shadow-2xl"
+              className="bg-surface-elevated border border-line rounded-2xl max-w-md w-full p-6 shadow-2xl shadow-black/70"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-5">
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="text-lg font-bold text-ink-primary">
                   {user?.has_password ? 'Change Password' : 'Set Password'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowPasswordModal(false)}
-                  className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/5"
+                  aria-label="Close modal"
+                  className={`text-ink-secondary hover:text-ink-primary p-1 rounded-lg hover:bg-surface-hover transition-colors cursor-pointer ${focusClasses}`}
                 >
                   <X size={20} />
                 </button>
@@ -806,7 +817,7 @@ const Settings = () => {
               <form onSubmit={handleChangePassword} className="space-y-4">
                 {user?.has_password && (
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-ink-secondary mb-2">
                       Current Password
                     </label>
                     <input
@@ -814,13 +825,13 @@ const Settings = () => {
                       required
                       value={passwordData.currentPassword}
                       onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                      className="w-full bg-primary-navy border border-transparent text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary-yellow"
+                      className={inputClasses}
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-ink-secondary mb-2">
                     New Password
                   </label>
                   <input
@@ -828,12 +839,12 @@ const Settings = () => {
                     required
                     value={passwordData.newPassword}
                     onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-                    className="w-full bg-primary-navy border border-transparent text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary-yellow"
+                    className={inputClasses}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-ink-secondary mb-2">
                     Confirm New Password
                   </label>
                   <input
@@ -841,7 +852,7 @@ const Settings = () => {
                     required
                     value={passwordData.confirmPassword}
                     onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
-                    className="w-full bg-primary-navy border border-transparent text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary-yellow"
+                    className={inputClasses}
                   />
                 </div>
 
@@ -849,14 +860,14 @@ const Settings = () => {
                   <button
                     type="button"
                     onClick={() => setShowPasswordModal(false)}
-                    className="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-semibold transition-colors"
+                    className={modalCancelBtnClasses}
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 bg-primary-yellow hover:opacity-90 text-primary-navy-dark py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 transition-all"
+                    className={modalSubmitBtnClasses}
                   >
                     {loading ? 'Saving...' : 'Save Password'}
                   </button>
@@ -869,48 +880,49 @@ const Settings = () => {
         {/* Delete Account Modal */}
         {showDeleteModal && (
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4"
             onClick={() => setShowDeleteModal(false)}
           >
             <div
-              className="bg-primary-navy-dark rounded-2xl max-w-md w-full p-6 shadow-2xl"
+              className="bg-surface-elevated border border-line rounded-2xl max-w-md w-full p-6 shadow-2xl shadow-black/70"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-white">Delete Account</h3>
+                <h3 className="text-lg font-bold text-ink-primary">Delete Account</h3>
                 <button
                   type="button"
                   onClick={() => setShowDeleteModal(false)}
-                  className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/5"
+                  aria-label="Close modal"
+                  className={`text-ink-secondary hover:text-ink-primary p-1 rounded-lg hover:bg-surface-hover transition-colors cursor-pointer ${focusClasses}`}
                 >
                   <X size={20} />
                 </button>
               </div>
 
-              <div className="bg-red-500/15 rounded-xl p-3.5 mb-4">
-                <p className="text-red-300 text-xs sm:text-sm font-medium">
+              <div className="bg-rose-500/15 rounded-xl p-3.5 mb-4">
+                <p className="text-rose-300 text-xs sm:text-sm font-medium">
                   This action is permanent. All your tracked games, reviews, collections, and Steam sync data will be erased.
                 </p>
               </div>
 
               <form onSubmit={handleDeleteAccount} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
-                    Type <span className="text-red-400">DELETE</span> to confirm
+                  <label className="block text-xs font-bold uppercase tracking-wider text-ink-secondary mb-2">
+                    Type <span className="text-rose-400">DELETE</span> to confirm
                   </label>
                   <input
                     type="text"
                     required
                     value={deleteData.confirmText}
                     onChange={(e) => setDeleteData({ ...deleteData, confirmText: e.target.value })}
-                    className="w-full bg-primary-navy border border-transparent text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-red-500"
+                    className={`w-full bg-surface-deep border border-transparent text-ink-primary rounded-xl px-3.5 py-2.5 text-sm placeholder:text-ink-muted focus:border-rose-500 transition-colors ${focusClasses}`}
                     placeholder="DELETE"
                   />
                 </div>
 
                 {user?.has_password && (
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-ink-secondary mb-2">
                       Confirm Password
                     </label>
                     <input
@@ -918,7 +930,7 @@ const Settings = () => {
                       required
                       value={deleteData.password}
                       onChange={(e) => setDeleteData({ ...deleteData, password: e.target.value })}
-                      className="w-full bg-primary-navy border border-transparent text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-red-500"
+                      className={`w-full bg-surface-deep border border-transparent text-ink-primary rounded-xl px-3.5 py-2.5 text-sm focus:border-rose-500 transition-colors ${focusClasses}`}
                     />
                   </div>
                 )}
@@ -927,14 +939,14 @@ const Settings = () => {
                   <button
                     type="button"
                     onClick={() => setShowDeleteModal(false)}
-                    className="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-semibold transition-colors"
+                    className={modalCancelBtnClasses}
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 bg-red-600 hover:bg-red-500 text-white py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 transition-colors"
+                    className={`flex-1 bg-rose-600 hover:bg-rose-500 text-ink-primary py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer ${focusClasses}`}
                   >
                     {loading ? 'Deleting...' : 'Delete Permanently'}
                   </button>

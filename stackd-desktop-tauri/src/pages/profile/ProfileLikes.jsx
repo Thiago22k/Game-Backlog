@@ -1,11 +1,8 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, Link, useOutletContext } from 'react-router-dom';
-import { Gamepad2, Library } from 'lucide-react';
+import { Gamepad2, PlayingCardsFan } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useCollections } from '../../hooks/useCollections';
 import CollectionCard from '../../components/collections/CollectionCard';
-import InteractiveGameCard from '../../components/games/InteractiveGameCard';
-import AnticipatedGameCard from '../../components/games/AnticipatedGameCard';
 import LikedGameCard from '../../components/games/LikedGameCard';
 import axios from '../../api/axios';
 
@@ -84,9 +81,11 @@ const ProfileLikes = () => {
         return <LikedGameCard game={mappedGame} />;
     }, []);
 
+    const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+
     const Spinner = () => (
         <div className="flex justify-center items-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-yellow" />
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-selection" />
         </div>
     );
 
@@ -97,18 +96,17 @@ const ProfileLikes = () => {
             {/* ── Liked Games ─────────────────────────── */}
             <section>
                 <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-xl font-semibold text-white flex items-center gap-2">
-                        <Gamepad2 size={20} className="text-primary-yellow" />
+                    <h3 className="text-xl font-semibold text-ink-primary flex items-center gap-2">
                         Liked Games
                         {!loadingGames && (
-                            <span className="text-sm font-normal text-gray-500 ml-1">
+                            <span className="text-lg font-normal text-ink-muted ml-1">
                                 ({likedGames.length})
                             </span>
                         )}
                     </h3>
                     <Link
                         to={`/profile/${username}/likes/games`}
-                        className="text-sm text-gray-400 hover:text-primary-yellow transition-colors flex items-center gap-1"
+                        className={`text-sm text-action hover:text-action-hover rounded-sm transition-colors hover:underline flex items-center gap-1 ${focusClasses}`}
                     >
                         View all
                     </Link>
@@ -117,9 +115,9 @@ const ProfileLikes = () => {
                 {loadingGames ? (
                     <Spinner />
                 ) : likedGames.length === 0 ? (
-                    <div className="text-center py-14 bg-primary-navy-dark rounded-xl">
-                        <Gamepad2 size={40} className="mx-auto text-gray-600 mb-3" />
-                        <p className="text-gray-400">
+                    <div className="text-center py-14 bg-surface-card rounded-xl">
+                        <Gamepad2 size={40} className="mx-auto text-ink-muted mb-3" />
+                        <p className="text-ink-secondary">
                             {username === user?.username
                                 ? "You haven't liked any games yet."
                                 : `${username} hasn't liked any games yet.`}
@@ -139,18 +137,17 @@ const ProfileLikes = () => {
             {/* ── Liked Collections ────────────────────── */}
             <section>
                 <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-xl font-semibold text-white flex items-center gap-2">
-                        <Library size={20} className="text-primary-yellow" />
+                    <h3 className="text-xl font-semibold text-ink-primary flex items-center gap-2">
                         Liked Collections
                         {!loadingCollections && (
-                            <span className="text-sm font-normal text-gray-500 ml-1">
+                            <span className="text-lg font-normal text-ink-muted ml-1">
                                 ({likedCollections.length})
                             </span>
                         )}
                     </h3>
                     <Link
                         to={`/profile/${username}/likes/collections`}
-                        className="text-sm text-gray-400 hover:text-primary-yellow transition-colors flex items-center gap-1"
+                        className={`text-sm text-action hover:text-action-hover rounded-sm transition-colors hover:underline flex items-center gap-1 ${focusClasses}`}
                     >
                         View all
                     </Link>
@@ -159,9 +156,9 @@ const ProfileLikes = () => {
                 {loadingCollections ? (
                     <Spinner />
                 ) : likedCollections.length === 0 ? (
-                    <div className="text-center py-14 bg-primary-navy-dark rounded-xl">
-                        <Library size={40} className="mx-auto text-gray-600 mb-3" />
-                        <p className="text-gray-400">
+                    <div className="text-center py-14 bg-surface-card rounded-xl">
+                        <PlayingCardsFan size={40} className="mx-auto text-ink-muted mb-3" />
+                        <p className="text-ink-secondary">
                             {username === user?.username
                                 ? "You haven't liked any collections yet."
                                 : `${username} hasn't liked any collections yet.`}

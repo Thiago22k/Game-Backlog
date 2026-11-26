@@ -52,14 +52,14 @@ const ReadyToPlayCard = ({
     return (
         <div
             onClick={() => navigate(`/game/${slug}`)}
-            className="bg-primary-navy-dark rounded-2xl overflow-hidden hover:-translate-y-1 hover:bg-primary-navy-light transition-all duration-200 cursor-pointer group h-full flex flex-col"
+            className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-surface-card shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-1 hover:bg-surface-elevated"
         >
             {/* Artwork Banner */}
-            <div className="mx-4 mt-4 mb-8 relative">
+            <div className="relative mx-4 mb-8 mt-4">
                 <img
                     src={artworkUrl}
                     alt={title}
-                    className="w-full h-32 object-cover rounded-lg"
+                    className="h-32 w-full rounded-lg bg-surface-deep object-cover"
                     loading="lazy"
                     onError={(e) => {
                         e.target.src = PLACEHOLDER_COVER;
@@ -68,11 +68,11 @@ const ReadyToPlayCard = ({
             </div>
 
             {/* Cover Circular (mitad incrustado con el borde de recorte de InteractiveGameCard) */}
-            <div className="flex justify-center -mt-12 z-10 mb-3">
+            <div className="z-10 -mt-12 mb-3 flex justify-center">
                 <img
                     src={coverUrl}
                     alt={title}
-                    className="w-24 h-24 rounded-full object-cover border-4 border-primary-navy-dark group-hover:border-primary-yellow transition-colors"
+                    className="h-24 w-24 rounded-full border-4 border-surface-card bg-surface-deep object-cover transition-colors group-hover:border-selection"
                     loading="lazy"
                     onError={(e) => {
                         e.target.src = PLACEHOLDER_COVER;
@@ -81,23 +81,23 @@ const ReadyToPlayCard = ({
             </div>
 
             {/* Info y acciones */}
-            <div className="px-4 pb-4 text-center flex flex-col flex-grow">
+            <div className="flex flex-grow flex-col px-4 pb-4 text-center">
                 <h3
-                    className="text-white font-bold text-base mb-1.5 line-clamp-2 min-h-[2.75rem] px-2 group-hover:text-primary-yellow transition-colors"
+                    className="mb-1.5 line-clamp-2 min-h-[2.75rem] px-2 text-base font-bold text-ink-primary transition-colors group-hover:text-selection"
                     title={title}
                 >
                     {title}
                 </h3>
 
                 {/* Metadatos: Clock + Time played y HardDriveDownload + Steam/Local */}
-                <div className="flex items-center justify-center gap-4 text-gray-400 text-xs mb-4">
+                <div className="mb-4 flex items-center justify-center gap-4 text-xs text-ink-secondary">
                     <span className="inline-flex items-center gap-1.5 tabular-nums">
-                        <Clock className="w-3.5 h-3.5 shrink-0" />
+                        <Clock className="h-3.5 w-3.5 shrink-0" />
                         <span>{formatPlayedLabel(playtimeMins)}</span>
                     </span>
 
                     <span className="inline-flex items-center gap-1.5">
-                        <HardDriveDownload className="w-3.5 h-3.5 shrink-0" />
+                        <HardDriveDownload className="h-3.5 w-3.5 shrink-0" />
                         <span>{isSteamInstalled ? "Steam" : "Local"}</span>
                     </span>
                 </div>
@@ -111,19 +111,19 @@ const ReadyToPlayCard = ({
                         type="button"
                         onClick={() => onPlay?.(gameItem)}
                         disabled={isRunning}
-                        className={`flex-1 h-10 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-colors ${isRunning
-                                ? "bg-primary-cyan/20 text-primary-cyan cursor-not-allowed"
-                                : "bg-primary-yellow hover:bg-yellow-300 text-primary-navy cursor-pointer"
+                        className={`flex h-10 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${isRunning
+                                ? "cursor-not-allowed bg-status-success/15 text-status-success"
+                                : "cursor-pointer bg-action text-action-ink hover:bg-action-hover active:bg-action-active"
                             }`}
                     >
                         {isRunning ? (
                             <>
-                                <Gamepad2 className="w-4 h-4 animate-pulse" />
+                                <Gamepad2 className="h-4 w-4 animate-pulse" />
                                 <span>Running</span>
                             </>
                         ) : (
                             <>
-                                <Play className="w-3.5 h-3.5 fill-current" />
+                                <Play className="h-3.5 w-3.5 fill-current" />
                                 <span>Ready to play</span>
                             </>
                         )}
@@ -134,9 +134,9 @@ const ReadyToPlayCard = ({
                         onClick={() => onOpenSettings?.(gameItem)}
                         title="Game settings"
                         aria-label="Game settings"
-                        className="w-10 h-10 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-gray-300 hover:text-white grid place-items-center shrink-0 transition-colors cursor-pointer"
+                        className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-surface-elevated text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
-                        <Settings className="w-4 h-4" />
+                        <Settings className="h-4 w-4" />
                     </button>
                 </div>
             </div>

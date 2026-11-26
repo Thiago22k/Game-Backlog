@@ -355,10 +355,10 @@ const CollectionDetails = () => {
     // Loading state while fetching initial data
     if (!collection && !isPrivateError && !notFound) {
         return (
-            <div className="min-h-screen bg-primary-navy">
+            <div className="min-h-screen bg-surface-canvas">
                 <Navbar />
-                <div className="flex justify-center items-center h-[calc(100vh-64px)]">
-                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary-yellow"></div>
+                <div className="flex h-[calc(100vh-64px)] items-center justify-center">
+                    <div className="h-12 w-12 animate-spin rounded-full border-t-2 border-selection" />
                 </div>
                 <Footer />
             </div>
@@ -367,24 +367,27 @@ const CollectionDetails = () => {
 
     if (isPrivateError) {
         return (
-            <div className="min-h-screen bg-primary-navy">
+            <div className="min-h-screen bg-surface-canvas">
                 <Navbar />
-                <main className="max-w-7xl mx-auto pt-32 pb-8 px-4 sm:px-6 lg:px-8">
+                <main className="mx-auto max-w-7xl px-4 pb-8 pt-32 sm:px-6 lg:px-8">
                     <button
+                        type="button"
                         onClick={() => navigate(-1)}
-                        className="flex items-center text-gray-400 hover:text-white mb-6 transition-colors"
+                        className="mb-6 flex cursor-pointer items-center rounded-md text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
                         <ArrowLeft size={20} className="mr-2" />
                         Back
                     </button>
-                    <div className="flex flex-col items-center justify-center py-24 bg-primary-navy-dark rounded-xl border border-gray-700 shadow-lg relative overflow-hidden mt-8">
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl" />
+                    <div className="relative mt-8 flex flex-col items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-card py-24 shadow-lg shadow-black/50">
+                        <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-selection/5 blur-3xl" />
 
-                        <div className="relative p-5 bg-gray-800/50 rounded-full mb-6 border border-gray-700 shadow-inner">
-                            <Lock className="text-purple-400" size={56} strokeWidth={1.5} />
+                        <div className="relative mb-6 rounded-full border border-line bg-surface-elevated p-5 shadow-inner">
+                            <Lock className="text-selection" size={56} strokeWidth={1.5} />
                         </div>
-                        <h3 className="text-3xl font-bold text-white mb-3 tracking-wide">Private Collection</h3>
-                        <p className="text-gray-400 max-w-md text-center leading-relaxed">
+                        <h3 className="mb-3 text-3xl font-bold tracking-wide text-ink-primary">
+                            Private Collection
+                        </h3>
+                        <p className="max-w-md text-center leading-relaxed text-ink-secondary">
                             The creator has chosen to keep this collection private.
                         </p>
                     </div>
@@ -394,20 +397,19 @@ const CollectionDetails = () => {
         );
     }
 
-
-
     if (notFound) return <NotFound />;
 
     const isOwner = user && user.id === collection.user_id;
 
     return (
-        <div className="min-h-screen bg-primary-navy">
+        <div className="min-h-screen bg-surface-canvas">
             <Navbar />
-            <main className="max-w-7xl mx-auto pt-32 pb-8 px-4 sm:px-6 lg:px-8">
+            <main className="mx-auto max-w-7xl px-4 pb-8 pt-32 sm:px-6 lg:px-8">
                 {/* Back Button */}
                 <button
+                    type="button"
                     onClick={() => navigate(-1)}
-                    className="flex items-center text-gray-400 hover:text-white mb-6 transition-colors"
+                    className="mb-6 flex cursor-pointer items-center rounded-md text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                     <ArrowLeft size={20} className="mr-2" />
                     Back
@@ -416,45 +418,54 @@ const CollectionDetails = () => {
                 {/* Header Section */}
                 <div className="mb-14">
                     <div className="max-w-4xl">
-                        <h1 className="text-3xl md:text-5xl font-bold text-white mb-4 text-balance">
+                        <h1 className="mb-4 text-balance text-3xl font-bold text-ink-primary md:text-5xl">
                             {collection.title}
                         </h1>
 
-                        <div className="flex flex-wrap items-center text-sm text-gray-400 gap-4 mb-6">
+                        <div className="mb-6 flex flex-wrap items-center gap-4 text-sm text-ink-secondary">
                             {isOwner ? (
-                                <Link to={`/profile/${user.username}`} className="flex items-center font-medium text-gray-300 hover:text-primary-yellow transition-colors">
-                                    <div className="w-5 h-5 rounded-full overflow-hidden mr-1.5 border border-gray-600 bg-primary-navy-dark">
+                                <Link
+                                    to={`/profile/${user.username}`}
+                                    className="flex items-center font-medium text-ink-primary transition-colors hover:text-action"
+                                >
+                                    <div className="mr-1.5 h-5 w-5 overflow-hidden rounded-full border border-line bg-surface-card">
                                         <img
                                             src={getAvatarUrl(user, { animated: false })}
                                             alt={user.username}
-                                            className="w-full h-full object-cover"
+                                            className="h-full w-full object-cover"
                                         />
                                     </div>
                                     {user.username}
                                 </Link>
                             ) : (
-                                <Link to={`/profile/${collection.creator_username}`} className="flex items-center font-medium text-gray-300 hover:text-primary-yellow transition-colors">
-                                    <div className="w-5 h-5 rounded-full overflow-hidden mr-1.5 border border-gray-600 bg-primary-navy-dark">
+                                <Link
+                                    to={`/profile/${collection.creator_username}`}
+                                    className="flex items-center font-medium text-ink-primary transition-colors hover:text-action"
+                                >
+                                    <div className="mr-1.5 h-5 w-5 overflow-hidden rounded-full border border-line bg-surface-card">
                                         <img
-                                            src={getAvatarUrl({
-                                                avatar_url: collection.creator_avatar_url,
-                                                avatar_static_url: collection.creator_avatar_static_url
-                                            }, { animated: false })}
+                                            src={getAvatarUrl(
+                                                {
+                                                    avatar_url: collection.creator_avatar_url,
+                                                    avatar_static_url: collection.creator_avatar_static_url,
+                                                },
+                                                { animated: false }
+                                            )}
                                             alt={collection.creator_username}
-                                            className="w-full h-full object-cover"
+                                            className="h-full w-full object-cover"
                                         />
                                     </div>
                                     {collection.creator_username}
                                 </Link>
                             )}
 
-                            <span className="text-gray-600">•</span>
+                            <span className="text-ink-muted">•</span>
 
-                            <span>
+                            <span className="tabular-nums">
                                 {collection.games?.length || 0} Games
                             </span>
 
-                            <span className="text-gray-600">•</span>
+                            <span className="text-ink-muted">•</span>
 
                             <span>
                                 Updated {new Date(collection.updated_at).toLocaleDateString()}
@@ -462,12 +473,12 @@ const CollectionDetails = () => {
                         </div>
 
                         {/* Actions */}
-                        <div className="flex flex-wrap items-center gap-3 mb-8">
+                        <div className="mb-8 flex flex-wrap items-center gap-3">
                             {isOwner && (
                                 <Link
                                     to={`/collections/${collection.id}/edit`}
                                     state={{ from: location.pathname }}
-                                    className="flex items-center px-4 py-2 bg-gray-800/50 hover:bg-gray-700 text-white rounded-full transition-colors border border-gray-700/50 text-sm font-medium"
+                                    className="flex items-center rounded-full border border-line bg-surface-card px-4 py-2 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                 >
                                     <Edit3 size={16} className="mr-2" />
                                     Edit
@@ -475,31 +486,35 @@ const CollectionDetails = () => {
                             )}
 
                             <button
+                                type="button"
                                 onClick={handleShare}
-                                className="flex items-center px-4 py-2 bg-gray-800/50 hover:bg-gray-700 text-white rounded-full transition-colors border border-gray-700/50 text-sm font-medium"
+                                className="flex cursor-pointer items-center rounded-full border border-line bg-surface-card px-4 py-2 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             >
                                 <Share2 size={16} className="mr-2" />
                                 Share
                             </button>
 
                             <button
+                                type="button"
                                 onClick={handleToggleLike}
-                                className={`flex items-center px-4 py-2 rounded-full transition-all border text-sm font-medium ${isLiked
-                                    ? 'bg-red-500/10 border-red-500/30 text-red-400 hover:bg-red-500/20'
-                                    : 'bg-gray-800/50 border-gray-700/50 text-white hover:bg-gray-700'
+                                className={`flex cursor-pointer items-center rounded-full border px-4 py-2 text-sm font-medium tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${isLiked
+                                        ? 'border-pink-500/30 bg-pink-500/15 text-pink-400 hover:bg-pink-500/25'
+                                        : 'border-line bg-surface-card text-ink-primary hover:bg-surface-hover'
                                     }`}
                             >
                                 <Heart
                                     size={16}
-                                    className={`mr-2 transition-transform ${isLiked ? 'fill-current scale-110 shadow-sm' : ''}`}
+                                    className={`mr-2 transition-transform ${isLiked ? 'scale-110 fill-current shadow-sm' : ''
+                                        }`}
                                 />
                                 {likesCount} {likesCount === 1 ? 'Like' : 'Likes'}
                             </button>
 
-                            {(!isOwner && user) && (
+                            {!isOwner && user && (
                                 <button
+                                    type="button"
                                     onClick={() => handleReport('collection')}
-                                    className="flex items-center px-4 py-2 bg-gray-800/50 hover:bg-gray-700 text-white/50 hover:text-red-400 rounded-full transition-colors border border-gray-700/50 text-sm font-medium"
+                                    className="flex cursor-pointer items-center rounded-full border border-line bg-surface-card px-4 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-hover hover:text-rose-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                     title="Report Collection"
                                 >
                                     <Flag size={16} className="mr-2" />
@@ -509,7 +524,7 @@ const CollectionDetails = () => {
                         </div>
 
                         {collection.description && (
-                            <p className="text-gray-300 text-lg leading-relaxed">
+                            <p className="text-lg leading-relaxed text-ink-secondary">
                                 {collection.description}
                             </p>
                         )}
@@ -518,11 +533,11 @@ const CollectionDetails = () => {
 
                 {/* Games Grid */}
                 <div className="mb-12" ref={gridRef}>
-                    <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
-                        <Gamepad2 className="mr-3 text-primary-yellow" />
+                    <h2 className="mb-6 flex items-center text-2xl font-bold text-ink-primary">
+                        <Gamepad2 className="mr-3 text-selection" />
                         Games in this Collection
                         {collectionGames && (
-                            <span className="ml-3 text-sm font-normal text-gray-500">
+                            <span className="ml-3 text-sm font-normal tabular-nums text-ink-muted">
                                 ({collectionGames.length} games)
                             </span>
                         )}
@@ -530,18 +545,28 @@ const CollectionDetails = () => {
 
                     {collectionGames && collectionGames.length > 0 ? (
                         <>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-10">
+                            <div className="mb-10 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                                 {paginatedGames.map((cg) => {
-                                    const releaseDate = cg.game_details?.first_release_date ? new Date(cg.game_details.first_release_date * 1000) : null;
+                                    const releaseDate = cg.game_details?.first_release_date
+                                        ? new Date(cg.game_details.first_release_date * 1000)
+                                        : null;
 
                                     // Periodo de gracia de 24 horas
-                                    const releaseThreshold = releaseDate ? new Date(releaseDate.getTime() + 24 * 60 * 60 * 1000) : null;
-                                    const isUnreleased = !releaseThreshold || releaseThreshold > new Date();
+                                    const releaseThreshold = releaseDate
+                                        ? new Date(releaseDate.getTime() + 24 * 60 * 60 * 1000)
+                                        : null;
+                                    const isUnreleased =
+                                        !releaseThreshold || releaseThreshold > new Date();
 
-                                    const mappedGame = { ...cg.game_details, id: cg.igdb_game_id, status: cg.game_details.status, user_rating: cg.game_details.user_rating };
+                                    const mappedGame = {
+                                        ...cg.game_details,
+                                        id: cg.igdb_game_id,
+                                        status: cg.game_details.status,
+                                        user_rating: cg.game_details.user_rating,
+                                    };
 
                                     return (
-                                        <div key={cg.igdb_game_id} className="relative group h-full">
+                                        <div key={cg.igdb_game_id} className="group relative h-full">
                                             {isUnreleased ? (
                                                 <AnticipatedGameCard
                                                     game={mappedGame}
@@ -565,19 +590,20 @@ const CollectionDetails = () => {
 
                             {/* Pagination Controls */}
                             {totalPages > 1 && (
-                                <div className="flex justify-center items-center gap-2 mt-8 flex-wrap pb-8">
+                                <div className="mt-8 flex flex-wrap items-center justify-center gap-2 pb-8">
                                     <button
+                                        type="button"
                                         onClick={() => handlePageChange(currentPage - 1)}
                                         disabled={currentPage === 1}
-                                        className={`px-4 py-2 rounded-full font-medium transition-colors border text-sm flex items-center ${currentPage === 1
-                                            ? 'bg-gray-800/20 text-gray-600 border-gray-800/30 cursor-not-allowed'
-                                            : 'bg-gray-800/50 border-gray-700/50 text-white hover:bg-gray-700 backdrop-blur-sm'
+                                        className={`flex items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${currentPage === 1
+                                                ? 'cursor-not-allowed border-line-subtle bg-surface-card/40 text-ink-muted'
+                                                : 'cursor-pointer border-line bg-surface-card text-ink-primary hover:bg-surface-hover'
                                             }`}
                                     >
                                         Prev
                                     </button>
 
-                                    <div className="flex items-center gap-1 mx-2">
+                                    <div className="mx-2 flex items-center gap-1">
                                         {Array.from({ length: totalPages }).map((_, idx) => {
                                             const pageNum = idx + 1;
                                             if (
@@ -588,10 +614,11 @@ const CollectionDetails = () => {
                                                 return (
                                                     <button
                                                         key={pageNum}
+                                                        type="button"
                                                         onClick={() => handlePageChange(pageNum)}
-                                                        className={`w-10 h-10 rounded-full font-medium transition-all flex items-center justify-center text-sm border ${currentPage === pageNum
-                                                            ? 'bg-primary-yellow text-primary-navy-dark border-primary-yellow scale-110 shadow-sm'
-                                                            : 'bg-gray-800/50 border-gray-700/50 text-gray-300 hover:bg-gray-700 hover:text-white backdrop-blur-sm'
+                                                        className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border text-sm font-medium tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${currentPage === pageNum
+                                                                ? 'scale-110 border-selection bg-selection font-bold text-selection-ink shadow-sm'
+                                                                : 'border-line bg-surface-card text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
                                                             }`}
                                                     >
                                                         {pageNum}
@@ -601,18 +628,23 @@ const CollectionDetails = () => {
                                                 pageNum === currentPage - 2 ||
                                                 pageNum === currentPage + 2
                                             ) {
-                                                return <span key={pageNum} className="text-gray-500 px-1">...</span>;
+                                                return (
+                                                    <span key={pageNum} className="px-1 text-ink-muted">
+                                                        ...
+                                                    </span>
+                                                );
                                             }
                                             return null;
                                         })}
                                     </div>
 
                                     <button
+                                        type="button"
                                         onClick={() => handlePageChange(currentPage + 1)}
                                         disabled={currentPage === totalPages}
-                                        className={`px-4 py-2 rounded-full font-medium transition-colors border text-sm flex items-center ${currentPage === totalPages
-                                            ? 'bg-gray-800/20 text-gray-600 border-gray-800/30 cursor-not-allowed'
-                                            : 'bg-gray-800/50 border-gray-700/50 text-white hover:bg-gray-700 backdrop-blur-sm'
+                                        className={`flex items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${currentPage === totalPages
+                                                ? 'cursor-not-allowed border-line-subtle bg-surface-card/40 text-ink-muted'
+                                                : 'cursor-pointer border-line bg-surface-card text-ink-primary hover:bg-surface-hover'
                                             }`}
                                     >
                                         Next
@@ -621,10 +653,12 @@ const CollectionDetails = () => {
                             )}
                         </>
                     ) : (
-                        <div className="bg-primary-navy-dark border border-gray-700 rounded-xl p-12 text-center">
-                            <Gamepad2 size={48} className="mx-auto text-gray-600 mb-4" />
-                            <h3 className="text-xl font-medium text-gray-300 mb-2">No games yet</h3>
-                            <p className="text-gray-500">
+                        <div className="rounded-xl border border-line bg-surface-card p-12 text-center">
+                            <Gamepad2 size={48} className="mx-auto mb-4 text-ink-muted" />
+                            <h3 className="mb-2 text-xl font-medium text-ink-primary">
+                                No games yet
+                            </h3>
+                            <p className="text-ink-secondary">
                                 {isOwner
                                     ? "You haven't added any games to this collection yet. Click 'Edit' to start."
                                     : "The creator hasn't added any games to this collection yet."}
@@ -634,34 +668,34 @@ const CollectionDetails = () => {
                 </div>
 
                 {/* Comments Section */}
-                <div className="bg-primary-navy-dark rounded-2xl p-6 md:p-8">
-                    <h2 className="text-2xl font-bold text-white mb-8 border-b border-gray-700 pb-4">
+                <div className="rounded-2xl bg-surface-card p-6 md:p-8">
+                    <h2 className="mb-8 border-b border-line pb-4 text-2xl font-bold text-ink-primary">
                         Comments ({comments.length})
                     </h2>
 
                     {/* Add Comment Form */}
                     {user ? (
                         <form onSubmit={handleAddComment} className="mb-10">
-                            <div className="flex gap-4 items-start">
-                                <div className="w-10 h-10 rounded-full bg-primary-yellow overflow-hidden text-primary-navy-dark flex items-center justify-center font-bold flex-shrink-0 text-lg border border-gray-600">
+                            <div className="flex items-start gap-4">
+                                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-surface-elevated text-lg font-bold text-ink-primary">
                                     <img
                                         src={getAvatarUrl(user, { animated: false })}
                                         alt="Avatar"
-                                        className="w-full h-full object-cover bg-primary-navy-dark"
+                                        className="h-full w-full bg-surface-deep object-cover"
                                     />
                                 </div>
-                                <div className="flex-1 bg-primary-navy border border-gray-700 rounded-xl overflow-hidden focus-within:border-primary-yellow transition-colors relative flex flex-col">
+                                <div className="relative flex flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface-deep transition-colors focus-within:border-selection">
                                     <textarea
                                         value={newComment}
                                         onChange={(e) => setNewComment(e.target.value)}
                                         placeholder="Add a comment..."
-                                        className="w-full bg-transparent text-white px-4 py-3 placeholder-gray-500 focus:outline-none resize-none min-h-[100px]"
+                                        className="min-h-[100px] w-full resize-none bg-transparent px-4 py-3 text-ink-primary placeholder:text-ink-muted focus:outline-none"
                                     />
-                                    <div className="bg-gray-800/50 px-4 py-2 border-t border-gray-700 flex justify-end">
+                                    <div className="flex justify-end border-t border-line-subtle bg-surface-elevated/60 px-4 py-2">
                                         <button
                                             type="submit"
                                             disabled={isSubmittingComment || !newComment.trim()}
-                                            className="px-6 py-2 bg-primary-yellow text-primary-navy-dark font-semibold rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
+                                            className="cursor-pointer rounded-lg bg-action px-6 py-2 font-semibold text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             {isSubmittingComment ? 'Posting...' : 'Post Comment'}
                                         </button>
@@ -670,9 +704,15 @@ const CollectionDetails = () => {
                             </div>
                         </form>
                     ) : (
-                        <div className="mb-10 p-4 bg-gray-800/50 border border-gray-700 rounded-xl text-center">
-                            <p className="text-gray-400">
-                                <Link to="/login" className="text-primary-yellow hover:underline">Log in</Link> to join the discussion.
+                        <div className="mb-10 rounded-xl border border-line bg-surface-elevated p-4 text-center">
+                            <p className="text-ink-secondary">
+                                <Link
+                                    to="/login"
+                                    className="font-semibold text-action transition-colors hover:text-action-hover hover:underline"
+                                >
+                                    Log in
+                                </Link>{' '}
+                                to join the discussion.
                             </p>
                         </div>
                     )}
@@ -681,34 +721,48 @@ const CollectionDetails = () => {
                     <div className="space-y-6">
                         {comments.length > 0 ? (
                             comments.map((comment) => (
-                                <div key={comment.id} className="flex gap-4 group">
-                                    <Link to={`/profile/${comment.username}`} className="w-10 h-10 overflow-hidden rounded-full bg-gray-700 text-white flex items-center justify-center font-bold flex-shrink-0 text-lg hover:ring-2 hover:ring-primary-yellow transition-all">
+                                <div key={comment.id} className="group flex gap-4">
+                                    <Link
+                                        to={`/profile/${comment.username}`}
+                                        className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-elevated text-lg font-bold text-ink-primary transition-all hover:ring-2 hover:ring-selection"
+                                    >
                                         <img
-                                            src={getAvatarUrl({
-                                                avatar_url: comment.avatar_url,
-                                                avatar_static_url: comment.avatar_static_url
-                                            }, { animated: false })}
+                                            src={getAvatarUrl(
+                                                {
+                                                    avatar_url: comment.avatar_url,
+                                                    avatar_static_url: comment.avatar_static_url,
+                                                },
+                                                { animated: false }
+                                            )}
                                             alt="Avatar"
-                                            className="w-full h-full object-cover bg-primary-navy-dark"
+                                            className="h-full w-full bg-surface-deep object-cover"
                                         />
                                     </Link>
                                     <div className="flex-1">
-                                        <div className="bg-primary-navy border border-gray-700 rounded-xl rounded-tl-none p-4 relative">
-                                            <div className="flex justify-between items-start mb-2">
+                                        <div className="relative rounded-xl rounded-tl-none border border-line bg-surface-deep p-4">
+                                            <div className="mb-2 flex items-start justify-between">
                                                 <div>
-                                                    <Link to={`/profile/${comment.username}`} className="font-semibold text-white hover:text-primary-yellow transition-colors mr-2">
+                                                    <Link
+                                                        to={`/profile/${comment.username}`}
+                                                        className="mr-2 font-semibold text-ink-primary transition-colors hover:text-action"
+                                                    >
                                                         {comment.username}
                                                     </Link>
-                                                    <span className="text-xs text-gray-500">
-                                                        {new Date(comment.created_at).toLocaleDateString()} at {new Date(comment.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                    <span className="text-xs text-ink-muted">
+                                                        {new Date(comment.created_at).toLocaleDateString()} at{' '}
+                                                        {new Date(comment.created_at).toLocaleTimeString([], {
+                                                            hour: '2-digit',
+                                                            minute: '2-digit',
+                                                        })}
                                                     </span>
                                                 </div>
 
                                                 {/* Delete Button (Only for owner) */}
-                                                {(user && user.id === comment.user_id) && (
+                                                {user && user.id === comment.user_id && (
                                                     <button
+                                                        type="button"
                                                         onClick={() => handleDeleteComment(comment.id)}
-                                                        className="text-gray-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity p-1"
+                                                        className="cursor-pointer rounded p-1 text-ink-muted opacity-0 transition-all hover:text-rose-400 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus group-hover:opacity-100"
                                                         title="Delete comment"
                                                     >
                                                         <Trash2 size={16} />
@@ -716,17 +770,18 @@ const CollectionDetails = () => {
                                                 )}
 
                                                 {/* Report Button (Not for owner) */}
-                                                {(user && user.id !== comment.user_id) && (
+                                                {user && user.id !== comment.user_id && (
                                                     <button
+                                                        type="button"
                                                         onClick={() => handleReport('comment', comment.id)}
-                                                        className="text-gray-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity p-1"
+                                                        className="cursor-pointer rounded p-1 text-ink-muted opacity-0 transition-all hover:text-rose-400 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus group-hover:opacity-100"
                                                         title="Report comment"
                                                     >
                                                         <Flag size={16} />
                                                     </button>
                                                 )}
                                             </div>
-                                            <p className="text-gray-300 whitespace-pre-wrap leading-relaxed">
+                                            <p className="whitespace-pre-wrap leading-relaxed text-ink-secondary">
                                                 {comment.content}
                                             </p>
                                         </div>
@@ -734,41 +789,52 @@ const CollectionDetails = () => {
                                 </div>
                             ))
                         ) : (
-                            <div className="text-center py-8">
-                                <p className="text-gray-500">No comments yet. Be the first to share your thoughts!</p>
+                            <div className="py-8 text-center">
+                                <p className="text-ink-muted">
+                                    No comments yet. Be the first to share your thoughts!
+                                </p>
                             </div>
                         )}
                     </div>
                 </div>
-
             </main>
 
             <ReportModal
                 isOpen={isReportModalOpen}
                 type={reportType}
-                title={reportType === 'collection' ? 'Report Collection' : 'Report Comment'}
-                options={reportType === 'collection' ? [
-                    { value: 'Inappropriate Title/Description', label: 'Inappropriate Title/Description' },
-                    { value: 'Spam', label: 'Spam' },
-                    { value: 'Offensive Content', label: 'Offensive Content' },
-                    { value: 'Other', label: 'Other' }
-                ] : [
-                    { value: 'harassment', label: 'Harassment' },
-                    { value: 'hate_speech', label: 'Hate Speech' },
-                    { value: 'spam', label: 'Spam' },
-                    { value: 'inappropriate_language', label: 'Inappropriate Language' },
-                    { value: 'other', label: 'Other' }
-                ]}
+                title={
+                    reportType === 'collection' ? 'Report Collection' : 'Report Comment'
+                }
+                options={
+                    reportType === 'collection'
+                        ? [
+                            {
+                                value: 'Inappropriate Title/Description',
+                                label: 'Inappropriate Title/Description',
+                            },
+                            { value: 'Spam', label: 'Spam' },
+                            { value: 'Offensive Content', label: 'Offensive Content' },
+                            { value: 'Other', label: 'Other' },
+                        ]
+                        : [
+                            { value: 'harassment', label: 'Harassment' },
+                            { value: 'hate_speech', label: 'Hate Speech' },
+                            { value: 'spam', label: 'Spam' },
+                            {
+                                value: 'inappropriate_language',
+                                label: 'Inappropriate Language',
+                            },
+                            { value: 'other', label: 'Other' },
+                        ]
+                }
                 isSubmitting={isSubmittingReport}
                 onClose={() => {
                     setIsReportModalOpen(false);
                     setReportItemId(null);
                 }}
                 onSubmit={({ reason, details }) => {
-                    // Update state variables for consistency if needed
                     setReportReason(reason);
                     setReportDetails(details);
-                    // Trigger the actual submission passing the new values directly
                     handleSubmitReport(reason, details);
                 }}
             />
@@ -780,7 +846,16 @@ const CollectionDetails = () => {
                 variant={confirmModal.variant}
                 isLoading={confirmModal.isLoading}
                 onConfirm={confirmModal.onConfirm}
-                onCancel={() => setConfirmModal({ isOpen: false, title: '', message: '', onConfirm: () => { }, variant: 'default', isLoading: false })}
+                onCancel={() =>
+                    setConfirmModal({
+                        isOpen: false,
+                        title: '',
+                        message: '',
+                        onConfirm: () => { },
+                        variant: 'default',
+                        isLoading: false,
+                    })
+                }
             />
             <Footer />
         </div>

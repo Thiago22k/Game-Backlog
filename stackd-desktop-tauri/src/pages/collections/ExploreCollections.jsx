@@ -3,7 +3,7 @@ import axios from '../../api/axios';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import CollectionCard from '../../components/collections/CollectionCard';
-import { PlayingCardsFan, TrendingUp, Sparkles, MessageSquare } from 'lucide-react';
+import { PlayingCardsFan } from 'lucide-react';
 import toast from 'react-hot-toast';
 import useSEO from '../../hooks/useSEO';
 
@@ -34,22 +34,17 @@ const ExploreCollections = () => {
         fetchCollections();
     }, []);
 
-    const CollectionSection = ({ title, icon: Icon, data, colorClass }) => {
+    const CollectionSection = ({ title, data }) => {
         if (!loading && data.length === 0) return null;
 
         return (
             <section className="mb-12">
-                <div className="flex items-center gap-2 mb-6">
-                    <div className={`p-2 rounded-lg bg-opacity-10 ${colorClass}`}>
-                        <Icon className={colorClass.replace('bg-', 'text-')} size={24} />
-                    </div>
-                    <h2 className="text-2xl font-bold text-white">{title}</h2>
-                </div>
+                <h2 className="text-2xl font-bold text-ink-primary mb-6">{title}</h2>
 
                 {loading ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         {[...Array(4)].map((_, i) => (
-                            <div key={i} className="bg-primary-navy-dark rounded-xl h-72 animate-pulse" />
+                            <div key={i} className="bg-surface-card rounded-xl h-72 animate-pulse" />
                         ))}
                     </div>
                 ) : (
@@ -69,45 +64,39 @@ const ExploreCollections = () => {
     };
 
     return (
-        <div className="min-h-screen bg-primary-navy">
+        <div className="min-h-screen bg-surface-canvas">
             <Navbar />
 
             <main className="max-w-7xl mx-auto pt-32 pb-12 px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-16">
-                    <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">
-                        Discover User <span className="text-primary-yellow">Collections</span>
+                    <h1 className="text-4xl md:text-5xl font-extrabold text-ink-primary mb-4 tracking-tight">
+                        Discover User <span className="text-selection">Collections</span>
                     </h1>
-                    <p className="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">
+                    <p className="text-ink-secondary text-lg max-w-2xl mx-auto leading-relaxed">
                         Explore game lists curated by the community. Find your next favorite game or share your own taste with the world.
                     </p>
                 </div>
 
                 <CollectionSection
                     title="Recently Added"
-                    icon={Sparkles}
                     data={collections.recent}
-                    colorClass="bg-primary-yellow"
                 />
 
                 <CollectionSection
                     title="Most Liked"
-                    icon={TrendingUp}
                     data={collections.popular}
-                    colorClass="bg-primary-yellow"
                 />
 
                 <CollectionSection
                     title="Most Interactive"
-                    icon={MessageSquare}
                     data={collections.interactive}
-                    colorClass="bg-primary-yellow"
                 />
 
                 {!loading && Object.values(collections).every(arr => arr.length === 0) && (
-                    <div className="flex flex-col items-center justify-center py-20 bg-primary-navy-dark rounded-2xl">
-                        <PlayingCardsFan size={64} className="text-gray-600 mb-4" />
-                        <h3 className="text-xl font-medium text-white">No collections found</h3>
-                        <p className="text-gray-500 mt-2">Check back later for community creations.</p>
+                    <div className="flex flex-col items-center justify-center py-20 bg-surface-card rounded-2xl">
+                        <PlayingCardsFan size={64} className="text-ink-muted mb-4" />
+                        <h3 className="text-xl font-medium text-ink-primary">No collections found</h3>
+                        <p className="text-ink-muted mt-2">Check back later for community creations.</p>
                     </div>
                 )}
             </main>

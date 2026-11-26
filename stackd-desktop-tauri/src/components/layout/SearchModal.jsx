@@ -16,21 +16,21 @@ import { ENDPOINTS } from '../../utils/constants';
 import { getGameCover, PLACEHOLDER_COVER } from '../../utils/formatters';
 
 const CATEGORY_BADGES = {
-  0: { label: 'MAIN', cls: 'bg-white/10 text-gray-200' },
-  1: { label: 'DLC', cls: 'bg-primary-yellow/15 text-primary-yellow' },
-  2: { label: 'EXPANSION', cls: 'bg-purple-400/15 text-purple-300' },
-  3: { label: 'BUNDLE', cls: 'bg-primary-cyan/15 text-primary-cyan' },
-  4: { label: 'STANDALONE', cls: 'bg-purple-400/15 text-purple-300' },
-  5: { label: 'MOD', cls: 'bg-emerald-400/15 text-emerald-300' },
-  6: { label: 'EPISODE', cls: 'bg-white/10 text-gray-300' },
-  7: { label: 'SEASON', cls: 'bg-white/10 text-gray-300' },
-  8: { label: 'REMAKE', cls: 'bg-amber-500/20 text-amber-300' },
-  9: { label: 'REMASTER', cls: 'bg-primary-cyan/15 text-primary-cyan' },
-  10: { label: 'EXPANDED', cls: 'bg-purple-400/15 text-purple-300' },
-  11: { label: 'PORT', cls: 'bg-sky-400/15 text-sky-300' },
-  12: { label: 'FORK', cls: 'bg-white/10 text-gray-300' },
-  13: { label: 'PACK', cls: 'bg-white/10 text-gray-300' },
-  14: { label: 'UPDATE', cls: 'bg-white/10 text-gray-300' },
+  0: { label: 'MAIN', cls: 'bg-surface-card text-ink-secondary' },
+  1: { label: 'DLC', cls: 'bg-selection-bg text-selection' },
+  2: { label: 'EXPANSION', cls: 'bg-action-subtle text-action' },
+  3: { label: 'BUNDLE', cls: 'bg-status-success/15 text-status-success' },
+  4: { label: 'STANDALONE', cls: 'bg-action-subtle text-action' },
+  5: { label: 'MOD', cls: 'bg-status-success/15 text-status-success' },
+  6: { label: 'EPISODE', cls: 'bg-surface-card text-ink-secondary' },
+  7: { label: 'SEASON', cls: 'bg-surface-card text-ink-secondary' },
+  8: { label: 'REMAKE', cls: 'bg-selection-bg text-selection' },
+  9: { label: 'REMASTER', cls: 'bg-status-success/15 text-status-success' },
+  10: { label: 'EXPANDED', cls: 'bg-action-subtle text-action' },
+  11: { label: 'PORT', cls: 'bg-status-info/15 text-status-info' },
+  12: { label: 'FORK', cls: 'bg-surface-card text-ink-secondary' },
+  13: { label: 'PACK', cls: 'bg-surface-card text-ink-secondary' },
+  14: { label: 'UPDATE', cls: 'bg-surface-card text-ink-secondary' },
 };
 
 const RECENT_SEARCHES_KEY = 'stackd_recent_searches';
@@ -51,7 +51,7 @@ const highlightMatch = (text, query) => {
   return (
     <>
       {text.slice(0, idx)}
-      <span className="font-bold text-primary-yellow">{text.slice(idx, idx + q.length)}</span>
+      <span className="font-bold text-selection">{text.slice(idx, idx + q.length)}</span>
       {text.slice(idx + q.length)}
     </>
   );
@@ -320,11 +320,11 @@ const SearchModal = ({ isOpen, onClose }) => {
         aria-modal="true"
         aria-label="Search Stackd"
         onKeyDown={handleKeyDown}
-        className="flex h-dvh w-full max-w-2xl flex-col overflow-hidden bg-primary-navy-dark text-white shadow-2xl shadow-black/70 sm:h-auto sm:max-h-[78vh] sm:rounded-3xl"
+        className="flex h-dvh w-full max-w-2xl flex-col overflow-hidden bg-surface-elevated text-ink-primary shadow-2xl shadow-black/70 sm:h-auto sm:max-h-[78vh] sm:rounded-3xl"
       >
         {/* Campo de búsqueda */}
         <div className="flex items-center gap-3 px-4 py-3 sm:px-5">
-          <Search className="h-5 w-5 shrink-0 text-gray-400" />
+          <Search className="h-5 w-5 shrink-0 text-ink-secondary" />
           <input
             ref={inputRef}
             type="text"
@@ -332,14 +332,16 @@ const SearchModal = ({ isOpen, onClose }) => {
             aria-expanded="true"
             aria-controls="search-results-list"
             aria-autocomplete="list"
-            aria-activedescendant={navigableItems.length > 0 ? `search-opt-${activeIndex}` : ''}
+            aria-activedescendant={
+              navigableItems.length > 0 ? `search-opt-${activeIndex}` : ''
+            }
             autoComplete="off"
             spellCheck={false}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search games, DLCs, mods..."
             aria-label="Search games"
-            className="h-11 min-w-0 flex-1 bg-transparent text-base text-white placeholder:text-gray-400 focus:outline-none"
+            className="h-11 min-w-0 flex-1 bg-transparent text-base text-ink-primary placeholder:text-ink-muted focus:outline-none"
           />
 
           {query && (
@@ -352,7 +354,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                 inputRef.current?.focus();
               }}
               aria-label="Clear search"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-gray-400 transition-colors hover:bg-white/[0.07] hover:text-white cursor-pointer"
+              className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-lg text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <X className="h-4 w-4" />
             </button>
@@ -362,14 +364,14 @@ const SearchModal = ({ isOpen, onClose }) => {
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="h-9 shrink-0 rounded-lg bg-white/[0.07] px-2.5 text-xs font-medium text-gray-400 transition-colors hover:bg-white/[0.12] hover:text-white cursor-pointer"
+            className="h-9 shrink-0 cursor-pointer rounded-lg bg-surface-card px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             Esc
           </button>
         </div>
 
         {/* Separador sutil del input */}
-        <div className="h-px bg-white/[0.06]" />
+        <div className="h-px bg-line-subtle" />
 
         {/* Contenido / Listbox */}
         <div
@@ -377,7 +379,7 @@ const SearchModal = ({ isOpen, onClose }) => {
           id="search-results-list"
           role="listbox"
           aria-label="Results"
-          className="min-h-0 flex-1 overflow-y-auto p-2 sm:p-3 custom-scrollbar"
+          className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-2 sm:p-3"
         >
           {/* ESTADO INICIAL: Accesos rápidos + Búsquedas recientes */}
           {!trimmedQuery && (
@@ -389,18 +391,20 @@ const SearchModal = ({ isOpen, onClose }) => {
                     navigate('/explore');
                     onClose();
                   }}
-                  className="group flex items-center gap-3 rounded-2xl bg-primary-navy p-3.5 text-left transition-colors hover:bg-primary-navy-light cursor-pointer"
+                  className="group flex cursor-pointer items-center gap-3 rounded-2xl bg-surface-card p-3.5 text-left transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-yellow/15 text-primary-yellow">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-selection-bg text-selection">
                     <Compass className="h-5 w-5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-white">Explore catalog</span>
-                    <span className="block text-xs text-gray-400">
+                    <span className="block text-sm font-semibold text-ink-primary">
+                      Explore catalog
+                    </span>
+                    <span className="block text-xs text-ink-secondary">
                       Discover thousands of games
                     </span>
                   </span>
-                  <ArrowRight className="h-4 w-4 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
+                  <ArrowRight className="h-4 w-4 text-ink-secondary transition-transform group-hover:translate-x-0.5 group-hover:text-ink-primary" />
                 </button>
 
                 <button
@@ -409,31 +413,33 @@ const SearchModal = ({ isOpen, onClose }) => {
                     navigate('/recommendations');
                     onClose();
                   }}
-                  className="group flex items-center gap-3 rounded-2xl bg-primary-navy p-3.5 text-left transition-colors hover:bg-primary-navy-light cursor-pointer"
+                  className="group flex cursor-pointer items-center gap-3 rounded-2xl bg-surface-card p-3.5 text-left transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-cyan/15 text-primary-cyan">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-status-success/15 text-status-success">
                     <Sparkles className="h-5 w-5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-white">Recommendations</span>
-                    <span className="block text-xs text-gray-400">
+                    <span className="block text-sm font-semibold text-ink-primary">
+                      Recommendations
+                    </span>
+                    <span className="block text-xs text-ink-secondary">
                       Picked based on your library
                     </span>
                   </span>
-                  <ArrowRight className="h-4 w-4 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
+                  <ArrowRight className="h-4 w-4 text-ink-secondary transition-transform group-hover:translate-x-0.5 group-hover:text-ink-primary" />
                 </button>
               </div>
 
               {recentSearches.length > 0 ? (
                 <>
                   <div className="mt-3 flex items-center justify-between px-3 pb-1.5">
-                    <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">
+                    <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
                       Recent searches
                     </h2>
                     <button
                       type="button"
                       onClick={clearAllRecents}
-                      className="rounded-md px-1.5 py-1 text-xs font-medium text-gray-400 transition-colors hover:text-white cursor-pointer"
+                      className="cursor-pointer rounded-md px-1.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
                       Clear all
                     </button>
@@ -451,13 +457,18 @@ const SearchModal = ({ isOpen, onClose }) => {
                           if (activeIndex !== idx) setActiveIndex(idx);
                         }}
                         onClick={() => chooseIndex(idx)}
-                        className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl p-2.5 text-left transition-colors ${isSelected ? 'bg-white/[0.08]' : 'hover:bg-white/[0.05]'
+                        className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl p-2.5 text-left transition-colors ${isSelected ? 'bg-selection-bg' : 'hover:bg-surface-hover'
                           }`}
                       >
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-navy text-gray-400">
+                        <span
+                          className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors ${isSelected
+                            ? 'bg-selection/20 text-selection'
+                            : 'bg-surface-card text-ink-secondary'
+                            }`}
+                        >
                           <History className="h-[18px] w-[18px]" />
                         </span>
-                        <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-100">
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink-primary">
                           {term}
                         </span>
                         <button
@@ -465,7 +476,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                           tabIndex={-1}
                           onClick={(e) => removeRecentSearch(e, term)}
                           aria-label={`Remove "${term}" from recent searches`}
-                          className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-gray-400 opacity-60 transition-colors hover:bg-white/[0.08] hover:text-white hover:opacity-100 cursor-pointer"
+                          className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-lg text-ink-secondary opacity-60 transition-colors hover:bg-surface-card hover:text-ink-primary hover:opacity-100"
                         >
                           <X className="h-4 w-4" />
                         </button>
@@ -474,7 +485,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                   })}
                 </>
               ) : (
-                <p className="px-3 py-8 text-center text-sm text-gray-400">
+                <p className="px-3 py-8 text-center text-sm text-ink-secondary">
                   No recent searches yet.
                 </p>
               )}
@@ -487,12 +498,12 @@ const SearchModal = ({ isOpen, onClose }) => {
               {Array.from({ length: 4 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-3 rounded-2xl p-2.5 animate-pulse"
+                  className="flex animate-pulse items-center gap-3 rounded-2xl p-2.5"
                 >
-                  <div className="h-14 w-11 shrink-0 rounded-lg bg-primary-navy" />
+                  <div className="h-14 w-11 shrink-0 rounded-lg bg-surface-card" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-4 w-1/2 rounded bg-primary-navy" />
-                    <div className="h-3 w-1/3 rounded bg-primary-navy/70" />
+                    <div className="h-4 w-1/2 rounded bg-surface-card" />
+                    <div className="h-3 w-1/3 rounded bg-surface-card/70" />
                   </div>
                 </div>
               ))}
@@ -504,7 +515,7 @@ const SearchModal = ({ isOpen, onClose }) => {
             <>
               {results.length > 0 ? (
                 <>
-                  <h2 className="px-3 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">
+                  <h2 className="px-3 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
                     Games · {results.length}
                   </h2>
 
@@ -522,7 +533,10 @@ const SearchModal = ({ isOpen, onClose }) => {
                       (game.version_parent || game.parent_game);
 
                     const badge = isEdition
-                      ? { label: 'EDITION', cls: 'bg-primary-cyan/15 text-primary-cyan' }
+                      ? {
+                        label: 'EDITION',
+                        cls: 'bg-status-success/15 text-status-success',
+                      }
                       : CATEGORY_BADGES[game.game_type || 0];
 
                     return (
@@ -535,13 +549,13 @@ const SearchModal = ({ isOpen, onClose }) => {
                           if (activeIndex !== idx) setActiveIndex(idx);
                         }}
                         onClick={() => chooseIndex(idx)}
-                        className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl p-2.5 text-left transition-colors ${isSelected ? 'bg-white/[0.08]' : 'hover:bg-white/[0.05]'
+                        className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl p-2.5 text-left transition-colors ${isSelected ? 'bg-selection-bg' : 'hover:bg-surface-hover'
                           }`}
                       >
                         <img
                           src={getGameCover(game)}
                           alt={game.name}
-                          className="h-14 w-11 shrink-0 rounded-lg bg-primary-navy object-cover"
+                          className="h-14 w-11 shrink-0 rounded-lg bg-surface-card object-cover"
                           onError={(e) => {
                             e.target.src = PLACEHOLDER_COVER;
                           }}
@@ -549,7 +563,7 @@ const SearchModal = ({ isOpen, onClose }) => {
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="min-w-0 truncate text-sm font-semibold text-white">
+                            <span className="min-w-0 truncate text-sm font-semibold text-ink-primary">
                               {highlightMatch(game.name, query)}
                             </span>
                             {badge && badge.label !== 'MAIN' && (
@@ -561,9 +575,13 @@ const SearchModal = ({ isOpen, onClose }) => {
                             )}
                           </div>
 
-                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-400">
-                            {releaseYear && <span className="tabular-nums">{releaseYear}</span>}
-                            {releaseYear && primaryGenre && <span aria-hidden="true">·</span>}
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-secondary">
+                            {releaseYear && (
+                              <span className="tabular-nums">{releaseYear}</span>
+                            )}
+                            {releaseYear && primaryGenre && (
+                              <span aria-hidden="true">·</span>
+                            )}
                             {primaryGenre && <span>{primaryGenre}</span>}
                           </div>
 
@@ -572,13 +590,13 @@ const SearchModal = ({ isOpen, onClose }) => {
                               {platforms.map((p) => (
                                 <span
                                   key={p.id || p.name}
-                                  className="rounded bg-white/[0.07] px-1.5 py-0.5 text-[10px] font-medium text-gray-400"
+                                  className="rounded bg-surface-card px-1.5 py-0.5 text-[10px] font-medium text-ink-secondary"
                                 >
                                   {p.name}
                                 </span>
                               ))}
                               {extraPlatforms > 0 && (
-                                <span className="rounded bg-white/[0.07] px-1.5 py-0.5 text-[10px] font-medium text-gray-400">
+                                <span className="rounded bg-surface-card px-1.5 py-0.5 text-[10px] font-medium text-ink-secondary">
                                   +{extraPlatforms}
                                 </span>
                               )}
@@ -588,13 +606,13 @@ const SearchModal = ({ isOpen, onClose }) => {
 
                         <div className="ml-2 flex shrink-0 items-center gap-3">
                           {game.rating ? (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-primary-yellow/15 px-2 py-0.5 text-xs font-bold text-primary-yellow tabular-nums">
-                              <Star className="h-3 w-3 fill-primary-yellow" />
+                            <span className="inline-flex items-center gap-1 rounded-md bg-selection-bg px-2 py-0.5 text-xs font-bold tabular-nums text-selection">
+                              <Star className="h-3 w-3 fill-selection" />
                               {Math.round(game.rating)}
                             </span>
                           ) : null}
                           <CornerDownLeft
-                            className={`hidden h-4 w-4 shrink-0 sm:block transition-colors ${isSelected ? 'text-primary-yellow' : 'text-gray-500'
+                            className={`hidden h-4 w-4 shrink-0 transition-colors sm:block ${isSelected ? 'text-selection' : 'text-ink-muted'
                               }`}
                             aria-hidden="true"
                           />
@@ -605,13 +623,13 @@ const SearchModal = ({ isOpen, onClose }) => {
                 </>
               ) : (
                 <div className="px-3 py-8 text-center">
-                  <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-primary-navy text-gray-400">
+                  <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-surface-card text-ink-secondary">
                     <SearchX className="h-5 w-5" />
                   </span>
-                  <p className="mt-3 text-sm font-semibold text-white">
+                  <p className="mt-3 text-sm font-semibold text-ink-primary">
                     No results found for “{trimmedQuery}”
                   </p>
-                  <p className="mt-1 text-sm text-gray-400">
+                  <p className="mt-1 text-sm text-ink-secondary">
                     Try searching in Explore to browse the full database.
                   </p>
                 </div>
@@ -632,19 +650,28 @@ const SearchModal = ({ isOpen, onClose }) => {
                         if (activeIndex !== exploreIdx) setActiveIndex(exploreIdx);
                       }}
                       onClick={() => chooseIndex(exploreIdx)}
-                      className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl p-2.5 text-left transition-colors ${isExploreSelected ? 'bg-white/[0.08]' : 'hover:bg-white/[0.05]'
+                      className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl p-2.5 text-left transition-colors ${isExploreSelected
+                        ? 'bg-selection-bg'
+                        : 'hover:bg-surface-hover'
                         }`}
                     >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-yellow/15 text-primary-yellow">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-selection-bg text-selection">
                         <Compass className="h-5 w-5" />
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-sm text-gray-200">
-                        Search <span className="font-semibold text-white">“{trimmedQuery}”</span> in Explore
+                      <span className="min-w-0 flex-1 truncate text-sm text-ink-secondary">
+                        Search{' '}
+                        <span className="font-semibold text-ink-primary">
+                          “{trimmedQuery}”
+                        </span>{' '}
+                        in Explore
                       </span>
-                      <span className="hidden shrink-0 text-xs text-gray-400 sm:inline">
+                      <span className="hidden shrink-0 text-xs text-ink-secondary sm:inline">
                         View all results
                       </span>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-gray-400" />
+                      <ArrowRight
+                        className={`h-4 w-4 shrink-0 transition-colors ${isExploreSelected ? 'text-selection' : 'text-ink-secondary'
+                          }`}
+                      />
                     </div>
                   </>
                 );
@@ -654,14 +681,20 @@ const SearchModal = ({ isOpen, onClose }) => {
         </div>
 
         {/* Pie con atajos de teclado */}
-        <div className="hidden items-center gap-4 bg-primary-navy/60 px-5 py-2.5 text-xs text-gray-400 sm:flex">
+        <div className="hidden items-center gap-4 bg-surface-deep/70 px-5 py-2.5 text-xs text-ink-secondary sm:flex">
           <span className="flex items-center gap-1.5">
-            <kbd className="rounded bg-white/[0.07] px-1.5 py-0.5 text-gray-300">↑</kbd>
-            <kbd className="rounded bg-white/[0.07] px-1.5 py-0.5 text-gray-300">↓</kbd>
+            <kbd className="rounded bg-surface-card px-1.5 py-0.5 text-ink-primary">
+              ↑
+            </kbd>
+            <kbd className="rounded bg-surface-card px-1.5 py-0.5 text-ink-primary">
+              ↓
+            </kbd>
             navigate
           </span>
           <span className="flex items-center gap-1.5">
-            <kbd className="rounded bg-white/[0.07] px-1.5 py-0.5 text-gray-300">↵</kbd>
+            <kbd className="rounded bg-surface-card px-1.5 py-0.5 text-ink-primary">
+              ↵
+            </kbd>
             open
           </span>
           {trimmedQuery && !loading && (

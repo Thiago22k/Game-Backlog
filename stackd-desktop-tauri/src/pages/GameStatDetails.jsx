@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Frown, Library } from 'lucide-react';
+import { ArrowLeft, Frown, Library } from 'lucide-react';
 import axios from '../api/axios';
 import { ENDPOINTS } from '../utils/constants';
 import { getAvatarUrl } from '../utils/avatar';
@@ -11,15 +11,17 @@ import { getGameBanner, getGameCover } from '../utils/formatters';
 import CollectionCard from '../components/collections/CollectionCard';
 import ReviewPreviewCard from '../components/reviews/ReviewPreviewCard';
 
+const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+
 const STATS_INFO = {
     playing: { label: 'Playing', color: 'text-blue-400' },
-    completed: { label: 'Completed', color: 'text-green-400' },
+    completed: { label: 'Completed', color: 'text-status-success' },
     wishlist: { label: 'Wishlist', color: 'text-cyan-400' },
     backlog: { label: 'Backlog', color: 'text-purple-400' },
-    dropped: { label: 'Dropped', color: 'text-red-400' },
-    likes: { label: 'Liked', color: 'text-pink-500' },
-    collections: { label: 'In Collections', color: 'text-yellow-400' },
-    reviews: { label: 'Reviewed', color: 'text-orange-400' },
+    dropped: { label: 'Dropped', color: 'text-rose-400' },
+    likes: { label: 'Liked', color: 'text-rose-400' },
+    collections: { label: 'In Collections', color: 'text-selection' },
+    reviews: { label: 'Reviewed', color: 'text-amber-400' },
 };
 
 const GameStatDetails = () => {
@@ -98,10 +100,10 @@ const GameStatDetails = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-primary-navy">
+            <div className="min-h-screen bg-surface-canvas">
                 <Navbar />
                 <div className="flex items-center justify-center h-[80vh]">
-                    <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-primary-yellow" />
+                    <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-selection" />
                 </div>
             </div>
         );
@@ -116,25 +118,26 @@ const GameStatDetails = () => {
     const cover = getGameCover(game);
 
     return (
-        <div className="min-h-screen bg-primary-navy">
+        <div className="min-h-screen bg-surface-canvas">
             <Navbar />
 
             {/* Hero Section */}
-            <div className="relative overflow-hidden border-b border-gray-800">
+            <div className="relative overflow-hidden border-b border-line-subtle">
                 {banner && (
                     <div
                         className="absolute inset-0 bg-cover bg-center"
                         style={{
-                            backgroundImage: `linear-gradient(to bottom, rgba(15, 17, 26, 0.8), rgba(15, 17, 26, 1)), url(${banner})`
+                            backgroundImage: `linear-gradient(to bottom, rgba(12, 13, 16, 0.8), var(--bg-canvas)), url(${banner})`
                         }}
                     />
                 )}
-                {!banner && <div className="absolute inset-0 bg-primary-navy-dark" />}
+                {!banner && <div className="absolute inset-0 bg-surface-card" />}
 
                 <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
                     <button
+                        type="button"
                         onClick={() => navigate(`/game/${slug}`)}
-                        className="flex items-center gap-2 text-gray-400 hover:text-white transition mb-6 text-sm w-fit"
+                        className={`flex items-center gap-2 text-ink-secondary hover:text-ink-primary transition-colors mb-6 text-sm w-fit rounded-md px-1.5 py-1 cursor-pointer ${focusClasses}`}
                     >
                         <ArrowLeft size={16} />
                         Back to Game
@@ -144,47 +147,47 @@ const GameStatDetails = () => {
                         <img
                             src={cover}
                             alt={game.name}
-                            className="w-20 h-28 md:w-24 md:h-36 object-cover rounded-lg shadow-xl ring-1 ring-white/10"
+                            className="w-20 h-28 md:w-24 md:h-36 object-cover rounded-lg shadow-xl shadow-black/60 ring-1 ring-line"
                             onError={(e) => { e.target.src = 'https://via.placeholder.com/150x200?text=No+Cover'; }}
                         />
                         <div>
-                            <h1 className="text-3xl md:text-5xl font-black text-white leading-tight mb-2">
+                            <h1 className="text-3xl md:text-5xl font-black text-ink-primary leading-tight mb-2">
                                 {game.name}
                             </h1>
                             <div className="flex items-center gap-2 text-lg">
                                 {stat === 'collections' ? (
                                     <>
-                                        <span className="text-gray-400">Added to</span>
+                                        <span className="text-ink-secondary">Added to</span>
                                         <span className={`font-bold uppercase tracking-wide ${statInfo.color}`}>
                                             Collections
                                         </span>
                                     </>
                                 ) : stat === 'reviews' ? (
                                     <>
-                                        <span className="text-gray-400">Total</span>
-                                        <span className={`font-bold uppercase tracking-wide text-white`}>
+                                        <span className="text-ink-secondary">Total</span>
+                                        <span className="font-bold uppercase tracking-wide text-ink-primary">
                                             Reviews
                                         </span>
                                     </>
                                 ) : (
                                     <>
-                                        <span className="text-gray-400">Users who</span>
+                                        <span className="text-ink-secondary">Users who</span>
                                         <span className={`font-bold uppercase tracking-wide ${statInfo.color}`}>
                                             {stat === 'playing' ? 'are playing' : statInfo.label}
                                         </span>
                                     </>
                                 )}
-                                <span className="bg-white/10 text-white text-xs font-black px-2 py-0.5 rounded-full ml-2">
+                                <span className="bg-surface-elevated text-ink-primary text-xs font-black px-2 py-0.5 rounded-full ml-2">
                                     {stat === 'collections' ? collections.length : stat === 'reviews' ? reviews.length : users.length}
                                 </span>
                             </div>
 
                             {stat === 'collections' && gameStats && (
-                                <div className="mt-4 text-sm text-gray-400 font-medium">
+                                <div className="mt-4 text-sm text-ink-secondary font-medium">
                                     <p>Based on {gameStats.collectionsCount} total collections:</p>
                                     <ul className="list-disc list-inside mt-1 ml-1 space-y-0.5">
-                                        <li><span className="text-white">{gameStats.collectionsPublic}</span> public collections (shown here)</li>
-                                        <li><span className="text-white">{gameStats.collectionsPrivate}</span> in private collections (hidden)</li>
+                                        <li><span className="text-ink-primary">{gameStats.collectionsPublic}</span> public collections (shown here)</li>
+                                        <li><span className="text-ink-primary">{gameStats.collectionsPrivate}</span> in private collections (hidden)</li>
                                     </ul>
                                 </div>
                             )}
@@ -207,10 +210,10 @@ const GameStatDetails = () => {
                             ))}
                         </div>
                     ) : (
-                        <div className="bg-primary-navy-dark rounded-2xl p-16 text-center border border-dashed border-gray-700 flex flex-col items-center">
-                            <Library size={48} className="text-gray-600 mb-4" />
-                            <h3 className="text-xl font-bold text-white mb-2">No collections found</h3>
-                            <p className="text-gray-400">This game hasn't been added to any public collections yet.</p>
+                        <div className="bg-surface-card rounded-2xl p-16 text-center border border-dashed border-line flex flex-col items-center">
+                            <Library size={48} className="text-ink-muted mb-4" />
+                            <h3 className="text-xl font-bold text-ink-primary mb-2">No collections found</h3>
+                            <p className="text-ink-secondary">This game hasn't been added to any public collections yet.</p>
                         </div>
                     )
                 ) : stat === 'reviews' ? (
@@ -224,10 +227,10 @@ const GameStatDetails = () => {
                             ))}
                         </div>
                     ) : (
-                        <div className="bg-primary-navy-dark rounded-2xl p-16 text-center border border-dashed border-gray-700 flex flex-col items-center">
-                            <Frown size={48} className="text-gray-600 mb-4" />
-                            <h3 className="text-xl font-bold text-white mb-2">No reviews found</h3>
-                            <p className="text-gray-400">No one has reviewed this game yet.</p>
+                        <div className="bg-surface-card rounded-2xl p-16 text-center border border-dashed border-line flex flex-col items-center">
+                            <Frown size={48} className="text-ink-muted mb-4" />
+                            <h3 className="text-xl font-bold text-ink-primary mb-2">No reviews found</h3>
+                            <p className="text-ink-secondary">No one has reviewed this game yet.</p>
                         </div>
                     )
                 ) : (
@@ -237,23 +240,23 @@ const GameStatDetails = () => {
                                 <Link
                                     key={user.id}
                                     to={`/profile/${user.username}`}
-                                    className="bg-primary-navy-dark rounded-xl p-4 flex flex-col items-center gap-3 hover:-translate-y-1 hover:bg-primary-navy-light transition-all duration-200 group"
+                                    className={`bg-surface-card rounded-xl p-4 flex flex-col items-center gap-3 shadow-md shadow-black/30 hover:-translate-y-1 hover:bg-surface-hover transition-all duration-200 group cursor-pointer ${focusClasses}`}
                                 >
-                                    <div className="w-16 h-16 rounded-full overflow-hidden bg-gray-800 ring-2 ring-transparent group-hover:ring-primary-yellow transition-all">
+                                    <div className="w-16 h-16 rounded-full overflow-hidden bg-surface-elevated ring-2 ring-transparent group-hover:ring-line-strong transition-all">
                                         {user.avatar_url ? (
                                             <img src={getAvatarUrl(user)} alt={user.username} className="w-full h-full object-cover" />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-gray-500 font-bold text-xl uppercase">
+                                            <div className="w-full h-full flex items-center justify-center text-ink-muted font-bold text-xl uppercase">
                                                 {user.username.charAt(0)}
                                             </div>
                                         )}
                                     </div>
                                     <div className="text-center w-full">
-                                        <p className="text-white font-semibold text-sm truncate group-hover:text-primary-yellow transition-colors">
+                                        <p className="text-ink-primary font-semibold text-sm truncate group-hover:text-action transition-colors">
                                             {user.username}
                                         </p>
                                         {user.stat_date && (
-                                            <p className="text-[10px] text-gray-500 mt-1 uppercase tracking-wider">
+                                            <p className="text-[10px] text-ink-muted mt-1 uppercase tracking-wider">
                                                 {new Date(user.stat_date).toLocaleDateString()}
                                             </p>
                                         )}
@@ -262,10 +265,10 @@ const GameStatDetails = () => {
                             ))}
                         </div>
                     ) : (
-                        <div className="bg-primary-navy-dark rounded-2xl p-16 text-center border border-dashed border-gray-700 flex flex-col items-center">
-                            <Frown size={48} className="text-gray-600 mb-4" />
-                            <h3 className="text-xl font-bold text-white mb-2">No users found</h3>
-                            <p className="text-gray-400">No one has {statInfo.label.toLowerCase()} this game yet.</p>
+                        <div className="bg-surface-card rounded-2xl p-16 text-center border border-dashed border-line flex flex-col items-center">
+                            <Frown size={48} className="text-ink-muted mb-4" />
+                            <h3 className="text-xl font-bold text-ink-primary mb-2">No users found</h3>
+                            <p className="text-ink-secondary">No one has {statInfo.label.toLowerCase()} this game yet.</p>
                         </div>
                     )
                 )}

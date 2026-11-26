@@ -6,16 +6,16 @@ const StatusMenu = ({ currentStatus, onSelect, onClose }) => {
       id: null,
       label: 'Not in Library',
       icon: HelpCircle,
-      iconColor: 'bg-gray-600',
-      activeBg: 'bg-gray-500/20 border-gray-500/40 text-gray-200',
-      checkColor: 'text-gray-300',
+      iconColor: 'bg-surface-card',
+      activeBg: 'bg-surface-hover text-ink-primary',
+      checkColor: 'text-ink-secondary',
     },
     {
       id: 'completed',
       label: 'Completed',
       icon: Check,
       iconColor: 'bg-emerald-600',
-      activeBg: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300',
+      activeBg: 'bg-emerald-500/20 text-emerald-300',
       checkColor: 'text-emerald-400',
     },
     {
@@ -23,7 +23,7 @@ const StatusMenu = ({ currentStatus, onSelect, onClose }) => {
       label: 'Playing',
       icon: Play,
       iconColor: 'bg-blue-600',
-      activeBg: 'bg-blue-500/20 border-blue-500/40 text-blue-300',
+      activeBg: 'bg-blue-500/20 text-blue-300',
       checkColor: 'text-blue-400',
     },
     {
@@ -31,7 +31,7 @@ const StatusMenu = ({ currentStatus, onSelect, onClose }) => {
       label: 'Wishlist',
       icon: ShoppingCart,
       iconColor: 'bg-cyan-600',
-      activeBg: 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300',
+      activeBg: 'bg-cyan-500/20 text-cyan-300',
       checkColor: 'text-cyan-400',
     },
     {
@@ -39,7 +39,7 @@ const StatusMenu = ({ currentStatus, onSelect, onClose }) => {
       label: 'Backlog',
       icon: Archive,
       iconColor: 'bg-purple-600',
-      activeBg: 'bg-purple-500/20 border-purple-500/40 text-purple-300',
+      activeBg: 'bg-purple-500/20 text-purple-300',
       checkColor: 'text-purple-400',
     },
     {
@@ -47,7 +47,7 @@ const StatusMenu = ({ currentStatus, onSelect, onClose }) => {
       label: 'Dropped',
       icon: Trash2,
       iconColor: 'bg-red-600',
-      activeBg: 'bg-red-500/20 border-red-500/40 text-red-300',
+      activeBg: 'bg-red-500/20 text-red-300',
       checkColor: 'text-red-400',
     },
   ];
@@ -56,7 +56,7 @@ const StatusMenu = ({ currentStatus, onSelect, onClose }) => {
     <>
       {/* Overlay para cerrar al hacer click fuera */}
       <div
-        className="fixed inset-0 z-40 pointer-events-auto"
+        className="pointer-events-auto fixed inset-0 z-40"
         onClick={(e) => {
           e.stopPropagation();
           onClose();
@@ -64,9 +64,9 @@ const StatusMenu = ({ currentStatus, onSelect, onClose }) => {
       />
 
       {/* Menu flotante sobre la tarjeta */}
-      <div className="absolute left-0 top-0 mt-2 z-50 bg-primary-navy-dark rounded-xl shadow-2xl p-1.5 w-52 border border-white/10 backdrop-blur-md">
-        <div className="px-2.5 py-1.5 mb-1 border-b border-white/5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+      <div className="absolute left-0 top-0 z-50 mt-2 w-52 rounded-xl border border-line bg-surface-elevated p-1.5 shadow-2xl shadow-black/70 backdrop-blur-md">
+        <div className="mb-1 border-b border-line-subtle px-2.5 py-1.5">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
             Estado
           </p>
         </div>
@@ -85,21 +85,20 @@ const StatusMenu = ({ currentStatus, onSelect, onClose }) => {
                   onSelect(status.id);
                   onClose();
                 }}
-                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
-                  isSelected
+                className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${isSelected
                     ? `${status.activeBg} font-bold shadow-sm`
-                    : 'border-transparent text-gray-300 hover:text-white hover:bg-white/[0.08]'
-                }`}
+                    : 'text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
+                  }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className={`p-1.5 rounded-md ${status.iconColor} text-white shrink-0 shadow-sm`}>
-                    <Icon size={14} className="text-white" />
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className={`shrink-0 rounded-md p-1.5 text-ink-primary shadow-sm ${status.iconColor}`}>
+                    <Icon size={14} />
                   </div>
                   <span className="truncate">{status.label}</span>
                 </div>
 
                 {isSelected && (
-                  <Check size={14} className={`shrink-0 ml-2 ${status.checkColor}`} />
+                  <Check size={14} className={`ml-2 shrink-0 ${status.checkColor}`} />
                 )}
               </button>
             );

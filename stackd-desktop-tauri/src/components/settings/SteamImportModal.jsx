@@ -210,42 +210,50 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
 
     if (!isOpen) return null;
 
+    const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+
     return (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-primary-navy-dark border border-gray-700 rounded-xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl">
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-surface-elevated border border-line rounded-xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl shadow-black/70">
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-gray-800">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-line-subtle">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 bg-[#00adee]/20 rounded-lg">
+                        <div className="p-2 bg-[#00adee]/15 rounded-lg">
                             <SteamIcon className="w-5 h-5 fill-[#00adee]" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-white">Import Steam Library</h3>
-                            <p className="text-xs text-gray-400">
+                            <h3 className="text-lg font-bold text-ink-primary">Import Steam Library</h3>
+                            <p className="text-xs text-ink-secondary">
                                 Review matched games, customize initial status, and avoid duplicates
                             </p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-gray-400 hover:text-white p-1">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Close modal"
+                        className={`text-ink-secondary hover:text-ink-primary hover:bg-surface-hover rounded-lg p-1 transition-colors cursor-pointer ${focusClasses}`}
+                    >
                         <X size={22} />
                     </button>
                 </div>
 
                 {/* Body */}
-                <div className="flex-1 overflow-y-auto p-6">
+                <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
                     {loading ? (
                         <div className="py-16 text-center space-y-3">
                             <RefreshCw className="w-8 h-8 text-[#00adee] animate-spin mx-auto" />
-                            <p className="text-white font-medium">Scanning your Steam library & matching with IGDB...</p>
-                            <p className="text-xs text-gray-400">This may take a few seconds for large libraries.</p>
+                            <p className="text-ink-primary font-medium">Scanning your Steam library & matching with IGDB...</p>
+                            <p className="text-xs text-ink-secondary">This may take a few seconds for large libraries.</p>
                         </div>
                     ) : error ? (
                         <div className="py-12 text-center space-y-4">
-                            <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
-                            <p className="text-red-300 text-sm">{error}</p>
+                            <AlertCircle className="w-10 h-10 text-rose-400 mx-auto" />
+                            <p className="text-rose-400 text-sm">{error}</p>
                             <button
+                                type="button"
                                 onClick={fetchPreview}
-                                className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm font-medium"
+                                className={`bg-surface-card hover:bg-surface-hover text-ink-primary px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${focusClasses}`}
                             >
                                 Retry
                             </button>
@@ -255,18 +263,19 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
                             <div className="p-3 bg-amber-500/15 rounded-full w-fit mx-auto">
                                 <Lock className="w-7 h-7 text-amber-400" />
                             </div>
-                            <h4 className="text-white font-semibold text-lg">Your Steam Game Details are Private</h4>
-                            <p className="text-sm text-gray-300">
+                            <h4 className="text-ink-primary font-semibold text-lg">Your Steam Game Details are Private</h4>
+                            <p className="text-sm text-ink-secondary">
                                 Steam hides your owned games and playtime by default. To import your library:
                             </p>
-                            <ol className="text-left text-xs text-gray-300 bg-primary-navy rounded-lg p-4 space-y-2 list-decimal list-inside">
-                                <li>Open your Steam Profile → <strong>Edit Profile</strong> → <strong>Privacy Settings</strong>.</li>
-                                <li>Set <strong>My Profile</strong> and <strong>Game details</strong> to <strong>Public</strong>.</li>
-                                <li>Wait a few seconds and click <strong>Refresh</strong> below.</li>
+                            <ol className="text-left text-xs text-ink-secondary bg-surface-deep rounded-lg p-4 space-y-2 list-decimal list-inside">
+                                <li>Open your Steam Profile → <strong className="text-ink-primary">Edit Profile</strong> → <strong className="text-ink-primary">Privacy Settings</strong>.</li>
+                                <li>Set <strong className="text-ink-primary">My Profile</strong> and <strong className="text-ink-primary">Game details</strong> to <strong className="text-ink-primary">Public</strong>.</li>
+                                <li>Wait a few seconds and click <strong className="text-ink-primary">Refresh</strong> below.</li>
                             </ol>
                             <button
+                                type="button"
                                 onClick={fetchPreview}
-                                className="bg-[#00adee] hover:opacity-90 text-white px-5 py-2 rounded-lg text-sm font-semibold"
+                                className={`bg-[#171a21] hover:bg-[#1f242e] text-ink-primary border border-[#00adee]/30 px-5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${focusClasses}`}
                             >
                                 Refresh Library
                             </button>
@@ -274,22 +283,23 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
                     ) : (
                         <>
                             {/* Tabs */}
-                            <div className="flex flex-wrap gap-2 mb-4 border-b border-gray-800 pb-3">
+                            <div className="flex flex-wrap gap-2 mb-4 border-b border-line-subtle pb-3">
                                 {TABS.map((tab) => {
                                     const count = preview?.summary?.[tab.id] ?? 0;
                                     const active = activeTab === tab.id;
                                     return (
                                         <button
                                             key={tab.id}
+                                            type="button"
                                             onClick={() => setActiveTab(tab.id)}
-                                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 ${active
-                                                ? 'bg-primary-yellow text-primary-navy-dark'
-                                                : 'bg-primary-navy text-gray-300 hover:text-white'
+                                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${focusClasses} ${active
+                                                ? 'bg-selection text-selection-ink'
+                                                : 'bg-surface-card text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
                                                 }`}
                                         >
                                             {tab.label}
                                             <span
-                                                className={`px-1.5 py-0.5 rounded-full text-[11px] ${active ? 'bg-black/15 text-primary-navy-dark' : 'bg-white/10 text-gray-300'
+                                                className={`px-1.5 py-0.5 rounded-full text-[11px] ${active ? 'bg-black/15 text-selection-ink' : 'bg-surface-elevated text-ink-secondary'
                                                     }`}
                                             >
                                                 {count}
@@ -301,38 +311,38 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
 
                             {/* Bulk Actions Bar */}
                             {currentItems.length > 0 && activeTab !== 'already_in_library' && (
-                                <div className="flex flex-wrap items-center justify-between gap-2 bg-primary-navy/70 px-3.5 py-2.5 rounded-lg mb-4 text-xs">
+                                <div className="flex flex-wrap items-center justify-between gap-2 bg-surface-deep px-3.5 py-2.5 rounded-lg mb-4 text-xs">
                                     <div className="flex items-center gap-2">
                                         <button
                                             type="button"
                                             onClick={() => handleBulkSelectTab(true)}
-                                            className="text-gray-300 hover:text-white underline"
+                                            className={`text-ink-secondary hover:text-ink-primary underline rounded-sm cursor-pointer ${focusClasses}`}
                                         >
                                             Select all
                                         </button>
-                                        <span className="text-gray-600">•</span>
+                                        <span className="text-ink-muted">•</span>
                                         <button
                                             type="button"
                                             onClick={() => handleBulkSelectTab(false)}
-                                            className="text-gray-300 hover:text-white underline"
+                                            className={`text-ink-secondary hover:text-ink-primary underline rounded-sm cursor-pointer ${focusClasses}`}
                                         >
                                             Deselect all
                                         </button>
                                     </div>
                                     {activeTab !== 'unmatched' && (
                                         <div className="flex items-center gap-2">
-                                            <span className="text-gray-400">Set tab status:</span>
+                                            <span className="text-ink-secondary">Set tab status:</span>
                                             <button
                                                 type="button"
                                                 onClick={() => handleBulkStatusTab('backlog')}
-                                                className="px-2 py-1 rounded bg-white/10 hover:bg-white/15 text-white"
+                                                className={`px-2 py-1 rounded bg-surface-card hover:bg-surface-hover text-ink-primary transition-colors cursor-pointer ${focusClasses}`}
                                             >
                                                 Backlog
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => handleBulkStatusTab('playing')}
-                                                className="px-2 py-1 rounded bg-white/10 hover:bg-white/15 text-white"
+                                                className={`px-2 py-1 rounded bg-surface-card hover:bg-surface-hover text-ink-primary transition-colors cursor-pointer ${focusClasses}`}
                                             >
                                                 Playing
                                             </button>
@@ -343,7 +353,7 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
 
                             {/* Items List */}
                             {currentItems.length === 0 ? (
-                                <div className="py-12 text-center text-sm text-gray-400">
+                                <div className="py-12 text-center text-sm text-ink-secondary">
                                     No games in this category.
                                 </div>
                             ) : (
@@ -357,7 +367,7 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
                                         return (
                                             <div
                                                 key={item.steam_appid}
-                                                className="bg-primary-navy border border-gray-800 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                                                className="bg-surface-card border border-line-subtle rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                                             >
                                                 <div className="flex items-center gap-3 min-w-0">
                                                     <input
@@ -365,32 +375,32 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
                                                         checked={isChecked}
                                                         disabled={!canSelect}
                                                         onChange={() => toggleItem(item.steam_appid)}
-                                                        className="w-4 h-4 rounded accent-primary-yellow cursor-pointer disabled:opacity-30"
+                                                        className={`w-4 h-4 rounded accent-selection cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${focusClasses}`}
                                                     />
 
                                                     {coverUrl ? (
                                                         <img src={coverUrl} alt="" className="w-10 h-14 object-cover rounded shrink-0" />
                                                     ) : (
-                                                        <div className="w-10 h-14 bg-gray-800 rounded flex items-center justify-center text-[10px] text-gray-500 shrink-0">
+                                                        <div className="w-10 h-14 bg-surface-deep rounded flex items-center justify-center text-[10px] text-ink-muted shrink-0">
                                                             N/A
                                                         </div>
                                                     )}
 
                                                     <div className="min-w-0">
-                                                        <p className="text-white text-sm font-medium truncate">
+                                                        <p className="text-ink-primary text-sm font-medium truncate">
                                                             {matchedGame?.name || item.steam_name}
                                                         </p>
                                                         {matchedGame?.name && matchedGame.name !== item.steam_name && (
-                                                            <p className="text-[11px] text-gray-400 truncate">
+                                                            <p className="text-[11px] text-ink-secondary truncate">
                                                                 Steam: {item.steam_name}
                                                             </p>
                                                         )}
-                                                        <div className="flex items-center gap-3 mt-1 text-xs text-gray-400">
+                                                        <div className="flex items-center gap-3 mt-1 text-xs text-ink-secondary">
                                                             <span className="inline-flex items-center gap-1">
                                                                 <Clock size={12} /> {formatPlaytime(item.playtime_minutes)} played
                                                             </span>
                                                             {item.playtime_2weeks_min > 0 && (
-                                                                <span className="text-emerald-400">
+                                                                <span className="text-status-success">
                                                                     Active recently ({formatPlaytime(item.playtime_2weeks_min)})
                                                                 </span>
                                                             )}
@@ -401,7 +411,7 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
                                                 {/* Right Controls */}
                                                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                                                     {activeTab === 'already_in_library' ? (
-                                                        <span className="text-xs px-2.5 py-1 rounded bg-white/10 text-gray-300 capitalize">
+                                                        <span className="text-xs px-2.5 py-1 rounded bg-surface-elevated text-ink-secondary capitalize">
                                                             In library ({item.current_status}) — will sync playtime
                                                         </span>
                                                     ) : activeTab === 'unmatched' && !manualMatches[item.steam_appid] ? (
@@ -412,7 +422,7 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
                                                                 setSearchQuery(item.steam_name);
                                                                 setSearchResults([]);
                                                             }}
-                                                            className="inline-flex items-center gap-1.5 text-xs bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-md"
+                                                            className={`inline-flex items-center gap-1.5 text-xs bg-surface-elevated hover:bg-surface-hover text-ink-primary px-3 py-1.5 rounded-md transition-colors cursor-pointer ${focusClasses}`}
                                                         >
                                                             <Search size={13} /> Match manually
                                                         </button>
@@ -426,7 +436,7 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
                                                                         setSearchQuery(item.steam_name);
                                                                         setSearchResults([]);
                                                                     }}
-                                                                    className="inline-flex items-center gap-1 text-xs bg-white/5 hover:bg-white/15 text-gray-300 px-2.5 py-1.5 rounded-md"
+                                                                    className={`inline-flex items-center gap-1 text-xs bg-surface-elevated hover:bg-surface-hover text-ink-secondary hover:text-ink-primary px-2.5 py-1.5 rounded-md transition-colors cursor-pointer ${focusClasses}`}
                                                                     title="Change matched IGDB game"
                                                                 >
                                                                     <Search size={12} />
@@ -436,7 +446,7 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
                                                             <select
                                                                 value={statuses[item.steam_appid] || 'backlog'}
                                                                 onChange={(e) => setItemStatus(item.steam_appid, e.target.value)}
-                                                                className="bg-primary-navy-dark border border-gray-700 text-white text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-primary-yellow"
+                                                                className={`bg-surface-deep border border-line hover:border-line-strong text-ink-primary text-xs rounded-md px-2.5 py-1.5 focus:border-selection cursor-pointer ${focusClasses}`}
                                                             >
                                                                 <option value="backlog">Backlog</option>
                                                                 <option value="playing">Playing</option>
@@ -452,12 +462,13 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
 
                             {/* Manual IGDB Match Drawer */}
                             {searchingAppId && (
-                                <div className="mt-4 bg-primary-navy border border-primary-yellow/40 rounded-lg p-4">
+                                <div className="mt-4 bg-surface-card border border-selection-border rounded-lg p-4">
                                     <div className="flex items-center justify-between mb-3">
-                                        <h5 className="text-sm font-semibold text-white">Find IGDB match</h5>
+                                        <h5 className="text-sm font-semibold text-ink-primary">Find IGDB match</h5>
                                         <button
+                                            type="button"
                                             onClick={() => setSearchingAppId(null)}
-                                            className="text-xs text-gray-400 hover:text-white"
+                                            className={`text-xs text-ink-secondary hover:text-ink-primary rounded-sm cursor-pointer ${focusClasses}`}
                                         >
                                             Close
                                         </button>
@@ -468,26 +479,26 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             placeholder="Search game title on IGDB..."
-                                            className="flex-1 bg-primary-navy-dark border border-gray-700 text-white text-xs rounded-md px-3 py-2 focus:outline-none focus:border-primary-yellow"
+                                            className={`flex-1 bg-surface-deep border border-line hover:border-line-strong text-ink-primary placeholder:text-ink-muted text-xs rounded-md px-3 py-2 focus:border-selection ${focusClasses}`}
                                         />
                                         <button
                                             type="submit"
                                             disabled={searchingIgdb}
-                                            className="bg-primary-yellow text-primary-navy-dark font-semibold text-xs px-4 py-2 rounded-md"
+                                            className={`bg-action hover:bg-action-hover active:bg-action-active text-action-ink font-semibold text-xs px-4 py-2 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${focusClasses}`}
                                         >
                                             {searchingIgdb ? 'Searching...' : 'Search'}
                                         </button>
                                     </form>
-                                    <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                                    <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar">
                                         {searchResults.map((g) => (
                                             <button
                                                 key={g.id}
                                                 type="button"
                                                 onClick={() => handleAssignManualMatch(searchingAppId, g)}
-                                                className="w-full text-left flex items-center justify-between px-3 py-2 rounded bg-primary-navy-dark hover:bg-white/10 text-xs text-white"
+                                                className={`w-full text-left flex items-center justify-between px-3 py-2 rounded bg-surface-deep hover:bg-surface-hover text-xs text-ink-primary transition-colors cursor-pointer ${focusClasses}`}
                                             >
                                                 <span>{g.name}</span>
-                                                <span className="inline-flex items-center gap-1 text-primary-yellow">
+                                                <span className="inline-flex items-center gap-1 text-action font-medium">
                                                     <Check size={13} /> Select
                                                 </span>
                                             </button>
@@ -501,8 +512,8 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
 
                 {/* Footer */}
                 {!loading && !error && !preview?.is_private && (
-                    <div className="flex items-center justify-between px-6 py-4 border-t border-gray-800 bg-primary-navy/40">
-                        <span className="text-xs text-gray-400">
+                    <div className="flex items-center justify-between px-6 py-4 border-t border-line-subtle bg-surface-card">
+                        <span className="text-xs text-ink-secondary">
                             {selectedIds.size} game{selectedIds.size === 1 ? '' : 's'} selected
                         </span>
                         <div className="flex items-center gap-3">
@@ -510,7 +521,7 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
                                 type="button"
                                 onClick={onClose}
                                 disabled={committing}
-                                className="px-4 py-2 text-sm text-gray-300 hover:text-white"
+                                className={`px-4 py-2 rounded-lg text-sm text-ink-secondary hover:text-ink-primary hover:bg-surface-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${focusClasses}`}
                             >
                                 Cancel
                             </button>
@@ -518,7 +529,7 @@ const SteamImportModal = ({ isOpen, onClose, onImported }) => {
                                 type="button"
                                 onClick={handleCommit}
                                 disabled={committing || selectedIds.size === 0}
-                                className="inline-flex items-center gap-2 bg-primary-yellow hover:opacity-90 disabled:opacity-50 text-primary-navy-dark font-bold text-sm px-5 py-2 rounded-lg transition-all"
+                                className={`inline-flex items-center gap-2 bg-action hover:bg-action-hover active:bg-action-active disabled:opacity-50 disabled:cursor-not-allowed text-action-ink font-bold text-sm px-5 py-2 rounded-lg transition-all cursor-pointer ${focusClasses}`}
                             >
                                 <Download size={16} />
                                 {committing ? 'Importing...' : `Import ${selectedIds.size} Games`}

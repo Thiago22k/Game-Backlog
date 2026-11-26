@@ -16,34 +16,42 @@ const CompactGameCard = ({ game }) => {
     return (
         <Link
             to={`/game/${game.slug || game.id}`}
-            className="bg-primary-navy-dark rounded-xl overflow-hidden flex flex-row h-[120px] group relative hover:-translate-y-1 hover:bg-primary-navy-light transition-all duration-200 cursor-pointer"
+            className="group relative flex h-[120px] cursor-pointer flex-row overflow-hidden rounded-xl bg-surface-card shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-1 hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
             {/* Cover Image */}
-            <div className="w-[90px] h-full flex-shrink-0 relative overflow-hidden bg-gray-900">
+            <div className="relative h-full w-[90px] flex-shrink-0 overflow-hidden bg-surface-deep">
                 <img
                     src={imageUrl}
                     alt={game.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     loading="lazy"
-                    onError={(e) => { e.target.src = '/placeholder-game.png'; }}
+                    onError={(e) => {
+                        e.target.src = '/placeholder-game.png';
+                    }}
                 />
                 {game.match_percent && (
-                    <span className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/80 text-primary-yellow text-[10px] font-bold">
+                    <span className="absolute bottom-1.5 left-1.5 rounded bg-surface-deep/90 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-selection">
                         {game.match_percent}%
                     </span>
                 )}
             </div>
 
             {/* Content Area */}
-            <div className="flex flex-col flex-grow p-3.5 justify-center overflow-hidden">
-                <span className="font-bold text-white group-hover:text-primary-yellow transition-colors line-clamp-1 text-base" title={game.name}>
+            <div className="flex flex-grow flex-col justify-center overflow-hidden p-3.5">
+                <span
+                    className="line-clamp-1 text-base font-bold text-ink-primary transition-colors group-hover:text-selection"
+                    title={game.name}
+                >
                     {game.name}
                 </span>
-                <span className="text-xs text-gray-400 mt-1 truncate">
+                <span className="mt-1 truncate text-xs text-ink-secondary">
                     {genre} • {releaseYear}
                 </span>
                 {primaryReason && (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-primary-yellow/90 mt-1.5 truncate" title={primaryReason}>
+                    <span
+                        className="mt-1.5 inline-flex items-center gap-1 truncate text-[11px] text-selection/90"
+                        title={primaryReason}
+                    >
                         <Sparkles size={11} className="shrink-0" />
                         <span className="truncate">{primaryReason}</span>
                     </span>

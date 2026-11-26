@@ -2,7 +2,6 @@ import { useState, useEffect, memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Clock, Plus, Check, MoreHorizontal, FolderPlus, Heart } from 'lucide-react';
 import { getGameCover, formatIGDBImage, PLACEHOLDER_COVER } from '../../utils/formatters';
-import RatingBadge from '../common/RatingBadge';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import AddToCollectionModal from '../collections/AddToCollectionModal';
@@ -26,7 +25,7 @@ const AnticipatedGameCard = ({ game, interactive = false, onWishlistToggle, show
   // Calcular countdown
   const getCountdown = () => {
     if (!game.first_release_date) {
-      return { text: 'TBA', color: 'bg-gray-600' };
+      return { text: 'TBA', color: 'bg-surface-elevated text-ink-secondary' };
     }
 
     const releaseDate = new Date(game.first_release_date * 1000);
@@ -34,14 +33,20 @@ const AnticipatedGameCard = ({ game, interactive = false, onWishlistToggle, show
     const daysUntil = Math.ceil((releaseDate - now) / (1000 * 60 * 60 * 24));
 
     if (daysUntil < 0) {
-      return { text: 'Out Now!', color: 'bg-green-600' };
+      return { text: 'Out Now!', color: 'bg-status-success/15 text-status-success' };
     } else if (daysUntil === 0) {
-      return { text: 'Releases Today!', color: 'bg-primary-yellow text-primary-navy-dark' };
+      return { text: 'Releases Today!', color: 'bg-selection text-selection-ink' };
     } else if (daysUntil <= 30) {
-      return { text: `Releases in ${daysUntil} day${daysUntil > 1 ? 's' : ''}`, color: 'bg-primary-yellow text-primary-navy-dark' };
+      return {
+        text: `Releases in ${daysUntil} day${daysUntil > 1 ? 's' : ''}`,
+        color: 'bg-selection text-selection-ink',
+      };
     } else {
       const options = { month: 'short', day: 'numeric', year: 'numeric' };
-      return { text: releaseDate.toLocaleDateString('en-US', options), color: 'bg-gray-600' };
+      return {
+        text: releaseDate.toLocaleDateString('en-US', options),
+        color: 'bg-surface-elevated text-ink-secondary',
+      };
     }
   };
 
@@ -99,22 +104,17 @@ const AnticipatedGameCard = ({ game, interactive = false, onWishlistToggle, show
     <div className="relative h-full">
       <div
         onClick={() => navigate(`/game/${game.slug || game.id}`)}
-        className="bg-primary-navy-dark rounded-2xl overflow-hidden hover:-translate-y-1 hover:bg-primary-navy-light transition-all duration-200 cursor-pointer group h-full flex flex-col"
+        className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-surface-card shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-1 hover:bg-surface-elevated"
       >
         {/* Header con Countdown */}
-        <div className="h-16 px-4 relative flex items-center justify-between w-full">
+        <div className="relative flex h-16 w-full items-center justify-between px-4">
           {/* Countdown Badge */}
-          <div className={`absolute left-4 top-4 flex items-center gap-2 px-3 py-1 rounded-md text-sm font-semibold ${countdown.color}`}>
+          <div
+            className={`absolute left-4 top-4 flex items-center gap-2 rounded-md px-3 py-1 text-sm font-semibold ${countdown.color}`}
+          >
             <Clock size={14} />
             {countdown.text}
           </div>
-
-          {/* IGDB Rating (si existe) */}
-          {game.rating && (
-            <div className="ml-auto mr-12">
-              <RatingBadge rating={game.rating} size="sm" />
-            </div>
-          )}
 
           <div className="absolute right-4 top-4 z-30" data-card-menu={cardId}>
             <button
@@ -124,7 +124,7 @@ const AnticipatedGameCard = ({ game, interactive = false, onWishlistToggle, show
                 e.stopPropagation();
                 toggleOptionsMenu();
               }}
-              className="p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
+              className="cursor-pointer rounded-md p-2 text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <MoreHorizontal size={20} />
             </button>
@@ -132,7 +132,7 @@ const AnticipatedGameCard = ({ game, interactive = false, onWishlistToggle, show
             {/* Options Dropdown */}
             {showOptionsMenu && (
               <div
-                className="absolute right-0 top-full mt-1 w-48 bg-[#1e2330] rounded-lg shadow-xl border border-gray-700 py-1 z-50 overflow-hidden"
+                className="absolute right-0 top-full z-50 mt-1 w-48 overflow-hidden rounded-lg border border-line bg-surface-elevated py-1 shadow-xl shadow-black/70"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Like option */}
@@ -149,13 +149,17 @@ const AnticipatedGameCard = ({ game, interactive = false, onWishlistToggle, show
                     toggleLike(game.name, game.cover?.image_id);
                   }}
                   disabled={toggling}
-                  className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors ${liked
-                    ? 'text-pink-400 hover:bg-gray-800'
-                    : 'text-gray-300 hover:bg-gray-800 hover:text-pink-400'
-                    } ${toggling ? 'opacity-60 cursor-wait' : ''}`}
+                  className={`flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-sm transition-colors ${liked
+                    ? 'text-pink-400 hover:bg-surface-hover'
+                    : 'text-ink-secondary hover:bg-surface-hover hover:text-pink-400'
+                    } ${toggling ? 'cursor-wait opacity-60' : ''}`}
                 >
                   <Heart size={16} className={liked ? 'fill-pink-400' : ''} />
-                  <span>{liked ? `Unlike${likesCount > 0 ? ` (${likesCount})` : ''}` : `Like${likesCount > 0 ? ` (${likesCount})` : ''}`}</span>
+                  <span>
+                    {liked
+                      ? `Unlike${likesCount > 0 ? ` (${likesCount})` : ''}`
+                      : `Like${likesCount > 0 ? ` (${likesCount})` : ''}`}
+                  </span>
                 </button>
 
                 {showAddButton && (
@@ -165,7 +169,7 @@ const AnticipatedGameCard = ({ game, interactive = false, onWishlistToggle, show
                       closeOptionsMenu();
                       handleAddToCollectionClick(e);
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:bg-gray-800 hover:text-primary-yellow transition-colors"
+                    className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-sm text-ink-secondary transition-colors hover:bg-surface-hover hover:text-selection"
                   >
                     <FolderPlus size={16} />
                     <span>Add to Collection</span>
@@ -181,7 +185,7 @@ const AnticipatedGameCard = ({ game, interactive = false, onWishlistToggle, show
           <img
             src={artworkUrl}
             alt={game.name}
-            className="w-full h-32 object-cover rounded-lg"
+            className="h-32 w-full rounded-lg bg-surface-deep object-cover"
             loading="lazy"
             onError={(e) => {
               e.target.src = PLACEHOLDER_COVER;
@@ -190,24 +194,24 @@ const AnticipatedGameCard = ({ game, interactive = false, onWishlistToggle, show
         </div>
 
         {/* Cover Circular (mitad incrustado) */}
-        <div className="flex justify-center -mt-12 mb-3">
+        <div className="-mt-12 mb-3 flex justify-center">
           <img
             src={coverUrl}
             alt={game.name}
-            className="w-24 h-24 rounded-full object-cover border-4 border-primary-navy-dark group-hover:border-primary-yellow transition-colors"
+            className="h-24 w-24 rounded-full border-4 border-surface-card bg-surface-deep object-cover transition-colors group-hover:border-selection"
             loading="lazy"
           />
         </div>
 
         {/* Info del juego */}
-        <div className="px-4 pb-4 text-center flex flex-col flex-grow">
-          <h3 className="text-white font-bold text-base mb-1 line-clamp-2 min-h-[3rem]">
+        <div className="flex flex-grow flex-col px-4 pb-4 text-center">
+          <h3 className="mb-1 line-clamp-2 min-h-[3rem] text-base font-bold text-ink-primary">
             {game.name}
           </h3>
-          <p className="text-gray-400 text-sm mb-3 relative z-20">
+          <p className="relative z-20 mb-3 text-sm text-ink-secondary">
             {genreId ? (
               <span
-                className="hover:text-primary-yellow hover:underline transition-colors cursor-pointer"
+                className="cursor-pointer transition-colors hover:text-action hover:underline"
                 onClick={(e) => {
                   e.stopPropagation();
                   navigate(`/explore?genres=${genreId}`);
@@ -217,7 +221,8 @@ const AnticipatedGameCard = ({ game, interactive = false, onWishlistToggle, show
               </span>
             ) : (
               genre
-            )} • {year}
+            )}{' '}
+            • {year}
           </p>
 
           {/* Botón Wishlist */}
@@ -226,9 +231,9 @@ const AnticipatedGameCard = ({ game, interactive = false, onWishlistToggle, show
               <button
                 type="button"
                 onClick={handleWishlistClick}
-                className={`w-full py-2 rounded-lg font-semibold text-sm transition-all flex items-center justify-center gap-2 ${isInWishlist
-                  ? 'bg-primary-yellow/20 text-primary-yellow border border-primary-yellow hover:bg-primary-yellow/30'
-                  : 'bg-gray-700 text-white hover:bg-gray-600 border border-gray-600'
+                className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border py-2 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${isInWishlist
+                  ? 'border-selection-border bg-selection-bg text-selection hover:bg-selection/20'
+                  : 'border-line bg-surface-elevated text-ink-primary hover:bg-surface-hover'
                   }`}
               >
                 {isInWishlist ? (
@@ -249,16 +254,14 @@ const AnticipatedGameCard = ({ game, interactive = false, onWishlistToggle, show
       </div>
 
       {/* Add to Collection Modal */}
-      {
-        isCollectionModalOpen && (
-          <AddToCollectionModal
-            isOpen={isCollectionModalOpen}
-            onClose={() => setIsCollectionModalOpen(false)}
-            game={game}
-          />
-        )
-      }
-    </div >
+      {isCollectionModalOpen && (
+        <AddToCollectionModal
+          isOpen={isCollectionModalOpen}
+          onClose={() => setIsCollectionModalOpen(false)}
+          game={game}
+        />
+      )}
+    </div>
   );
 };
 

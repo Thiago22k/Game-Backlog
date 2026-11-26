@@ -100,6 +100,9 @@ const SteamRegister = () => {
         }
     };
 
+    const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+    const inputClasses = `w-full h-12 bg-surface-deep border border-line hover:border-line-strong focus:border-selection text-ink-primary placeholder:text-ink-muted px-4 rounded-md transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed ${focusClasses}`;
+
     return (
         <AuthLayout>
             <div className="w-full">
@@ -108,15 +111,15 @@ const SteamRegister = () => {
                     Steam Account Connected
                 </div>
 
-                <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 tracking-tight">
+                <h1 className="text-3xl md:text-4xl font-bold text-ink-primary mb-2 tracking-tight">
                     Finish setting up
                 </h1>
-                <p className="text-gray-400 text-sm mb-6">
+                <p className="text-ink-secondary text-sm mb-6">
                     Choose your Stackd username to complete your account.
                 </p>
 
                 {/* Steam Profile Preview */}
-                <div className="flex items-center gap-3.5 bg-white/[0.05] border border-white/10 rounded-lg p-3.5 mb-6">
+                <div className="flex items-center gap-3.5 bg-surface-card border border-line rounded-lg p-3.5 mb-6">
                     {steamPreview.avatar_url ? (
                         <img
                             src={steamPreview.avatar_url}
@@ -124,15 +127,15 @@ const SteamRegister = () => {
                             className="w-11 h-11 rounded-md shrink-0"
                         />
                     ) : (
-                        <div className="w-11 h-11 rounded-md bg-white/10 flex items-center justify-center shrink-0">
+                        <div className="w-11 h-11 rounded-md bg-surface-elevated flex items-center justify-center shrink-0">
                             <SteamIcon className="w-5 h-5 fill-[#00adee]" />
                         </div>
                     )}
                     <div className="min-w-0">
-                        <p className="text-white text-sm font-semibold truncate">
+                        <p className="text-ink-primary text-sm font-semibold truncate">
                             {steamPreview.persona_name || 'Steam User'}
                         </p>
-                        <p className="text-xs text-gray-400 truncate">
+                        <p className="text-xs text-ink-secondary truncate">
                             SteamID: {steamPreview.steamId}
                         </p>
                     </div>
@@ -141,7 +144,7 @@ const SteamRegister = () => {
                 <form onSubmit={handleSubmit} className="space-y-5">
                     {/* Username Input */}
                     <div>
-                        <label className="block text-white text-sm font-medium mb-2">
+                        <label className="block text-ink-primary text-sm font-medium mb-2">
                             Username
                         </label>
                         <input
@@ -152,10 +155,10 @@ const SteamRegister = () => {
                             required
                             maxLength={15}
                             disabled={isLoading}
-                            className="w-full h-12 bg-white/[0.07] border border-white/15 focus:border-[#8b7cf6] text-white px-4 rounded-md focus:outline-none transition-colors placeholder-gray-500 text-sm disabled:opacity-50"
+                            className={inputClasses}
                             placeholder="Choose a username"
                         />
-                        <p className="text-xs text-gray-400 mt-1.5">
+                        <p className="text-xs text-ink-secondary mt-1.5">
                             3 to 15 characters. Letters, numbers and underscores.
                         </p>
                     </div>
@@ -163,10 +166,10 @@ const SteamRegister = () => {
                     {/* Optional Email Input */}
                     <div>
                         <div className="flex items-center justify-between mb-2">
-                            <label className="text-white text-sm font-medium">
+                            <label className="text-ink-primary text-sm font-medium">
                                 Email
                             </label>
-                            <span className="text-xs text-gray-500">Optional</span>
+                            <span className="text-xs text-ink-muted">Optional</span>
                         </div>
                         <input
                             type="email"
@@ -174,7 +177,7 @@ const SteamRegister = () => {
                             value={formData.email}
                             onChange={handleChange}
                             disabled={isLoading}
-                            className="w-full h-12 bg-white/[0.07] border border-white/15 focus:border-[#8b7cf6] text-white px-4 rounded-md focus:outline-none transition-colors placeholder-gray-500 text-sm disabled:opacity-50"
+                            className={inputClasses}
                             placeholder="you@email.com (recommended for recovery)"
                         />
                     </div>
@@ -187,15 +190,15 @@ const SteamRegister = () => {
                                 name="agreeTerms"
                                 checked={formData.agreeTerms}
                                 onChange={handleChange}
-                                className="w-4 h-4 rounded-sm bg-white/10 border-white/20 text-primary-yellow focus:ring-0 accent-primary-yellow"
+                                className={`w-4 h-4 rounded-sm bg-surface-deep border-line accent-selection cursor-pointer ${focusClasses}`}
                             />
-                            <span className="text-xs text-gray-300">
+                            <span className="text-xs text-ink-secondary">
                                 I agree to the{' '}
-                                <Link to="/terms" target="_blank" className="text-purple-400 hover:underline">
+                                <Link to="/terms" target="_blank" className={`text-action hover:text-action-hover hover:underline rounded-sm transition-colors ${focusClasses}`}>
                                     Terms
                                 </Link>{' '}
                                 and{' '}
-                                <Link to="/privacy" target="_blank" className="text-purple-400 hover:underline">
+                                <Link to="/privacy" target="_blank" className={`text-action hover:text-action-hover hover:underline rounded-sm transition-colors ${focusClasses}`}>
                                     Privacy Policy
                                 </Link>
                             </span>
@@ -203,7 +206,7 @@ const SteamRegister = () => {
                     </div>
 
                     {error && (
-                        <div className="bg-red-500/15 border border-red-500/40 text-red-300 px-4 py-2.5 rounded-md text-xs">
+                        <div className="bg-rose-500/15 border border-rose-500/30 text-rose-400 px-4 py-2.5 rounded-md text-xs">
                             {error}
                         </div>
                     )}
@@ -211,14 +214,14 @@ const SteamRegister = () => {
                     <button
                         type="submit"
                         disabled={isLoading}
-                        className="w-full h-12 bg-primary-yellow hover:bg-yellow-400 text-primary-navy font-bold rounded-md transition-all shadow-md shadow-primary-yellow/10 disabled:opacity-50 text-sm mt-2"
+                        className={`w-full h-12 bg-action hover:bg-action-hover active:bg-action-active text-action-ink font-bold rounded-md transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-sm mt-2 ${focusClasses}`}
                     >
                         {isLoading ? 'Creating account...' : 'Create account'}
                     </button>
                 </form>
 
                 <div className="mt-6 text-center">
-                    <Link to="/login" className="text-xs text-gray-400 hover:text-white transition-colors">
+                    <Link to="/login" className={`text-xs text-ink-secondary hover:text-ink-primary rounded-sm transition-colors ${focusClasses}`}>
                         ← Back to login
                     </Link>
                 </div>

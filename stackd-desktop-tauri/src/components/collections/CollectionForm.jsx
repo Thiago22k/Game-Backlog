@@ -186,46 +186,53 @@ const CollectionForm = () => {
     };
 
     return (
-        <div className="min-h-screen bg-primary-navy">
+        <div className="min-h-screen bg-surface-canvas">
             <Navbar />
-            <main className="max-w-4xl mx-auto pt-32 pb-8 px-4 sm:px-6 lg:px-8">
+            <main className="mx-auto max-w-4xl px-4 pb-8 pt-32 sm:px-6 lg:px-8">
                 <button
+                    type="button"
                     onClick={() => navigate(-1)}
-                    className="flex items-center text-gray-400 hover:text-white mb-6 transition-colors"
+                    className="mb-6 flex cursor-pointer items-center rounded-md text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                     <ArrowLeft size={20} className="mr-2" />
                     Back
                 </button>
 
-                <h1 className="text-3xl font-bold text-white mb-8">
+                <h1 className="mb-8 text-3xl font-bold text-ink-primary">
                     {isEditing ? 'Edit Collection' : 'Create New Collection'}
                 </h1>
 
                 <form onSubmit={handleSubmit} className="space-y-8">
                     {/* General Info */}
-                    <div className="bg-primary-navy-dark rounded-xl p-6 space-y-4">
-                        <h2 className="text-xl font-semibold text-white mb-4">General Information</h2>
+                    <div className="space-y-4 rounded-xl bg-surface-card p-6">
+                        <h2 className="mb-4 text-xl font-semibold text-ink-primary">
+                            General Information
+                        </h2>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-400 mb-1">Title *</label>
+                            <label className="mb-1 block text-sm font-medium text-ink-secondary">
+                                Title *
+                            </label>
                             <input
                                 type="text"
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
                                 placeholder="E.g., Top 10 Horror Games"
-                                className="w-full px-4 py-2 bg-primary-navy border border-gray-700 rounded-lg text-white focus:outline-none focus:border-primary-yellow"
+                                className="w-full rounded-lg border border-line bg-surface-deep px-4 py-2 text-ink-primary placeholder:text-ink-muted transition-colors hover:border-line-strong focus:border-selection focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                 required
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-400 mb-1">Description (Optional)</label>
+                            <label className="mb-1 block text-sm font-medium text-ink-secondary">
+                                Description (Optional)
+                            </label>
                             <textarea
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
                                 rows={3}
                                 placeholder="Give your collection a description..."
-                                className="w-full px-4 py-2 bg-primary-navy border border-gray-700 rounded-lg text-white focus:outline-none focus:border-primary-yellow resize-none"
+                                className="w-full resize-none rounded-lg border border-line bg-surface-deep px-4 py-2 text-ink-primary placeholder:text-ink-muted transition-colors hover:border-line-strong focus:border-selection focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             />
                         </div>
 
@@ -235,67 +242,88 @@ const CollectionForm = () => {
                                 id="isPublic"
                                 checked={isPublic}
                                 onChange={(e) => setIsPublic(e.target.checked)}
-                                className="w-4 h-4 rounded bg-primary-navy border-gray-700 text-primary-yellow focus:ring-primary-yellow focus:ring-offset-primary-navy-dark"
+                                className="h-4 w-4 cursor-pointer rounded border-line bg-surface-deep accent-selection focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             />
-                            <label htmlFor="isPublic" className="ml-2 text-sm text-gray-300">
+                            <label
+                                htmlFor="isPublic"
+                                className="ml-2 cursor-pointer text-sm text-ink-primary"
+                            >
                                 Make this collection public
                             </label>
                         </div>
                     </div>
 
                     {/* Games Selection */}
-                    <div className="bg-primary-navy-dark rounded-xl p-6">
-                        <h2 className="text-xl font-semibold text-white mb-4">Games</h2>
+                    <div className="rounded-xl bg-surface-card p-6">
+                        <h2 className="mb-4 text-xl font-semibold text-ink-primary">Games</h2>
 
                         {/* Search Input */}
                         <div className="relative mb-6">
                             <div className="relative">
-                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+                                <Search
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 transform text-ink-muted"
+                                    size={20}
+                                />
                                 <input
                                     type="text"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     placeholder="Search and add games..."
-                                    className="w-full pl-10 pr-4 py-3 bg-primary-navy border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-primary-yellow"
+                                    className="w-full rounded-lg border border-line bg-surface-deep py-3 pl-10 pr-4 text-ink-primary placeholder:text-ink-muted transition-colors hover:border-line-strong focus:border-selection focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                 />
                             </div>
 
                             {/* Search Results Dropdown */}
                             {searchQuery.trim().length > 2 && (
-                                <div className="absolute z-10 w-full mt-1 bg-primary-navy border border-gray-700 rounded-lg shadow-xl max-h-60 overflow-y-auto custom-scrollbar">
+                                <div className="custom-scrollbar absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-line bg-surface-elevated shadow-xl shadow-black/70">
                                     {isSearching ? (
-                                        <div className="p-4 text-center text-gray-400">Searching...</div>
+                                        <div className="p-4 text-center text-ink-secondary">
+                                            Searching...
+                                        </div>
                                     ) : searchResults.length > 0 ? (
-                                        searchResults.map(game => (
+                                        searchResults.map((game) => (
                                             <div
                                                 key={game.id}
                                                 onClick={() => handleAddGame(game)}
-                                                className="flex items-center justify-between p-3 hover:bg-gray-800 cursor-pointer border-b border-gray-800 last:border-0"
+                                                className="group/item flex cursor-pointer items-center justify-between border-b border-line-subtle p-3 transition-colors last:border-0 hover:bg-surface-hover"
                                             >
                                                 <div className="flex flex-col">
                                                     <div className="flex items-center gap-2">
-                                                        <span className="text-white font-medium">{game.name}</span>
-                                                        {((game.game_type === 0 || game.game_type === undefined) && (game.version_parent || game.parent_game)) ? (
-                                                            <span className="px-1.5 py-0.5 bg-gray-800/80 text-gray-400 text-[10px] uppercase tracking-wider font-bold rounded border border-gray-700 leading-none">
+                                                        <span className="font-medium text-ink-primary">
+                                                            {game.name}
+                                                        </span>
+                                                        {(game.game_type === 0 ||
+                                                            game.game_type === undefined) &&
+                                                            (game.version_parent || game.parent_game) ? (
+                                                            <span className="rounded border border-line bg-surface-card px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wider text-ink-secondary">
                                                                 Edition
                                                             </span>
                                                         ) : (
                                                             CATEGORIES[game.game_type || 0] && (
-                                                                <span className="px-1.5 py-0.5 bg-gray-800/80 text-gray-400 text-[10px] uppercase tracking-wider font-bold rounded border border-gray-700 leading-none">
+                                                                <span className="rounded border border-line bg-surface-card px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wider text-ink-secondary">
                                                                     {CATEGORIES[game.game_type || 0]}
                                                                 </span>
                                                             )
                                                         )}
                                                     </div>
-                                                    <span className="text-xs text-gray-400">
-                                                        {game.first_release_date ? new Date(game.first_release_date * 1000).getFullYear() : 'TBA'}
+                                                    <span className="text-xs text-ink-secondary">
+                                                        {game.first_release_date
+                                                            ? new Date(
+                                                                game.first_release_date * 1000
+                                                            ).getFullYear()
+                                                            : 'TBA'}
                                                     </span>
                                                 </div>
-                                                <Plus size={18} className="text-gray-400 hover:text-primary-yellow" />
+                                                <Plus
+                                                    size={18}
+                                                    className="text-ink-secondary transition-colors group-hover/item:text-action"
+                                                />
                                             </div>
                                         ))
                                     ) : (
-                                        <div className="p-4 text-center text-gray-400">No games found</div>
+                                        <div className="p-4 text-center text-ink-secondary">
+                                            No games found
+                                        </div>
                                     )}
                                 </div>
                             )}
@@ -304,39 +332,64 @@ const CollectionForm = () => {
                         {/* Selected Games List */}
                         <div className="space-y-3">
                             {selectedGames.length === 0 ? (
-                                <div className="text-center py-8 text-gray-500 border border-dashed border-gray-700 rounded-lg">
+                                <div className="rounded-lg border border-dashed border-line py-8 text-center text-ink-muted">
                                     No games added yet. Search above to add games to your collection.
                                 </div>
                             ) : (
                                 selectedGames.map((game, index) => (
-                                    <div key={game.id || game.igdb_game_id} className="flex items-center bg-primary-navy p-3 rounded-lg border border-gray-700 group">
-                                        <div className="flex flex-col mr-3 text-gray-600">
-                                            <button type="button" onClick={() => moveGameUp(index)} disabled={index === 0} className="hover:text-primary-yellow disabled:opacity-20">▲</button>
-                                            <button type="button" onClick={() => moveGameDown(index)} disabled={index === selectedGames.length - 1} className="hover:text-primary-yellow disabled:opacity-20">▼</button>
+                                    <div
+                                        key={game.id || game.igdb_game_id}
+                                        className="group flex items-center rounded-lg border border-line bg-surface-deep p-3 transition-colors hover:border-line-strong"
+                                    >
+                                        <div className="mr-3 flex flex-col text-ink-muted">
+                                            <button
+                                                type="button"
+                                                onClick={() => moveGameUp(index)}
+                                                disabled={index === 0}
+                                                className="cursor-pointer transition-colors hover:text-selection focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-20"
+                                            >
+                                                ▲
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => moveGameDown(index)}
+                                                disabled={index === selectedGames.length - 1}
+                                                className="cursor-pointer transition-colors hover:text-selection focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-20"
+                                            >
+                                                ▼
+                                            </button>
                                         </div>
 
-                                        <div className="w-12 h-16 bg-gray-800 rounded overflow-hidden flex-shrink-0 mr-4">
+                                        <div className="mr-4 h-16 w-12 flex-shrink-0 overflow-hidden rounded bg-surface-elevated">
                                             <img
                                                 src={getGameCover(game)}
                                                 alt={game.name}
-                                                className="w-full h-full object-cover"
+                                                className="h-full w-full object-cover"
                                                 onError={(e) => {
                                                     e.target.src = PLACEHOLDER_COVER;
                                                 }}
                                             />
                                         </div>
 
-                                        <div className="flex-grow">
-                                            <h4 className="text-white font-medium">{game.name}</h4>
-                                            <p className="text-sm text-gray-400">
-                                                {game.first_release_date ? new Date(game.first_release_date * 1000).getFullYear() : 'TBA'}
+                                        <div className="min-w-0 flex-grow">
+                                            <h4 className="truncate font-medium text-ink-primary">
+                                                {game.name}
+                                            </h4>
+                                            <p className="text-sm text-ink-secondary">
+                                                {game.first_release_date
+                                                    ? new Date(
+                                                        game.first_release_date * 1000
+                                                    ).getFullYear()
+                                                    : 'TBA'}
                                             </p>
                                         </div>
 
                                         <button
                                             type="button"
-                                            onClick={() => handleRemoveGame(game.id || game.igdb_game_id)}
-                                            className="p-2 text-gray-400 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"
+                                            onClick={() =>
+                                                handleRemoveGame(game.id || game.igdb_game_id)
+                                            }
+                                            className="cursor-pointer rounded-lg p-2 text-ink-secondary opacity-0 transition-all hover:text-rose-400 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus group-hover:opacity-100"
                                             title="Remove game"
                                         >
                                             <Trash2 size={18} />
@@ -345,19 +398,19 @@ const CollectionForm = () => {
                                 ))
                             )}
                         </div>
-                        <div className="mt-4 text-sm text-gray-400">
+                        <div className="mt-4 text-sm tabular-nums text-ink-secondary">
                             Total games: {selectedGames.length}
                         </div>
                     </div>
 
-                    <div className="flex justify-between items-center mt-8 pt-6 border-t border-gray-700">
+                    <div className="mt-8 flex items-center justify-between border-t border-line pt-6">
                         <div>
                             {isEditing && (
                                 <button
                                     type="button"
                                     onClick={handleDelete}
                                     disabled={saving}
-                                    className="px-4 py-2 text-red-500 hover:bg-red-500/10 rounded-lg transition-colors flex items-center disabled:opacity-50"
+                                    className="flex cursor-pointer items-center rounded-lg px-4 py-2 text-rose-400 transition-colors hover:bg-rose-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     <Trash2 size={18} className="mr-2" />
                                     Delete Collection
@@ -368,14 +421,14 @@ const CollectionForm = () => {
                             <button
                                 type="button"
                                 onClick={() => navigate(from)}
-                                className="px-6 py-2 bg-transparent border border-gray-600 text-white rounded-lg hover:border-gray-400 transition-colors"
+                                className="cursor-pointer rounded-lg border border-line bg-transparent px-6 py-2 text-ink-primary transition-colors hover:border-line-strong hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className="px-6 py-2 bg-primary-yellow text-primary-navy-dark font-semibold rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
+                                className="cursor-pointer rounded-lg bg-action px-6 py-2 font-semibold text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {saving ? 'Saving...' : 'Save Collection'}
                             </button>
@@ -392,7 +445,16 @@ const CollectionForm = () => {
                 confirmLabel={confirmModal.confirmLabel}
                 isLoading={confirmModal.isLoading}
                 onConfirm={confirmModal.onConfirm}
-                onCancel={() => setConfirmModal({ isOpen: false, title: '', message: '', onConfirm: () => { }, variant: 'default', isLoading: false })}
+                onCancel={() =>
+                    setConfirmModal({
+                        isOpen: false,
+                        title: '',
+                        message: '',
+                        onConfirm: () => { },
+                        variant: 'default',
+                        isLoading: false,
+                    })
+                }
             />
         </div>
     );

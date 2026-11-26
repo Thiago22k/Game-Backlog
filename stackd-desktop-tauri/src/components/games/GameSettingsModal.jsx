@@ -333,11 +333,11 @@ export default function GameSettingsModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="dlgTitle"
-                className="flex h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-primary-navy text-white shadow-2xl shadow-black/70 sm:h-[620px] sm:rounded-3xl"
+                className="flex h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-surface-elevated text-ink-primary shadow-2xl shadow-black/70 sm:h-[620px] sm:rounded-3xl"
             >
                 {/* Cabecera: contexto del juego */}
                 <header className="flex items-center gap-4 px-5 pb-4 pt-5 sm:px-6">
-                    <div className="h-14 w-11 shrink-0 overflow-hidden rounded-xl bg-primary-navy-dark">
+                    <div className="h-14 w-11 shrink-0 overflow-hidden rounded-xl bg-surface-card">
                         <img
                             src={getGameCover(details)}
                             alt={gameName}
@@ -345,10 +345,10 @@ export default function GameSettingsModal({
                         />
                     </div>
                     <div className="min-w-0 flex-1">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-secondary">
                             Game Settings
                         </p>
-                        <h2 id="dlgTitle" className="truncate text-xl font-extrabold">
+                        <h2 id="dlgTitle" className="truncate text-xl font-extrabold text-ink-primary">
                             {gameName}
                         </h2>
                     </div>
@@ -358,9 +358,9 @@ export default function GameSettingsModal({
                             onClose();
                             navigate(`/game/${slug}`);
                         }}
-                        className="hidden h-10 items-center gap-2 rounded-xl bg-white/[0.06] px-3.5 text-xs font-semibold text-gray-200 transition-colors hover:bg-white/[0.12] hover:text-white sm:flex cursor-pointer"
+                        className="hidden h-10 cursor-pointer items-center gap-2 rounded-xl bg-surface-card px-3.5 text-xs font-semibold text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:flex"
                     >
-                        <ExternalLink className="h-4 w-4 text-primary-cyan" />
+                        <ExternalLink className="h-4 w-4 text-status-success" />
                         Game Page
                     </button>
                     <button
@@ -368,7 +368,7 @@ export default function GameSettingsModal({
                         type="button"
                         onClick={onClose}
                         aria-label="Close settings"
-                        className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-gray-400 transition-colors hover:bg-white/[0.07] hover:text-white cursor-pointer"
+                        className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
                         <X className="h-5 w-5" />
                     </button>
@@ -399,9 +399,9 @@ export default function GameSettingsModal({
                                         setTab(s.id);
                                         setConfirmAction(null);
                                     }}
-                                    className={`flex h-11 shrink-0 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors cursor-pointer ${active
-                                        ? "bg-primary-yellow text-primary-navy"
-                                        : "text-gray-400 hover:bg-white/[0.06] hover:text-white"
+                                    className={`flex h-11 shrink-0 cursor-pointer items-center gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${active
+                                            ? "bg-selection text-selection-ink"
+                                            : "text-ink-secondary hover:bg-surface-hover hover:text-ink-primary"
                                         }`}
                                 >
                                     <Icon className="h-[18px] w-[18px]" />
@@ -412,7 +412,7 @@ export default function GameSettingsModal({
                     </div>
 
                     {/* Contenido de la pestaña */}
-                    <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-1 sm:px-6 sm:pt-0">
+                    <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-1 sm:px-6 sm:pt-0">
                         <div
                             role="tabpanel"
                             id="panel"
@@ -421,23 +421,25 @@ export default function GameSettingsModal({
                         >
                             {tab === "exe" ? (
                                 <div>
-                                    <h3 className="text-base font-bold text-white">Executable</h3>
-                                    <p className="mt-1 text-sm text-gray-400">
-                                        Choose which file launches this game and open its
-                                        installation folder.
+                                    <h3 className="text-base font-bold text-ink-primary">
+                                        Executable
+                                    </h3>
+                                    <p className="mt-1 text-sm text-ink-secondary">
+                                        Choose which file launches this game and open its installation
+                                        folder.
                                     </p>
 
                                     {/* Tarjeta del archivo actual */}
-                                    <div className="mt-5 rounded-2xl bg-primary-navy-dark p-4">
+                                    <div className="mt-5 rounded-2xl bg-surface-card p-4">
                                         <div className="flex items-center justify-between gap-2">
-                                            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">
+                                            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-secondary">
                                                 Current File
                                             </p>
                                             {linkedExe && (
                                                 <span
                                                     className={`inline-flex items-center gap-1.5 text-xs font-semibold ${linkedExe.verified
-                                                        ? "text-primary-cyan"
-                                                        : "text-amber-400"
+                                                            ? "text-status-success"
+                                                            : "text-amber-400"
                                                         }`}
                                                 >
                                                     {linkedExe.verified ? (
@@ -457,9 +459,9 @@ export default function GameSettingsModal({
 
                                         {linkedExe ? (
                                             <div className="mt-2.5 flex items-center gap-3">
-                                                <FileCog className="h-5 w-5 shrink-0 text-primary-yellow" />
+                                                <FileCog className="h-5 w-5 shrink-0 text-selection" />
                                                 <p
-                                                    className="min-w-0 break-all font-mono text-[13px] leading-relaxed text-gray-100"
+                                                    className="min-w-0 break-all font-mono text-[13px] leading-relaxed text-ink-primary"
                                                     title={linkedExe.exePath}
                                                 >
                                                     {linkedExe.exePath}
@@ -467,13 +469,13 @@ export default function GameSettingsModal({
                                             </div>
                                         ) : steamInstallPath ? (
                                             <div className="mt-2.5 flex items-center gap-3">
-                                                <FolderOpen className="h-5 w-5 shrink-0 text-primary-cyan" />
+                                                <FolderOpen className="h-5 w-5 shrink-0 text-status-success" />
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="text-[11px] font-semibold text-primary-cyan">
+                                                    <p className="text-[11px] font-semibold text-status-success">
                                                         Steam installation folder
                                                     </p>
                                                     <p
-                                                        className="min-w-0 break-all font-mono text-[13px] leading-relaxed text-gray-100"
+                                                        className="min-w-0 break-all font-mono text-[13px] leading-relaxed text-ink-primary"
                                                         title={steamInstallPath}
                                                     >
                                                         {steamInstallPath}
@@ -481,11 +483,11 @@ export default function GameSettingsModal({
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div className="mt-2.5 flex items-center gap-3 text-gray-400">
+                                            <div className="mt-2.5 flex items-center gap-3 text-ink-secondary">
                                                 <FileQuestion className="h-5 w-5 shrink-0" />
                                                 <p className="text-sm">
-                                                    No executable assigned yet. Pick one to launch the
-                                                    game directly from Stackd.
+                                                    No executable assigned yet. Pick one to launch the game
+                                                    directly from Stackd.
                                                 </p>
                                             </div>
                                         )}
@@ -496,7 +498,7 @@ export default function GameSettingsModal({
                                         <div className="mt-4 flex items-start gap-3 rounded-2xl bg-rose-500/15 p-4 text-rose-200">
                                             <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
                                             <div className="text-sm">
-                                                <p className="font-semibold text-white">
+                                                <p className="font-semibold text-ink-primary">
                                                     Executable rejected
                                                 </p>
                                                 <p className="mt-0.5 text-xs text-rose-200/90">
@@ -512,25 +514,25 @@ export default function GameSettingsModal({
                                             <div className="flex items-start gap-3">
                                                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="text-sm font-semibold text-white">
+                                                    <p className="text-sm font-semibold text-ink-primary">
                                                         Low match confidence ({pendingWarning.score}%)
                                                     </p>
                                                     <p className="mt-1 text-xs leading-relaxed text-amber-100/90">
-                                                        {pendingWarning.reason} Playtime will not be
-                                                        counted if you link it anyway.
+                                                        {pendingWarning.reason} Playtime will not be counted
+                                                        if you link it anyway.
                                                     </p>
                                                     <div className="mt-3 flex flex-wrap gap-2">
                                                         <button
                                                             type="button"
                                                             onClick={() => setPendingWarning(null)}
-                                                            className="flex h-10 items-center justify-center rounded-xl bg-white/[0.08] px-4 text-xs font-semibold text-white transition-colors hover:bg-white/[0.14] cursor-pointer"
+                                                            className="flex h-10 cursor-pointer items-center justify-center rounded-xl bg-surface-card px-4 text-xs font-semibold text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                                         >
                                                             Cancel
                                                         </button>
                                                         <button
                                                             type="button"
                                                             onClick={handleConfirmWarning}
-                                                            className="flex h-10 items-center justify-center rounded-xl bg-amber-400 px-4 text-xs font-bold text-primary-navy transition-colors hover:bg-amber-300 cursor-pointer"
+                                                            className="flex h-10 cursor-pointer items-center justify-center rounded-xl bg-amber-400 px-4 text-xs font-bold text-ink-inverse transition-colors hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                                         >
                                                             Link Anyway
                                                         </button>
@@ -546,7 +548,7 @@ export default function GameSettingsModal({
                                             type="button"
                                             disabled={validating}
                                             onClick={handlePickExe}
-                                            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary-yellow px-4 text-sm font-bold text-primary-navy transition-colors hover:bg-yellow-300 disabled:opacity-50 cursor-pointer"
+                                            className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-action px-4 text-sm font-bold text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             <FolderSearch className="h-[18px] w-[18px]" />
                                             {validating
@@ -560,7 +562,7 @@ export default function GameSettingsModal({
                                             type="button"
                                             disabled={!linkedExe && !steamInstallPath}
                                             onClick={handleOpenFolder}
-                                            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-white/[0.07] px-4 text-sm font-medium text-white transition-colors hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white/[0.07] cursor-pointer"
+                                            className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface-card px-4 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface-card"
                                         >
                                             <FolderOpen className="h-[18px] w-[18px]" />
                                             Open game folder
@@ -573,27 +575,30 @@ export default function GameSettingsModal({
                                             <div
                                                 role="alertdialog"
                                                 aria-labelledby="cfExeTitle"
-                                                className="rounded-2xl bg-primary-navy-dark p-4"
+                                                className="rounded-2xl bg-surface-card p-4"
                                             >
-                                                <p id="cfExeTitle" className="text-sm font-semibold">
+                                                <p
+                                                    id="cfExeTitle"
+                                                    className="text-sm font-semibold text-ink-primary"
+                                                >
                                                     Unlink this executable?
                                                 </p>
-                                                <p className="mt-1 text-sm text-gray-400">
-                                                    It will only be unlinked from Stackd. The file will
-                                                    not be deleted from your PC.
+                                                <p className="mt-1 text-sm text-ink-secondary">
+                                                    It will only be unlinked from Stackd. The file will not
+                                                    be deleted from your PC.
                                                 </p>
                                                 <div className="mt-3 flex flex-wrap gap-2">
                                                     <button
                                                         type="button"
                                                         onClick={() => setConfirmAction(null)}
-                                                        className="flex h-11 items-center justify-center gap-2 rounded-xl bg-white/[0.07] px-4 text-sm font-medium transition-colors hover:bg-white/[0.12] cursor-pointer"
+                                                        className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface-elevated px-4 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                                     >
                                                         Cancel
                                                     </button>
                                                     <button
                                                         type="button"
                                                         onClick={handleConfirmRemoveExe}
-                                                        className="flex h-11 items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-rose-400 cursor-pointer"
+                                                        className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 text-sm font-semibold text-ink-primary transition-colors hover:bg-rose-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                                     >
                                                         Yes, unlink
                                                     </button>
@@ -604,7 +609,7 @@ export default function GameSettingsModal({
                                                 type="button"
                                                 disabled={!linkedExe}
                                                 onClick={() => setConfirmAction("exe")}
-                                                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-white/[0.07] px-4 text-sm font-medium text-rose-400 transition-colors hover:bg-rose-500/15 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white/[0.07] sm:w-auto cursor-pointer"
+                                                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface-card px-4 text-sm font-medium text-rose-400 transition-colors hover:bg-rose-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface-card sm:w-auto"
                                             >
                                                 <Unlink className="h-[18px] w-[18px]" />
                                                 Unlink executable
@@ -614,8 +619,10 @@ export default function GameSettingsModal({
                                 </div>
                             ) : (
                                 <div>
-                                    <h3 className="text-base font-bold text-white">My Status</h3>
-                                    <p className="mt-1 text-sm text-gray-400">
+                                    <h3 className="text-base font-bold text-ink-primary">
+                                        My Status
+                                    </h3>
+                                    <p className="mt-1 text-sm text-ink-secondary">
                                         Set where this game stands in your library. Changes save
                                         instantly.
                                     </p>
@@ -642,9 +649,9 @@ export default function GameSettingsModal({
                                                             className="peer sr-only"
                                                         />
                                                         <span
-                                                            className={`flex min-h-[60px] items-center gap-3 rounded-2xl p-3 transition-colors ${checked
-                                                                ? "bg-primary-yellow text-primary-navy"
-                                                                : "bg-primary-navy-dark text-gray-400 hover:bg-primary-navy-light hover:text-white"
+                                                            className={`flex min-h-[60px] items-center gap-3 rounded-2xl p-3 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-focus ${checked
+                                                                    ? "bg-selection text-selection-ink"
+                                                                    : "bg-surface-card text-ink-secondary hover:bg-surface-hover hover:text-ink-primary"
                                                                 }`}
                                                         >
                                                             <Icon className="h-5 w-5 shrink-0" />
@@ -676,20 +683,23 @@ export default function GameSettingsModal({
                                             <div
                                                 role="alertdialog"
                                                 aria-labelledby="cfLibTitle"
-                                                className="mt-3 rounded-2xl bg-primary-navy-dark p-4"
+                                                className="mt-3 rounded-2xl bg-surface-card p-4"
                                             >
-                                                <p id="cfLibTitle" className="text-sm font-semibold">
+                                                <p
+                                                    id="cfLibTitle"
+                                                    className="text-sm font-semibold text-ink-primary"
+                                                >
                                                     Remove {gameName} from your library?
                                                 </p>
-                                                <p className="mt-1 text-sm text-gray-400">
-                                                    You will lose its status, rating, and tracked
-                                                    playtime. This action cannot be undone.
+                                                <p className="mt-1 text-sm text-ink-secondary">
+                                                    You will lose its status, rating, and tracked playtime.
+                                                    This action cannot be undone.
                                                 </p>
                                                 <div className="mt-3 flex flex-wrap gap-2">
                                                     <button
                                                         type="button"
                                                         onClick={() => setConfirmAction(null)}
-                                                        className="flex h-11 items-center justify-center gap-2 rounded-xl bg-white/[0.07] px-4 text-sm font-medium transition-colors hover:bg-white/[0.12] cursor-pointer"
+                                                        className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface-elevated px-4 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                                     >
                                                         Cancel
                                                     </button>
@@ -697,7 +707,7 @@ export default function GameSettingsModal({
                                                         type="button"
                                                         disabled={deleting}
                                                         onClick={handleConfirmRemoveLib}
-                                                        className="flex h-11 items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-rose-400 disabled:opacity-50 cursor-pointer"
+                                                        className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 text-sm font-semibold text-ink-primary transition-colors hover:bg-rose-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                                                     >
                                                         {deleting ? "Removing..." : "Yes, remove"}
                                                     </button>
@@ -705,13 +715,13 @@ export default function GameSettingsModal({
                                             </div>
                                         ) : (
                                             <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                                <p className="text-sm text-gray-400">
+                                                <p className="text-sm text-ink-secondary">
                                                     Permanently remove this game from your library.
                                                 </p>
                                                 <button
                                                     type="button"
                                                     onClick={() => setConfirmAction("lib")}
-                                                    className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white/[0.07] px-4 text-sm font-medium text-rose-400 transition-colors hover:bg-rose-500/15 cursor-pointer"
+                                                    className="flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface-card px-4 text-sm font-medium text-rose-400 transition-colors hover:bg-rose-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                                 >
                                                     <Trash2 className="h-[18px] w-[18px]" />
                                                     Remove from library

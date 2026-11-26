@@ -20,6 +20,8 @@ import ExploreCollections from "./pages/collections/ExploreCollections";
 import CollectionDetails from "./components/collections/CollectionDetails";
 import CollectionForm from "./components/collections/CollectionForm";
 import ReviewDetails from "./pages/reviews/ReviewDetails";
+import AdminRoute from "./components/routing/AdminRoute";
+import AdminDashboard from "./pages/moderation/AdminDashboard";
 
 import ProfileLayout from "./pages/profile/ProfileLayout";
 import ProfileGames from "./pages/profile/ProfileGames";
@@ -75,6 +77,14 @@ export default function App() {
 
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/settings" element={<Settings />} />
+            <Route
+              path="/admin"
+              element={
+                <AdminRoute>
+                  <AdminDashboard />
+                </AdminRoute>
+              }
+            />
 
             {/* Perfil con Layout Anidado */}
             <Route path="/profile/:username" element={<ProfileLayout />}>

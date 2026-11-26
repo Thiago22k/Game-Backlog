@@ -58,8 +58,7 @@ const AuthLayout = ({ children }) => {
   }, [featuredGame]);
 
   return (
-    <div className="min-h-screen bg-primary-navy relative overflow-hidden flex">
-
+    <div className="relative flex min-h-screen overflow-hidden bg-surface-canvas">
       {/* ── Background Image (no blur, per design) ── */}
       {bgUrl && (
         <>
@@ -67,15 +66,16 @@ const AuthLayout = ({ children }) => {
             src={bgUrl}
             alt=""
             onLoad={() => setBgLoaded(true)}
-            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${bgLoaded ? 'opacity-50' : 'opacity-0'}`}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${bgLoaded ? 'opacity-50' : 'opacity-0'
+              }`}
             style={{ filter: 'brightness(0.65)' }}
           />
-          {/* Lateral gradient: dark left → transparent right */}
+          {/* Lateral gradient: carbón profundo izquierda → transparente derecha */}
           <div
-            className="absolute inset-0"
+            className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'linear-gradient(to right, rgba(8,9,13,0.97) 0%, rgba(8,9,13,0.92) 35%, rgba(8,9,13,0.55) 60%, rgba(8,9,13,0.15) 85%, transparent 100%)',
+                'linear-gradient(to right, rgba(20, 18, 18, 0.97) 0%, rgba(20, 18, 18, 0.92) 35%, rgba(20, 18, 18, 0.55) 60%, rgba(20, 18, 18, 0.15) 85%, transparent 100%)',
             }}
           />
         </>
@@ -85,30 +85,32 @@ const AuthLayout = ({ children }) => {
       {featuredGame && (
         <Link
           to={`/game/${featuredGame.slug}`}
-          className="absolute top-6 right-8 z-20 text-primary-yellow/70 hover:text-primary-yellow transition-colors text-[11px] font-bold uppercase tracking-[0.2em]"
+          className="absolute right-8 top-6 z-20 rounded-sm text-[11px] font-bold uppercase tracking-[0.2em] text-selection/75 transition-colors hover:text-selection focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           Featured: {featuredGame.name}
         </Link>
       )}
 
       {/* ── Left Content Area ── */}
-      <div className="relative z-10 w-full max-w-[520px] min-h-screen flex flex-col justify-center px-10 md:px-16 lg:px-20 py-12">
-
+      <div className="relative z-10 flex min-h-screen w-full max-w-[520px] flex-col justify-center px-10 py-12 md:px-16 lg:px-20">
         {/* Logo */}
         <div className="mb-12">
-          <Link to="/" className="inline-block group">
+          <Link
+            to="/"
+            className="group inline-block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          >
             <div className="flex items-center gap-3">
               {/* Isotipo */}
               <img
                 src={brandLogo}
                 alt="Stackd Isotipo"
-                className="h-10 md:h-12 w-auto object-contain transition-transform group-hover:scale-105"
+                className="h-10 w-auto object-contain transition-transform group-hover:scale-105 md:h-12"
               />
               {/* Logotipo (Texto) */}
               <img
                 src={brandWordmark}
                 alt="Stackd"
-                className="h-6 md:h-8 w-auto object-contain transition-transform group-hover:scale-105"
+                className="h-6 w-auto object-contain transition-transform group-hover:scale-105 md:h-8"
               />
             </div>
           </Link>

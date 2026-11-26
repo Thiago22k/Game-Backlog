@@ -1,17 +1,18 @@
 import React from 'react';
-import { Star, StarHalf } from 'lucide-react';
+import { Star } from 'lucide-react';
 
 const RatingBadge = ({ rating, size = 'sm', className = '', type = 'score' }) => {
-    // If it's a star rating, render a row of stars
+    // If it's a star rating, render a row of stars aligned with StarRating.jsx
     if (type === 'stars') {
         const display = Number(rating) || 0;
 
         const getColor = (value) => {
-            if (value <= 2) return '#ef4444'; // Red
-            if (value <= 3.5) return '#f97316'; // Orange
-            return '#22c55e'; // Green
+            if (value <= 2) return '#ef4444';                 // red-500 — 0.5 to 2
+            if (value <= 3.5) return '#f97316';              // orange-500 — 2.5 to 3.5
+            return 'var(--status-success, #4dd4ac)';         // 4 to 5
         };
-        const accentColor = display > 0 ? getColor(display) : '#6b7280';
+        const accentColor =
+            display > 0 ? getColor(display) : 'var(--text-muted, #736d6d)';
 
         const getFill = (star) => {
             if (display >= star) return 'full';
@@ -20,7 +21,7 @@ const RatingBadge = ({ rating, size = 'sm', className = '', type = 'score' }) =>
         };
 
         const sizeClasses = {
-            sm: 16, // Smaller than the 28px default
+            sm: 16,
             md: 20,
             lg: 28
         };
@@ -33,8 +34,15 @@ const RatingBadge = ({ rating, size = 'sm', className = '', type = 'score' }) =>
                         const fill = getFill(star);
                         return (
                             <div key={star} className="relative" style={{ width: iconSize, height: iconSize }}>
-                                {/* Base — gray */}
-                                <Star size={iconSize} className="absolute inset-0" style={{ color: '#374151', fill: '#374151' }} />
+                                {/* Base star — carbón cálido */}
+                                <Star
+                                    size={iconSize}
+                                    className="absolute inset-0"
+                                    style={{
+                                        color: 'var(--bg-hover, #353030)',
+                                        fill: 'var(--bg-hover, #353030)'
+                                    }}
+                                />
                                 {/* Filled overlay */}
                                 {fill !== 'empty' && (
                                     <span
@@ -52,13 +60,13 @@ const RatingBadge = ({ rating, size = 'sm', className = '', type = 'score' }) =>
         );
     }
 
-    // Default: IGDB Score Badge
+    // Default: Score Badge
     const getSVGColorClass = (score) => {
-        if (!score) return 'fill-gray-600 text-white';
-        if (score >= 80) return 'fill-green-500 text-primary-navy-dark';
-        if (score >= 60) return 'fill-primary-yellow text-primary-navy-dark';
-        if (score >= 40) return 'fill-orange-500 text-white';
-        return 'fill-red-500 text-white';
+        if (!score) return 'fill-surface-elevated text-ink-secondary';
+        if (score >= 80) return 'fill-status-success text-ink-inverse';
+        if (score >= 60) return 'fill-selection text-selection-ink';
+        if (score >= 40) return 'fill-orange-500 text-ink-primary';
+        return 'fill-red-500 text-ink-primary';
     };
 
     const colorClass = getSVGColorClass(rating);

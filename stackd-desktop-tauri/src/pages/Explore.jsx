@@ -466,7 +466,7 @@ const Explore = () => {
 
       const result = await updateGame(gameId, existingGame.status, rating);
       if (result.success) {
-        toast.success(`Rating saved: ${rating} ⭐`);
+        toast.success(`Rating saved: ${rating}`);
         setGames((prev) => prev.map((g) => (g.id === gameId ? { ...g, user_rating: rating } : g)));
       } else {
         toast.error('Error saving rating');
@@ -575,25 +575,27 @@ const Explore = () => {
     return availablePlatforms.filter((p) => p.name.toLowerCase().includes(q));
   }, [availablePlatforms, platformFilterText]);
 
+  const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+
   return (
-    <div className="min-h-screen bg-primary-navy">
+    <div className="min-h-screen bg-surface-canvas">
       <Navbar />
 
       <main className="max-w-7xl mx-auto pt-28 sm:pt-32 pb-12 px-4 sm:px-6 lg:px-8">
         {/* Cabecera */}
         <div className="mb-6">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-ink-primary tracking-tight">
             Explore Games
           </h1>
-          <p className="mt-1 text-sm text-gray-400">
+          <p className="mt-1 text-sm text-ink-secondary">
             Search the full catalog or combine filters to discover your next game
           </p>
         </div>
 
         {/* Barra de búsqueda limpia */}
         <div className="mb-4">
-          <div className="relative flex items-center rounded-2xl bg-primary-navy-dark px-4 transition-colors focus-within:bg-primary-navy-light">
-            <Search className="text-gray-400 shrink-0" size={19} />
+          <div className="relative flex items-center rounded-2xl bg-surface-deep px-4 transition-colors focus-within:bg-surface-card focus-within:ring-1 focus-within:ring-selection">
+            <Search className="text-ink-muted shrink-0" size={19} />
             <input
               ref={searchInputRef}
               type="text"
@@ -605,7 +607,7 @@ const Explore = () => {
                   setIsAnticipatedMode(false);
                 }
               }}
-              className="h-12 w-full bg-transparent px-3 text-sm sm:text-base text-white placeholder-gray-400 focus:outline-none"
+              className="h-12 w-full bg-transparent px-3 text-sm sm:text-base text-ink-primary placeholder:text-ink-muted focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -615,7 +617,7 @@ const Explore = () => {
                   searchInputRef.current?.focus();
                 }}
                 aria-label="Clear search"
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-gray-400 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer"
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-ink-secondary hover:bg-surface-hover hover:text-ink-primary transition-colors cursor-pointer ${focusClasses}`}
               >
                 <X size={16} />
               </button>
@@ -633,9 +635,9 @@ const Explore = () => {
                 key={filter.id}
                 type="button"
                 onClick={() => applyQuickFilter(filter)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${isActive
-                    ? 'bg-primary-yellow text-primary-navy'
-                    : 'bg-primary-navy-dark text-gray-300 hover:bg-primary-navy-light hover:text-white'
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${focusClasses} ${isActive
+                  ? 'bg-selection text-selection-ink'
+                  : 'bg-surface-card text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
                   }`}
               >
                 <Icon size={15} />
@@ -647,14 +649,14 @@ const Explore = () => {
 
         {/* Banner modo Anticipated (sin bordes) */}
         {isAnticipatedMode && (
-          <div className="mb-6 rounded-2xl bg-primary-yellow/15 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-6 rounded-2xl bg-selection-bg px-5 py-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary-yellow/20 text-primary-yellow">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-selection/20 text-selection">
                 <Clock size={18} />
               </span>
               <div>
-                <p className="text-sm font-bold text-white">Most Anticipated Upcoming Releases</p>
-                <p className="text-xs text-gray-300">
+                <p className="text-sm font-bold text-ink-primary">Most Anticipated Upcoming Releases</p>
+                <p className="text-xs text-ink-secondary">
                   Sorted by community hype and upcoming release dates
                 </p>
               </div>
@@ -662,7 +664,7 @@ const Explore = () => {
             <button
               type="button"
               onClick={() => setIsAnticipatedMode(false)}
-              className="rounded-xl bg-primary-yellow px-3.5 py-2 text-xs font-bold text-primary-navy hover:bg-yellow-300 transition-colors cursor-pointer"
+              className={`rounded-xl bg-surface-elevated hover:bg-surface-hover px-3.5 py-2 text-xs font-bold text-ink-primary transition-colors cursor-pointer ${focusClasses}`}
             >
               Back to full catalog
             </button>
@@ -671,11 +673,11 @@ const Explore = () => {
 
         {/* Panel de filtros principales (5 columnas equilibradas, sin bordes) */}
         {!isAnticipatedMode && (
-          <div ref={filtersContainerRef} className="mb-6 rounded-2xl bg-primary-navy-dark p-4 sm:p-5">
+          <div ref={filtersContainerRef} className="mb-6 rounded-2xl bg-surface-card p-4 sm:p-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
               {/* Sort */}
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-gray-400 mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-secondary mb-1.5">
                   Sort by
                 </label>
                 <CustomSelect
@@ -688,13 +690,13 @@ const Explore = () => {
                   value={sortBy}
                   onChange={setSortBy}
                   containerClassName="w-full"
-                  className="w-full bg-primary-navy rounded-xl"
+                  className="w-full bg-surface-deep rounded-xl"
                 />
               </div>
 
               {/* Time Range */}
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-gray-400 mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-secondary mb-1.5">
                   Time Range
                 </label>
                 <CustomSelect
@@ -708,13 +710,13 @@ const Explore = () => {
                   value={timeRange}
                   onChange={setTimeRange}
                   containerClassName="w-full"
-                  className="w-full bg-primary-navy rounded-xl"
+                  className="w-full bg-surface-deep rounded-xl"
                 />
               </div>
 
               {/* Genres Dropdown con búsqueda interna */}
               <div className="relative">
-                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-gray-400 mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-secondary mb-1.5">
                   Genres
                 </label>
                 <button
@@ -723,9 +725,9 @@ const Explore = () => {
                     setOpenDropdown((prev) => (prev === 'genres' ? null : 'genres'));
                     setGenreFilterText('');
                   }}
-                  className={`w-full h-[42px] rounded-xl px-3.5 text-sm font-medium flex items-center justify-between transition-colors cursor-pointer ${selectedGenres.length > 0
-                      ? 'bg-primary-yellow/15 text-primary-yellow'
-                      : 'bg-primary-navy text-gray-200 hover:bg-primary-navy-light'
+                  className={`w-full h-[42px] rounded-xl px-3.5 text-sm font-medium flex items-center justify-between transition-colors cursor-pointer ${focusClasses} ${selectedGenres.length > 0
+                    ? 'bg-selection-bg text-selection'
+                    : 'bg-surface-deep text-ink-primary hover:bg-surface-hover'
                     }`}
                 >
                   <span className="truncate">
@@ -741,7 +743,7 @@ const Explore = () => {
                 </button>
 
                 {openDropdown === 'genres' && (
-                  <div className="absolute left-0 z-50 mt-2 w-64 rounded-2xl bg-[#161b29] p-2 shadow-2xl shadow-black/80">
+                  <div className="absolute left-0 z-50 mt-2 w-64 rounded-2xl bg-surface-elevated border border-line p-2 shadow-2xl shadow-black/70">
                     <div className="px-1 pb-2">
                       <input
                         type="text"
@@ -749,7 +751,7 @@ const Explore = () => {
                         onChange={(e) => setGenreFilterText(e.target.value)}
                         placeholder="Filter genres..."
                         autoFocus
-                        className="w-full rounded-xl bg-primary-navy px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none"
+                        className={`w-full rounded-xl bg-surface-deep px-3 py-1.5 text-xs text-ink-primary placeholder:text-ink-muted focus:ring-1 focus:ring-selection ${focusClasses}`}
                       />
                     </div>
                     <div className="max-h-56 overflow-y-auto custom-scrollbar space-y-0.5">
@@ -760,9 +762,9 @@ const Explore = () => {
                             key={genre.id}
                             type="button"
                             onClick={() => toggleGenre(genre.id)}
-                            className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${checked
-                                ? 'bg-primary-yellow/15 text-primary-yellow'
-                                : 'text-gray-300 hover:bg-white/[0.06] hover:text-white'
+                            className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${focusClasses} ${checked
+                              ? 'bg-selection-bg text-selection'
+                              : 'text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
                               }`}
                           >
                             <span className="truncate">{genre.name}</span>
@@ -777,7 +779,7 @@ const Explore = () => {
 
               {/* Platforms Dropdown con búsqueda interna */}
               <div className="relative">
-                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-gray-400 mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-secondary mb-1.5">
                   Platforms
                 </label>
                 <button
@@ -786,9 +788,9 @@ const Explore = () => {
                     setOpenDropdown((prev) => (prev === 'platforms' ? null : 'platforms'));
                     setPlatformFilterText('');
                   }}
-                  className={`w-full h-[42px] rounded-xl px-3.5 text-sm font-medium flex items-center justify-between transition-colors cursor-pointer ${selectedPlatforms.length > 0
-                      ? 'bg-primary-yellow/15 text-primary-yellow'
-                      : 'bg-primary-navy text-gray-200 hover:bg-primary-navy-light'
+                  className={`w-full h-[42px] rounded-xl px-3.5 text-sm font-medium flex items-center justify-between transition-colors cursor-pointer ${focusClasses} ${selectedPlatforms.length > 0
+                    ? 'bg-selection-bg text-selection'
+                    : 'bg-surface-deep text-ink-primary hover:bg-surface-hover'
                     }`}
                 >
                   <span className="truncate">
@@ -804,7 +806,7 @@ const Explore = () => {
                 </button>
 
                 {openDropdown === 'platforms' && (
-                  <div className="absolute left-0 z-50 mt-2 w-64 rounded-2xl bg-[#161b29] p-2 shadow-2xl shadow-black/80">
+                  <div className="absolute left-0 z-50 mt-2 w-64 rounded-2xl bg-surface-elevated border border-line p-2 shadow-2xl shadow-black/70">
                     <div className="px-1 pb-2">
                       <input
                         type="text"
@@ -812,7 +814,7 @@ const Explore = () => {
                         onChange={(e) => setPlatformFilterText(e.target.value)}
                         placeholder="Filter platforms..."
                         autoFocus
-                        className="w-full rounded-xl bg-primary-navy px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none"
+                        className={`w-full rounded-xl bg-surface-deep px-3 py-1.5 text-xs text-ink-primary placeholder:text-ink-muted focus:ring-1 focus:ring-selection ${focusClasses}`}
                       />
                     </div>
                     <div className="max-h-56 overflow-y-auto custom-scrollbar space-y-0.5">
@@ -823,9 +825,9 @@ const Explore = () => {
                             key={platform.id}
                             type="button"
                             onClick={() => togglePlatform(platform.id)}
-                            className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${checked
-                                ? 'bg-primary-yellow/15 text-primary-yellow'
-                                : 'text-gray-300 hover:bg-white/[0.06] hover:text-white'
+                            className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${focusClasses} ${checked
+                              ? 'bg-selection-bg text-selection'
+                              : 'text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
                               }`}
                           >
                             <span className="truncate">{platform.name}</span>
@@ -840,15 +842,15 @@ const Explore = () => {
 
               {/* Category Dropdown */}
               <div className="relative">
-                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-gray-400 mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-secondary mb-1.5">
                   Category
                 </label>
                 <button
                   type="button"
                   onClick={() => setOpenDropdown((prev) => (prev === 'types' ? null : 'types'))}
-                  className={`w-full h-[42px] rounded-xl px-3.5 text-sm font-medium flex items-center justify-between transition-colors cursor-pointer ${selectedGameTypes.length > 0
-                      ? 'bg-primary-yellow/15 text-primary-yellow'
-                      : 'bg-primary-navy text-gray-200 hover:bg-primary-navy-light'
+                  className={`w-full h-[42px] rounded-xl px-3.5 text-sm font-medium flex items-center justify-between transition-colors cursor-pointer ${focusClasses} ${selectedGameTypes.length > 0
+                    ? 'bg-selection-bg text-selection'
+                    : 'bg-surface-deep text-ink-primary hover:bg-surface-hover'
                     }`}
                 >
                   <span className="truncate">
@@ -864,7 +866,7 @@ const Explore = () => {
                 </button>
 
                 {openDropdown === 'types' && (
-                  <div className="absolute right-0 z-50 mt-2 w-56 rounded-2xl bg-[#161b29] p-2 shadow-2xl shadow-black/80 space-y-0.5">
+                  <div className="absolute right-0 z-50 mt-2 w-56 rounded-2xl bg-surface-elevated border border-line p-2 shadow-2xl shadow-black/70 space-y-0.5">
                     {GAME_TYPES.map((type) => {
                       const checked = selectedGameTypes.includes(type.id);
                       return (
@@ -872,9 +874,9 @@ const Explore = () => {
                           key={type.id}
                           type="button"
                           onClick={() => toggleGameType(type.id)}
-                          className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${checked
-                              ? 'bg-primary-yellow/15 text-primary-yellow'
-                              : 'text-gray-300 hover:bg-white/[0.06] hover:text-white'
+                          className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${focusClasses} ${checked
+                            ? 'bg-selection-bg text-selection'
+                            : 'text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
                             }`}
                         >
                           <span>{type.name}</span>
@@ -889,9 +891,9 @@ const Explore = () => {
 
             {/* Chips de filtros activos + Reset */}
             {(activeFiltersCount > 0 || activeFilterChips.length > 0) && (
-              <div className="mt-4 pt-3.5 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
+              <div className="mt-4 pt-3.5 border-t border-line-subtle flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1.5 text-xs text-gray-400 mr-1">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-ink-secondary mr-1">
                     <SlidersHorizontal size={13} />
                     Active:
                   </span>
@@ -900,10 +902,10 @@ const Explore = () => {
                       key={chip.key}
                       type="button"
                       onClick={chip.onRemove}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] px-2.5 py-1 text-xs font-medium text-gray-200 transition-colors cursor-pointer"
+                      className={`inline-flex items-center gap-1.5 rounded-lg bg-surface-elevated hover:bg-surface-hover px-2.5 py-1 text-xs font-medium text-ink-primary transition-colors cursor-pointer ${focusClasses}`}
                     >
                       <span>{chip.label}</span>
-                      <X size={12} className="text-gray-400" />
+                      <X size={12} className="text-ink-muted" />
                     </button>
                   ))}
                 </div>
@@ -911,7 +913,7 @@ const Explore = () => {
                 <button
                   type="button"
                   onClick={clearAllFilters}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-primary-yellow hover:bg-primary-yellow/10 transition-colors cursor-pointer"
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-action hover:text-action-hover hover:bg-action-subtle transition-colors cursor-pointer ${focusClasses}`}
                 >
                   <RotateCcw size={13} />
                   Reset all
@@ -922,7 +924,7 @@ const Explore = () => {
         )}
 
         {/* Contador de resultados */}
-        <div className="mb-5 flex items-center justify-between text-xs sm:text-sm text-gray-400">
+        <div className="mb-5 flex items-center justify-between text-xs sm:text-sm text-ink-secondary">
           <span>
             {loading
               ? 'Loading games...'
@@ -943,16 +945,16 @@ const Explore = () => {
             )}
           </div>
         ) : games.length === 0 ? (
-          <div className="rounded-2xl bg-primary-navy-dark p-12 text-center space-y-3">
-            <p className="text-base font-bold text-white">No games found</p>
-            <p className="text-sm text-gray-400 max-w-md mx-auto">
+          <div className="rounded-2xl bg-surface-card p-12 text-center space-y-3">
+            <p className="text-base font-bold text-ink-primary">No games found</p>
+            <p className="text-sm text-ink-secondary max-w-md mx-auto">
               No titles match your current search or filter combination.
             </p>
             {(activeFiltersCount > 0 || searchQuery.trim()) && (
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary-yellow px-4 py-2 text-xs font-bold text-primary-navy hover:bg-yellow-300 transition-colors cursor-pointer"
+                className={`mt-2 inline-flex items-center gap-2 rounded-xl bg-action hover:bg-action-hover active:bg-action-active px-4 py-2 text-xs font-bold text-action-ink transition-colors cursor-pointer ${focusClasses}`}
               >
                 <RotateCcw size={14} />
                 Reset filters
@@ -995,7 +997,7 @@ const Explore = () => {
                   type="button"
                   onClick={() => fetchGames(false)}
                   disabled={loadingMore}
-                  className="px-8 py-3 bg-primary-yellow text-primary-navy rounded-xl font-bold text-sm hover:bg-yellow-300 disabled:opacity-50 transition-colors cursor-pointer"
+                  className={`px-8 py-3 bg-surface-elevated hover:bg-surface-hover text-ink-primary border border-line hover:border-line-strong rounded-xl font-bold text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer ${focusClasses}`}
                 >
                   {loadingMore ? 'Loading more...' : 'Load More'}
                 </button>

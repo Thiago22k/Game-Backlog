@@ -207,52 +207,55 @@ const ReviewCard = ({ review, onReviewUpdated, onReviewDeleted, hideFullReviewLi
         ? review.content
         : review.content.substring(0, CONTENT_LIMIT) + '...';
 
+    const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+    const linkActionClasses = `text-action hover:text-action-hover hover:underline rounded-sm transition-colors ${focusClasses}`;
+
     return (
-        <div id={`review-${review.id}`} className="bg-primary-navy-dark rounded-xl p-5">
+        <div id={`review-${review.id}`} className="bg-surface-card rounded-xl p-5 shadow-md shadow-black/30">
             {/* Header: User Info & Meta */}
             <div className="flex flex-col sm:flex-row justify-between items-start mb-4 gap-3 sm:gap-0">
                 <div className="flex items-start sm:items-center gap-3 w-full sm:w-auto">
-                    <Link to={`/profile/${review.username}`} className="block flex-shrink-0 transition-transform hover:scale-105 active:scale-95">
+                    <Link to={`/profile/${review.username}`} className={`block flex-shrink-0 rounded-full transition-transform hover:scale-105 active:scale-95 ${focusClasses}`}>
                         <img
                             src={getAvatarUrl({
                                 avatar_url: review.avatar_url,
                                 avatar_static_url: review.avatar_static_url
                             }, { animated: false })}
                             alt={review.username}
-                            className="w-10 h-10 rounded-full object-cover border border-gray-700 hover:border-primary-yellow transition-colors"
+                            className="w-10 h-10 rounded-full object-cover border border-line hover:border-line-strong transition-colors"
                             onError={(e) => { e.target.src = 'https://ui-avatars.com/api/?name=' + review.username + '&background=random' }}
                         />
                     </Link>
                     <div>
-                        <div className="font-semibold text-white flex items-center flex-wrap gap-y-1">
-                            <Link to={`/profile/${review.username}`} className="hover:text-primary-yellow transition-colors hover:underline decoration-primary-yellow/30 underline-offset-4">
+                        <div className="font-semibold text-ink-primary flex items-center flex-wrap gap-y-1">
+                            <Link to={`/profile/${review.username}`} className={linkActionClasses}>
                                 {review.username}
                             </Link>
-                            <span className="text-gray-400 font-normal ml-1 mr-2">rated with</span>
+                            <span className="text-ink-secondary font-normal ml-1 mr-2">rated with</span>
                             <RatingBadge rating={parseFloat(review.rating)} size="sm" type="stars" />
                             {review.game_name && (
-                                <Link to={`/game/${review.game_slug || review.igdb_game_id}`} className="font-bold text-primary-yellow ml-1.5 hover:underline decoration-primary-yellow/30 underline-offset-4 transition-all hover:text-white">
+                                <Link to={`/game/${review.game_slug || review.igdb_game_id}`} className={`font-bold ml-1.5 ${linkActionClasses}`}>
                                     {review.game_name}
                                 </Link>
                             )}
                         </div>
-                        <p className="text-xs text-gray-500">{formatDate(review.updated_at || review.created_at)}</p>
+                        <p className="text-xs text-ink-muted">{formatDate(review.updated_at || review.created_at)}</p>
                     </div>
                 </div>
 
                 {/* Status Badges */}
                 <div className="flex flex-col sm:items-end gap-2 sm:text-right w-full sm:w-auto mt-2 sm:mt-0">
                     <div className="flex flex-wrap gap-2 sm:justify-end">
-                        <span className="px-2 py-0.5 text-xs rounded-full bg-primary-yellow/20 text-primary-yellow border border-primary-yellow whitespace-nowrap">
+                        <span className="px-2 py-0.5 text-xs rounded-full bg-selection-bg text-selection border border-selection-border whitespace-nowrap">
                             {getStatusLabel(review.status)}
                         </span>
                         {review.sub_status && (
-                            <span className="px-2 py-0.5 text-xs rounded-full bg-gray-800 text-gray-300 border border-gray-700 whitespace-nowrap">
+                            <span className="px-2 py-0.5 text-xs rounded-full bg-surface-elevated text-ink-secondary border border-line whitespace-nowrap">
                                 {getSubStatusLabel(review.status, review.sub_status)}
                             </span>
                         )}
                         {review.platform && (
-                            <span className="px-2 py-0.5 text-xs rounded-full bg-blue-900/30 text-blue-400 border border-blue-900/50 whitespace-nowrap">
+                            <span className="px-2 py-0.5 text-xs rounded-full bg-status-info/15 text-status-info border border-status-info/30 whitespace-nowrap">
                                 {review.platform}
                             </span>
                         )}
@@ -264,15 +267,23 @@ const ReviewCard = ({ review, onReviewUpdated, onReviewDeleted, hideFullReviewLi
             <div className="mb-4">
                 {review.contains_spoiler && !showSpoilers && !isAuthor ? (
                     <div
+                        role="button"
+                        tabIndex={0}
                         onClick={() => setShowSpoilers(true)}
-                        className="cursor-pointer bg-white/5 p-5 rounded-xl relative group transition-all duration-300 hover:bg-white/10 border border-dashed border-white/20 active:scale-[0.98]"
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setShowSpoilers(true);
+                            }
+                        }}
+                        className={`cursor-pointer bg-surface-deep p-5 rounded-xl relative group transition-all duration-300 hover:bg-surface-hover border border-dashed border-line-strong active:scale-[0.98] ${focusClasses}`}
                     >
                         <div className="flex flex-wrap gap-x-2 gap-y-3 opacity-90 select-none">
                             {/* realistic redaction bars */}
                             {Array.from({ length: 24 }).map((_, i) => (
                                 <span
                                     key={i}
-                                    className="h-3.5 bg-white rounded-[1px] transform transition-all duration-500 group-hover:scale-x-105"
+                                    className="h-3.5 bg-ink-muted/40 rounded-[1px] transform transition-all duration-500 group-hover:scale-x-105"
                                     style={{
                                         width: `${Math.floor(Math.random() * 50) + 40}px`,
                                         opacity: 0.85 + (Math.random() * 0.1)
@@ -280,25 +291,25 @@ const ReviewCard = ({ review, onReviewUpdated, onReviewDeleted, hideFullReviewLi
                                 ></span>
                             ))}
                         </div>
-                        <div className="mt-5 flex items-center justify-between border-t border-white/5 pt-3">
+                        <div className="mt-5 flex items-center justify-between border-t border-line-subtle pt-3">
                             <div className="flex items-center gap-2">
-                                <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></div>
-                                <span className="text-[10px] font-black text-white/50 uppercase tracking-[0.3em] group-hover:text-white transition-colors">
+                                <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></div>
+                                <span className="text-[10px] font-black text-ink-secondary uppercase tracking-[0.3em] group-hover:text-ink-primary transition-colors">
                                     Spoiler Content
                                 </span>
                             </div>
-                            <span className="text-[9px] font-bold text-gray-500 uppercase tracking-widest bg-white/5 px-2 py-1 rounded">
+                            <span className="text-[9px] font-bold text-ink-muted uppercase tracking-widest bg-surface-elevated px-2 py-1 rounded">
                                 Click to reveal
                             </span>
                         </div>
                     </div>
                 ) : (
-                    <div className="text-gray-300 whitespace-pre-wrap leading-relaxed overflow-hidden break-words">
+                    <div className="text-ink-secondary whitespace-pre-wrap leading-relaxed overflow-hidden break-words">
                         {displayedContent}
                         {shouldTruncate && (
                             <button
                                 onClick={() => setIsExpanded(!isExpanded)}
-                                className="text-primary-yellow hover:text-white text-sm font-bold ml-2 transition-colors focus:outline-none"
+                                className={`text-action hover:text-action-hover text-sm font-bold ml-2 rounded-sm transition-colors cursor-pointer ${focusClasses}`}
                             >
                                 {isExpanded ? 'See less' : 'Read more'}
                             </button>
@@ -308,14 +319,14 @@ const ReviewCard = ({ review, onReviewUpdated, onReviewDeleted, hideFullReviewLi
             </div>
 
             {/* Actions Footer */}
-            <div className="pt-4 border-t border-gray-800 flex items-center justify-between">
+            <div className="pt-4 border-t border-line-subtle flex items-center justify-between">
                 <div className="flex items-center gap-4">
                     {/* Like Button */}
                     <button
                         onClick={handleToggleLike}
                         disabled={!user || isLiking}
-                        className={`flex items-center gap-2 text-sm transition-colors ${hasLiked ? 'text-primary-yellow' : 'text-gray-400 hover:text-gray-200'
-                            } ${!user ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        className={`flex items-center gap-2 text-sm px-2 py-1 rounded-lg transition-colors ${hasLiked ? 'bg-pink-500/20 text-pink-400 ring-1 ring-pink-500/40' : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
+                            } ${!user || isLiking ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} ${focusClasses}`}
                     >
                         <svg className="w-5 h-5" fill={hasLiked ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
@@ -326,7 +337,7 @@ const ReviewCard = ({ review, onReviewUpdated, onReviewDeleted, hideFullReviewLi
                     {/* Comment Button */}
                     <button
                         onClick={loadComments}
-                        className="flex items-center gap-2 text-sm text-gray-400 hover:text-gray-200 transition-colors"
+                        className={`flex items-center gap-2 text-sm px-2 py-1 rounded-lg text-ink-secondary hover:text-ink-primary hover:bg-surface-hover transition-colors cursor-pointer ${focusClasses}`}
                     >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
@@ -335,11 +346,11 @@ const ReviewCard = ({ review, onReviewUpdated, onReviewDeleted, hideFullReviewLi
                     </button>
                 </div>
 
-                <div className="flex gap-3">
+                <div className="flex items-center gap-3">
                     {!isAuthor && (
                         <button
                             onClick={() => handleReport('review')}
-                            className="text-gray-500 hover:text-red-400 text-sm transition-colors"
+                            className={`text-ink-muted hover:text-rose-400 text-sm rounded-sm transition-colors cursor-pointer ${focusClasses}`}
                             title="Report review"
                         >
                             Report
@@ -348,7 +359,7 @@ const ReviewCard = ({ review, onReviewUpdated, onReviewDeleted, hideFullReviewLi
                     {isAuthor && onReviewUpdated && (
                         <button
                             onClick={() => onReviewUpdated(review)}
-                            className="text-gray-500 hover:text-white text-sm transition-colors"
+                            className={`text-ink-muted hover:text-ink-primary text-sm rounded-sm transition-colors cursor-pointer ${focusClasses}`}
                         >
                             Edit
                         </button>
@@ -356,7 +367,7 @@ const ReviewCard = ({ review, onReviewUpdated, onReviewDeleted, hideFullReviewLi
                     {isAuthor && (
                         <button
                             onClick={handleDeleteReview}
-                            className="text-gray-500 hover:text-red-400 text-sm transition-colors"
+                            className={`text-ink-muted hover:text-rose-400 text-sm rounded-sm transition-colors cursor-pointer ${focusClasses}`}
                             title="Delete review"
                         >
                             Delete
@@ -364,12 +375,12 @@ const ReviewCard = ({ review, onReviewUpdated, onReviewDeleted, hideFullReviewLi
                     )}
                     {!hideFullReviewLink && (
                         <>
-                            <span className="text-gray-600 hidden sm:inline mx-1">|</span>
+                            <span className="text-line-strong hidden sm:inline mx-1">|</span>
                             <Link
                                 to={`/profile/${review.username}/reviews/${review.id}`}
-                                className="text-sm font-bold text-primary-yellow hover:text-white transition-colors whitespace-nowrap"
+                                className={`text-sm font-bold text-action hover:text-action-hover rounded-sm transition-colors whitespace-nowrap ${focusClasses}`}
                             >
-                                Read Full Review →
+                                Read Full Review
                             </Link>
                         </>
                     )}
@@ -378,40 +389,40 @@ const ReviewCard = ({ review, onReviewUpdated, onReviewDeleted, hideFullReviewLi
 
             {/* Comments Section (Expanding) */}
             {showComments && (
-                <div className="mt-4 pt-4 border-t border-gray-800">
+                <div className="mt-4 pt-4 border-t border-line-subtle">
                     {isLoadingComments ? (
-                        <div className="text-center py-4 text-gray-400">Loading replies...</div>
+                        <div className="text-center py-4 text-ink-secondary">Loading replies...</div>
                     ) : (
                         <div className="space-y-4">
                             {comments.length === 0 ? (
-                                <p className="text-gray-500 text-sm text-center">No replies yet. Be the first!</p>
+                                <p className="text-ink-muted text-sm text-center">No replies yet. Be the first!</p>
                             ) : (
                                 comments.map(comment => (
                                     <div key={comment.id} className="flex gap-3 group">
-                                        <Link to={`/profile/${comment.username}`} className="flex-shrink-0 transition-transform hover:scale-105 active:scale-95">
+                                        <Link to={`/profile/${comment.username}`} className={`flex-shrink-0 rounded-full transition-transform hover:scale-105 active:scale-95 ${focusClasses}`}>
                                             <img
                                                 src={getAvatarUrl({
                                                     avatar_url: comment.avatar_url,
                                                     avatar_static_url: comment.avatar_static_url
                                                 }, { animated: false })}
                                                 alt={comment.username}
-                                                className="w-8 h-8 rounded-full object-cover hover:ring-2 hover:ring-primary-yellow transition-all"
+                                                className="w-8 h-8 rounded-full object-cover hover:ring-2 hover:ring-selection transition-all"
                                                 onError={(e) => { e.target.src = 'https://ui-avatars.com/api/?name=' + comment.username + '&background=random' }}
                                             />
                                         </Link>
-                                        <div className="flex-1 bg-gray-800/50 rounded-lg p-3">
+                                        <div className="flex-1 bg-surface-elevated rounded-lg p-3">
                                             <div className="flex justify-between items-start mb-1">
                                                 <div className="flex items-center gap-2">
-                                                    <Link to={`/profile/${comment.username}`} className="font-medium text-sm text-gray-200 hover:text-primary-yellow transition-colors">
+                                                    <Link to={`/profile/${comment.username}`} className={`font-medium text-sm ${linkActionClasses}`}>
                                                         {comment.username}
                                                     </Link>
-                                                    <span className="text-xs text-gray-500">{formatDate(comment.created_at)}</span>
+                                                    <span className="text-xs text-ink-muted">{formatDate(comment.created_at)}</span>
                                                 </div>
-                                                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                                                     {(!user || user.id !== comment.user_id) && (
                                                         <button
                                                             onClick={() => handleReport('reply', comment.id)}
-                                                            className="text-gray-500 hover:text-red-400 transition-colors p-1"
+                                                            className={`text-ink-muted hover:text-rose-400 transition-colors p-1 rounded cursor-pointer ${focusClasses}`}
                                                             title="Report reply"
                                                         >
                                                             <Flag size={14} />
@@ -420,7 +431,7 @@ const ReviewCard = ({ review, onReviewUpdated, onReviewDeleted, hideFullReviewLi
                                                     {user?.id === comment.user_id && (
                                                         <button
                                                             onClick={() => handleDeleteComment(comment.id)}
-                                                            className="text-gray-500 hover:text-red-400 transition-colors p-1"
+                                                            className={`text-ink-muted hover:text-rose-400 transition-colors p-1 rounded cursor-pointer ${focusClasses}`}
                                                             title="Delete reply"
                                                         >
                                                             <Trash2 size={14} />
@@ -428,7 +439,7 @@ const ReviewCard = ({ review, onReviewUpdated, onReviewDeleted, hideFullReviewLi
                                                     )}
                                                 </div>
                                             </div>
-                                            <p className="text-gray-300 text-sm">{comment.content}</p>
+                                            <p className="text-ink-secondary text-sm">{comment.content}</p>
                                         </div>
                                     </div>
                                 ))
@@ -442,18 +453,18 @@ const ReviewCard = ({ review, onReviewUpdated, onReviewDeleted, hideFullReviewLi
                                         value={newComment}
                                         onChange={(e) => setNewComment(e.target.value)}
                                         placeholder="Write a reply..."
-                                        className="flex-1 bg-primary-navy-dark border border-gray-700 rounded-full px-4 py-2 text-sm text-white focus:outline-none focus:border-primary-yellow"
+                                        className={`flex-1 bg-surface-deep border border-line hover:border-line-strong rounded-full px-4 py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:border-selection transition-colors ${focusClasses}`}
                                     />
                                     <button
                                         type="submit"
                                         disabled={!newComment.trim()}
-                                        className="bg-primary-yellow text-primary-navy rounded-full px-4 text-sm font-bold hover:bg-opacity-90 disabled:opacity-50"
+                                        className={`bg-action hover:bg-action-hover active:bg-action-active text-action-ink rounded-full px-4 text-sm font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${focusClasses}`}
                                     >
                                         Send
                                     </button>
                                 </form>
                             ) : (
-                                <div className="text-center py-2 text-sm text-gray-500">
+                                <div className="text-center py-2 text-sm text-ink-muted">
                                     Log in to reply
                                 </div>
                             )}

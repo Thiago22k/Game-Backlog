@@ -99,22 +99,23 @@ const ProfileLikedGames = () => {
     const visibleGames = sortedGames.slice(0, visibleCount);
     const hasMore = visibleCount < sortedGames.length;
 
+    const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+
     return (
         <div>
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-semibold text-white flex items-center gap-2">
-                    <Gamepad2 size={20} className="text-primary-yellow" />
+                <h3 className="text-xl font-semibold text-ink-primary flex items-center gap-2">
                     Liked Games
                     {!loading && (
-                        <span className="text-sm font-normal text-gray-500 ml-1">
+                        <span className="text-lg font-normal text-ink-muted ml-1">
                             ({allGames.length})
                         </span>
                     )}
                 </h3>
                 <div className="flex items-center gap-4">
                     <div className="flex items-center gap-2">
-                        <span className="text-gray-400 text-sm">Sort by:</span>
+                        <span className="text-ink-secondary text-sm">Sort by:</span>
                         <CustomSelect
                             options={[
                                 { value: 'recent', label: 'Recently Liked' },
@@ -130,9 +131,8 @@ const ProfileLikedGames = () => {
                     </div>
                     <Link
                         to={`/profile/${username}/likes`}
-                        className="text-sm text-gray-400 hover:text-primary-yellow transition-colors flex items-center gap-1"
+                        className={`text-sm text-action hover:text-action-hover hover:underline rounded-sm transition-colors flex items-center gap-1 ${focusClasses}`}
                     >
-                        <ArrowLeft size={14} />
                         Back to Likes
                     </Link>
                 </div>
@@ -140,12 +140,12 @@ const ProfileLikedGames = () => {
 
             {loading ? (
                 <div className="flex justify-center items-center py-12">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-yellow" />
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-selection" />
                 </div>
             ) : allGames.length === 0 ? (
-                <div className="text-center py-14 bg-primary-navy-dark rounded-xl">
-                    <Gamepad2 size={40} className="mx-auto text-gray-600 mb-3" />
-                    <p className="text-gray-400">
+                <div className="text-center py-14 bg-surface-card rounded-xl">
+                    <Gamepad2 size={40} className="mx-auto text-ink-muted mb-3" />
+                    <p className="text-ink-secondary">
                         {username === user?.username
                             ? "You haven't liked any games yet."
                             : `${username} hasn't liked any games yet.`}
@@ -164,8 +164,9 @@ const ProfileLikedGames = () => {
                     {hasMore && (
                         <div className="flex justify-center mt-10">
                             <button
+                                type="button"
                                 onClick={() => setVisibleCount(c => c + PAGE_SIZE)}
-                                className="flex items-center gap-2 px-6 py-2.5 bg-primary-navy-dark border border-gray-700 hover:border-primary-yellow text-white hover:text-primary-yellow rounded-full font-medium transition-all text-sm"
+                                className={`flex items-center gap-2 px-6 py-2.5 bg-surface-card hover:bg-surface-hover border border-line hover:border-line-strong text-ink-primary rounded-full font-medium transition-all text-sm cursor-pointer ${focusClasses}`}
                             >
                                 <ChevronDown size={16} />
                                 Load more ({allGames.length - visibleCount} remaining)

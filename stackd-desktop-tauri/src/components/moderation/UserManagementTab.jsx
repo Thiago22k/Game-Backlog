@@ -104,14 +104,14 @@ const UserManagementTab = () => {
     return (
         <div className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex bg-primary-navy-dark p-1 rounded-lg border border-gray-700/50">
+                <div className="flex bg-surface-card p-1 rounded-lg border border-line-subtle">
                     {['all', 'admin', 'user', 'banned'].map(f => (
                         <button
                             key={f}
                             onClick={() => setFilter(f)}
-                            className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${filter === f
-                                ? 'bg-gray-800 text-white shadow'
-                                : 'text-gray-400 hover:text-white hover:bg-gray-800/50'
+                            className={`px-4 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${filter === f
+                                ? 'bg-selection text-selection-ink shadow'
+                                : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
                                 }`}
                         >
                             {f.charAt(0).toUpperCase() + f.slice(1)}
@@ -120,21 +120,21 @@ const UserManagementTab = () => {
                 </div>
 
                 <div className="relative w-full md:w-96">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted w-4 h-4" />
                     <input
                         type="text"
                         placeholder="Search users by username or email..."
                         value={searchTerm}
                         onChange={e => setSearchTerm(e.target.value)}
-                        className="w-full bg-primary-navy-dark border border-gray-700 rounded-lg pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-primary-yellow transition-colors shadow-lg"
+                        className="w-full bg-surface-deep border border-line hover:border-line-strong rounded-lg pl-10 pr-4 py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:border-selection focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus transition-colors shadow-lg shadow-black/30"
                     />
                 </div>
             </div>
 
-            <div className="bg-primary-navy-dark border border-gray-700/50 rounded-xl overflow-hidden shadow-xl">
+            <div className="bg-surface-card border border-line-subtle rounded-xl overflow-hidden shadow-xl shadow-black/40">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm text-gray-400">
-                        <thead className="text-xs uppercase bg-gray-800/50 text-gray-300 border-b border-gray-700/50">
+                    <table className="w-full text-left text-sm text-ink-secondary">
+                        <thead className="text-xs uppercase bg-surface-elevated text-ink-secondary border-b border-line-subtle">
                             <tr>
                                 <th className="px-6 py-4 font-semibold">User</th>
                                 <th className="px-6 py-4 font-semibold">Role</th>
@@ -147,49 +147,49 @@ const UserManagementTab = () => {
                                 <tr>
                                     <td colSpan="4" className="px-6 py-12 text-center">
                                         <div className="flex flex-col items-center justify-center">
-                                            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-primary-yellow mb-4"></div>
-                                            <p className="text-gray-400">Searching users...</p>
+                                            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-selection mb-4"></div>
+                                            <p className="text-ink-secondary">Searching users...</p>
                                         </div>
                                     </td>
                                 </tr>
                             ) : users.length === 0 ? (
                                 <tr>
                                     <td colSpan="4" className="px-6 py-12 text-center">
-                                        <div className="flex flex-col items-center justify-center text-gray-500">
+                                        <div className="flex flex-col items-center justify-center text-ink-muted">
                                             <UserCog className="w-12 h-12 mb-4 opacity-50" />
-                                            <p className="text-lg font-medium text-gray-300">No users found</p>
+                                            <p className="text-lg font-medium text-ink-secondary">No users found</p>
                                             <p className="mt-1 text-sm">Try adjusting your search or filters.</p>
                                         </div>
                                     </td>
                                 </tr>
                             ) : (
                                 users.map(user => (
-                                    <tr key={user.id} className="border-b border-gray-700/50 hover:bg-gray-800/30 transition-colors">
+                                    <tr key={user.id} className="border-b border-line-subtle hover:bg-surface-hover transition-colors">
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3">
                                                 {getAvatarUrl(user) ? (
                                                     <img
                                                         src={getAvatarUrl(user)}
                                                         alt={user.username}
-                                                        className="w-10 h-10 rounded-full object-cover border border-gray-700"
+                                                        className="w-10 h-10 rounded-full object-cover border border-line"
                                                     />
                                                 ) : (
-                                                    <div className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center border border-gray-700">
-                                                        <span className="text-gray-400 font-medium text-sm">
+                                                    <div className="w-10 h-10 rounded-full bg-surface-elevated flex items-center justify-center border border-line">
+                                                        <span className="text-ink-secondary font-medium text-sm">
                                                             {user.username.charAt(0).toUpperCase()}
                                                         </span>
                                                     </div>
                                                 )}
                                                 <div>
-                                                    <div className="font-medium text-white">{user.username}</div>
-                                                    <div className="text-xs text-gray-500">{user.email}</div>
+                                                    <div className="font-medium text-ink-primary">{user.username}</div>
+                                                    <div className="text-xs text-ink-muted">{user.email}</div>
                                                 </div>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full border ${user.role === 'admin'
-                                                ? 'bg-primary-yellow/10 text-primary-yellow border-primary-yellow/20'
-                                                : 'bg-gray-500/10 text-gray-400 border-gray-500/20'
+                                                ? 'bg-action-subtle text-action border-action/30'
+                                                : 'bg-surface-elevated text-ink-secondary border-line'
                                                 }`}>
                                                 {user.role === 'admin' && <Shield className="w-3.5 h-3.5" />}
                                                 {user.role.toUpperCase()}
@@ -197,8 +197,8 @@ const UserManagementTab = () => {
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full border ${user.status === 'banned'
-                                                ? 'bg-red-500/10 text-red-400 border-red-500/20'
-                                                : 'bg-green-500/10 text-green-400 border-green-500/20'
+                                                ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                                                : 'bg-emerald-500/15 text-status-success border-emerald-500/25'
                                                 }`}>
                                                 {user.status === 'banned' ? (
                                                     <>
@@ -215,9 +215,9 @@ const UserManagementTab = () => {
                                             <div className="flex justify-end gap-2">
                                                 <button
                                                     onClick={() => handleAction(user.id, 'role', user.role)}
-                                                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors border ${user.role === 'admin'
-                                                        ? 'bg-orange-500/10 text-orange-400 hover:bg-orange-500/20 border-orange-500/20'
-                                                        : 'bg-primary-yellow/10 text-primary-yellow hover:bg-primary-yellow/20 border-primary-yellow/20'
+                                                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${user.role === 'admin'
+                                                        ? 'bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 border-amber-400/40'
+                                                        : 'bg-action-subtle text-action hover:bg-action/25 border-action/30'
                                                         }`}
                                                 >
                                                     {user.role === 'admin' ? 'Demote' : 'Promote'}
@@ -225,9 +225,9 @@ const UserManagementTab = () => {
 
                                                 <button
                                                     onClick={() => handleAction(user.id, 'ban', user.status)}
-                                                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors border flex items-center gap-1 ${user.status === 'banned'
-                                                        ? 'bg-green-500/10 text-green-400 hover:bg-green-500/20 border-green-500/20'
-                                                        : 'bg-red-500/10 text-red-400 hover:bg-red-500/20 border-red-500/20'
+                                                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors border flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${user.status === 'banned'
+                                                        ? 'bg-emerald-500/15 text-status-success hover:bg-emerald-500/25 border-emerald-500/25'
+                                                        : 'bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border-rose-500/20'
                                                         }`}
                                                 >
                                                     {user.status === 'banned' ? 'Unban' : <><Ban className="w-3.5 h-3.5" /> Ban</>}

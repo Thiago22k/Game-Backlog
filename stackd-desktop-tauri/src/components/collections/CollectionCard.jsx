@@ -15,8 +15,8 @@ const CollectionCard = ({ collection, isOwner, showCreator = false, showPrivacy 
     const renderCoversCollage = () => {
         if (covers.length === 0) {
             return (
-                <div className="w-full h-full bg-primary-navy flex items-center justify-center">
-                    <PlayingCardsFan size={48} className="text-gray-500" />
+                <div className="flex h-full w-full items-center justify-center bg-surface-deep">
+                    <PlayingCardsFan size={48} className="text-ink-muted" />
                 </div>
             );
         }
@@ -26,23 +26,23 @@ const CollectionCard = ({ collection, isOwner, showCreator = false, showPrivacy 
                 <img
                     src={getGameCover(covers[0])}
                     alt="Cover 1"
-                    className="w-full h-full object-cover"
+                    className="h-full w-full object-cover"
                 />
             );
         }
 
         if (covers.length === 2) {
             return (
-                <div className="w-full h-full flex">
+                <div className="flex h-full w-full">
                     <img
                         src={getGameCover(covers[0])}
                         alt="Cover 1"
-                        className="w-1/2 h-full object-cover border-r border-primary-navy-dark"
+                        className="h-full w-1/2 border-r border-surface-card object-cover"
                     />
                     <img
                         src={getGameCover(covers[1])}
                         alt="Cover 2"
-                        className="w-1/2 h-full object-cover"
+                        className="h-full w-1/2 object-cover"
                     />
                 </div>
             );
@@ -50,22 +50,22 @@ const CollectionCard = ({ collection, isOwner, showCreator = false, showPrivacy 
 
         // 3 covers (o más, pero solo mostramos 3)
         return (
-            <div className="w-full h-full flex">
+            <div className="flex h-full w-full">
                 <img
                     src={getGameCover(covers[0])}
                     alt="Cover 1"
-                    className="w-1/2 h-full object-cover border-r border-primary-navy-dark"
+                    className="h-full w-1/2 border-r border-surface-card object-cover"
                 />
-                <div className="w-1/2 h-full flex flex-col">
+                <div className="flex h-full w-1/2 flex-col">
                     <img
                         src={getGameCover(covers[1])}
                         alt="Cover 2"
-                        className="w-full h-1/2 object-cover border-b border-primary-navy-dark"
+                        className="h-1/2 w-full border-b border-surface-card object-cover"
                     />
                     <img
                         src={getGameCover(covers[2])}
                         alt="Cover 3"
-                        className="w-full h-1/2 object-cover"
+                        className="h-1/2 w-full object-cover"
                     />
                 </div>
             </div>
@@ -75,20 +75,23 @@ const CollectionCard = ({ collection, isOwner, showCreator = false, showPrivacy 
     return (
         <div
             onClick={() => navigate(`/collections/${collection.id}`)}
-            className="bg-primary-navy-dark rounded-xl overflow-hidden hover:-translate-y-1 hover:bg-primary-navy-light transition-all duration-200 cursor-pointer group flex flex-col h-full relative"
+            className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-xl bg-surface-card shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-1 hover:bg-surface-elevated"
         >
             {/* Collage Area */}
-            <div className="h-48 w-full bg-primary-navy relative">
+            <div className="relative h-48 w-full bg-surface-deep">
                 {renderCoversCollage()}
 
                 {/* Edit Button for Owner */}
                 {isOwner && (
                     <button
+                        type="button"
                         onClick={(e) => {
                             e.stopPropagation();
-                            navigate(`/collections/${collection.id}/edit`, { state: { from: location.pathname } });
+                            navigate(`/collections/${collection.id}/edit`, {
+                                state: { from: location.pathname },
+                            });
                         }}
-                        className="absolute top-2 right-2 p-2 bg-primary-navy-dark/80 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-primary-yellow hover:text-black shadow-md"
+                        className="absolute right-2 top-2 cursor-pointer rounded-lg bg-surface-deep/85 p-2 text-ink-primary opacity-0 shadow-md backdrop-blur-sm transition-all hover:bg-action hover:text-action-ink focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus group-hover:opacity-100"
                         title="Edit Collection"
                     >
                         <Edit3 size={18} />
@@ -97,36 +100,53 @@ const CollectionCard = ({ collection, isOwner, showCreator = false, showPrivacy 
             </div>
 
             {/* Info Area */}
-            <div className="p-4 flex flex-col flex-grow">
-                <h3 className="text-lg font-bold text-white mb-1 line-clamp-1" title={collection.title}>
+            <div className="flex flex-grow flex-col p-4">
+                <h3
+                    className="mb-1 line-clamp-1 text-lg font-bold text-ink-primary"
+                    title={collection.title}
+                >
                     {collection.title}
                 </h3>
-                <p className="text-sm text-gray-400 mb-3 flex-grow line-clamp-2" title={collection.description}>
+                <p
+                    className="mb-3 line-clamp-2 flex-grow text-sm text-ink-secondary"
+                    title={collection.description}
+                >
                     {collection.description || 'No description provided.'}
                 </p>
 
-                <div className="flex items-center justify-between mt-auto pt-2 border-t border-gray-700/50">
-                    <div className="flex items-center text-gray-400 text-sm gap-3">
-                        <div className="flex items-center">
+                <div className="mt-auto flex items-center justify-between border-t border-line-subtle pt-2">
+                    <div className="flex items-center gap-3 text-sm text-ink-secondary">
+                        <div className="flex items-center tabular-nums">
                             <PlayingCardsFan size={14} className="mr-1.5" />
-                            <span>{totalGames} game{totalGames !== 1 ? 's' : ''}</span>
+                            <span>
+                                {totalGames} game{totalGames !== 1 ? 's' : ''}
+                            </span>
                         </div>
-                        {showPrivacy && (
-                            collection.is_public ? (
-                                <div className="flex items-center text-gray-500" title="Public Collection">
+                        {showPrivacy &&
+                            (collection.is_public ? (
+                                <div
+                                    className="flex items-center text-ink-muted"
+                                    title="Public Collection"
+                                >
                                     <Globe size={14} className="mr-1" />
-                                    <span className="text-[10px] uppercase font-bold tracking-wider">Public</span>
+                                    <span className="text-[10px] font-bold uppercase tracking-wider">
+                                        Public
+                                    </span>
                                 </div>
                             ) : (
-                                <div className="flex items-center text-primary-yellow/70" title="Private Collection">
+                                <div
+                                    className="flex items-center text-selection/80"
+                                    title="Private Collection"
+                                >
                                     <Lock size={14} className="mr-1" />
-                                    <span className="text-[10px] uppercase font-bold tracking-wider">Private</span>
+                                    <span className="text-[10px] font-bold uppercase tracking-wider">
+                                        Private
+                                    </span>
                                 </div>
-                            )
-                        )}
+                            ))}
                     </div>
 
-                    <div className="flex items-center gap-3 text-gray-400 text-sm">
+                    <div className="flex items-center gap-3 text-sm tabular-nums text-ink-secondary">
                         <div className="flex items-center">
                             <MessageSquare size={14} className="mr-1.5" />
                             <span>{collection.comments_count || 0}</span>
@@ -141,21 +161,33 @@ const CollectionCard = ({ collection, isOwner, showCreator = false, showPrivacy 
                 {/* Creator Info */}
                 {showCreator && (
                     <div
-                        className="mt-4 pt-3 border-t border-gray-700/50 flex items-center gap-2"
-                        onClick={(e) => e.stopPropagation()} // Detener bubbling para que no abra la colección
+                        className="mt-4 flex items-center gap-2 border-t border-line-subtle pt-3"
+                        onClick={(e) => e.stopPropagation()}
                     >
-                        <Link to={`/profile/${collection.creator_username}`} className="w-6 h-6 rounded-full overflow-hidden border border-gray-600 bg-primary-navy flex-shrink-0 hover:ring-2 hover:ring-primary-yellow transition-all">
+                        <Link
+                            to={`/profile/${collection.creator_username}`}
+                            className="h-6 w-6 flex-shrink-0 overflow-hidden rounded-full border border-line bg-surface-deep transition-all hover:ring-2 hover:ring-selection"
+                        >
                             <img
-                                src={getAvatarUrl({
-                                    avatar_url: collection.creator_avatar_url,
-                                    avatar_static_url: collection.creator_avatar_static_url
-                                }, { animated: false })}
+                                src={getAvatarUrl(
+                                    {
+                                        avatar_url: collection.creator_avatar_url,
+                                        avatar_static_url: collection.creator_avatar_static_url,
+                                    },
+                                    { animated: false }
+                                )}
                                 alt={collection.creator_username}
-                                className="w-full h-full object-cover"
+                                className="h-full w-full object-cover"
                             />
                         </Link>
-                        <span className="text-sm text-gray-400 truncate">
-                            by <Link to={`/profile/${collection.creator_username}`} className="text-gray-200 font-medium hover:text-primary-yellow transition-colors">{collection.creator_username}</Link>
+                        <span className="truncate text-sm text-ink-secondary">
+                            by{' '}
+                            <Link
+                                to={`/profile/${collection.creator_username}`}
+                                className="font-medium text-ink-primary transition-colors hover:text-action"
+                            >
+                                {collection.creator_username}
+                            </Link>
                         </span>
                     </div>
                 )}

@@ -1,6 +1,17 @@
 import { useState, useEffect, memo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, Play, ShoppingCart, Trash2, Plus, FolderPlus, MoreHorizontal, Archive, Heart, Sparkles } from 'lucide-react';
+import {
+  Check,
+  Play,
+  ShoppingCart,
+  Trash2,
+  Plus,
+  FolderPlus,
+  MoreHorizontal,
+  Archive,
+  Heart,
+  Sparkles,
+} from 'lucide-react';
 import { getGameCover, formatIGDBImage, PLACEHOLDER_COVER } from '../../utils/formatters';
 import SteamIcon from '../../assets/steam-icon.svg?react';
 import StatusMenu from './StatusMenu';
@@ -11,25 +22,37 @@ import { useCardMenu } from '../../hooks/useCardMenu';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 
-const InteractiveGameCard = ({ game, interactive = false, onStatusChange, onRatingChange, showStatus = true, showAddButton = true, showMatchBadge = false }) => {
+const InteractiveGameCard = ({
+  game,
+  interactive = false,
+  onStatusChange,
+  onRatingChange,
+  showStatus = true,
+  showAddButton = true,
+  showMatchBadge = false,
+}) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [showStatusMenu, setShowStatusMenu] = useState(false);
   const cardId = `interactive-${game.id}`;
-  const { isOpen: showOptionsMenu, open: openOptionsMenu, close: closeOptionsMenu, toggle: toggleOptionsMenu } = useCardMenu(cardId);
+  const {
+    isOpen: showOptionsMenu,
+    close: closeOptionsMenu,
+    toggle: toggleOptionsMenu,
+  } = useCardMenu(cardId);
   const [isCollectionModalOpen, setIsCollectionModalOpen] = useState(false);
   const { liked, likesCount, toggling, toggleLike } = useGameLikes(game.id);
 
   // Estados locales
   const [localStatus, setLocalStatus] = useState(game.status || null);
   const [localRating, setLocalRating] = useState(
-    game.status ? (game.user_rating || 0) : 0
+    game.status ? game.user_rating || 0 : 0
   );
 
   // Sincronizar con los props cuando cambien
   useEffect(() => {
     setLocalStatus(game.status || null);
-    setLocalRating(game.status ? (game.user_rating || 0) : 0);
+    setLocalRating(game.status ? game.user_rating || 0 : 0);
   }, [game.status, game.user_rating]);
 
   const currentStatus = localStatus;
@@ -37,9 +60,7 @@ const InteractiveGameCard = ({ game, interactive = false, onStatusChange, onRati
 
   // Obtener artwork (banner superior)
   const artwork = game.artworks?.[0]?.url || game.cover?.url;
-  const artworkUrl = artwork
-    ? formatIGDBImage(artwork)
-    : getGameCover(game);
+  const artworkUrl = artwork ? formatIGDBImage(artwork) : getGameCover(game);
 
   // Cover (círculo)
   const coverUrl = getGameCover(game);
@@ -100,17 +121,17 @@ const InteractiveGameCard = ({ game, interactive = false, onStatusChange, onRati
   const getStatusIcon = () => {
     switch (currentStatus) {
       case 'completed':
-        return { Icon: Check, color: 'bg-green-600' };
+        return { Icon: Check, color: 'bg-emerald-600 text-ink-primary' };
       case 'playing':
-        return { Icon: Play, color: 'bg-blue-600' };
+        return { Icon: Play, color: 'bg-blue-600 text-ink-primary' };
       case 'wishlist':
-        return { Icon: ShoppingCart, color: 'bg-cyan-600' };
+        return { Icon: ShoppingCart, color: 'bg-cyan-600 text-ink-primary' };
       case 'backlog':
-        return { Icon: Archive, color: 'bg-purple-600' };
+        return { Icon: Archive, color: 'bg-purple-600 text-ink-primary' };
       case 'dropped':
-        return { Icon: Trash2, color: 'bg-red-600' };
+        return { Icon: Trash2, color: 'bg-red-600 text-ink-primary' };
       default:
-        return { Icon: Plus, color: 'bg-primary-violet' };
+        return { Icon: Plus, color: 'bg-action text-action-ink' };
     }
   };
 
@@ -122,22 +143,24 @@ const InteractiveGameCard = ({ game, interactive = false, onStatusChange, onRati
       {/* Card Container - Mismo estilo que AnticipatedGameCard */}
       <div
         onClick={() => navigate(`/game/${game.slug || game.id}`)}
-        className="bg-primary-navy-dark rounded-2xl overflow-hidden hover:-translate-y-1 hover:bg-primary-navy-light transition-all duration-200 cursor-pointer group h-full flex flex-col"
+        className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-surface-card shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-1 hover:bg-surface-elevated"
       >
         {/* Header con Status y Rating */}
-        <div className="h-16 px-4 relative flex items-center justify-center w-full">
+        <div className="relative flex h-16 w-full items-center justify-center px-4">
           {/* Status Button (izquierda) */}
           {showStatus && (
-            <div className="absolute left-4 top-4 group/badge">
+            <div className="group/badge absolute left-4 top-4">
               <button
                 type="button"
                 onClick={handleStatusClick}
-                className={`p-2 rounded-md ${statusColor} transition-transform ${interactive ? 'hover:scale-110' : ''}`}
+                aria-label={statusTooltip}
+                className={`cursor-pointer rounded-md p-2 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${statusColor} ${interactive ? 'hover:scale-110' : ''
+                  }`}
               >
-                <StatusIcon size={16} className="text-white" />
+                <StatusIcon size={16} />
               </button>
               {/* Tooltip */}
-              <div className="pointer-events-none absolute left-0 top-full mt-1.5 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-xs text-white opacity-0 group-hover/badge:opacity-100 transition-opacity duration-150 shadow-lg z-50">
+              <div className="pointer-events-none absolute left-0 top-full z-50 mt-1.5 whitespace-nowrap rounded-md bg-surface-deep px-2 py-1 text-xs text-ink-primary opacity-0 shadow-lg shadow-black/60 transition-opacity duration-150 group-hover/badge:opacity-100">
                 {statusTooltip}
               </div>
             </div>
@@ -147,7 +170,11 @@ const InteractiveGameCard = ({ game, interactive = false, onStatusChange, onRati
           {currentStatus && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className={!showStatus ? 'opacity-0 group-hover:opacity-100 transition-opacity' : ''}
+              className={
+                !showStatus
+                  ? 'opacity-0 transition-opacity group-hover:opacity-100'
+                  : ''
+              }
             >
               <StarRating
                 rating={currentRating}
@@ -165,7 +192,7 @@ const InteractiveGameCard = ({ game, interactive = false, onStatusChange, onRati
                 e.stopPropagation();
                 toggleOptionsMenu();
               }}
-              className="p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
+              className="cursor-pointer rounded-md p-2 text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <MoreHorizontal size={20} />
             </button>
@@ -173,7 +200,7 @@ const InteractiveGameCard = ({ game, interactive = false, onStatusChange, onRati
             {/* Options Dropdown */}
             {showOptionsMenu && (
               <div
-                className="absolute right-0 top-full mt-1 w-48 bg-[#1e2330] rounded-lg shadow-xl border border-gray-700 py-1 z-50 overflow-hidden"
+                className="absolute right-0 top-full z-50 mt-1 w-48 overflow-hidden rounded-lg border border-line bg-surface-elevated py-1 shadow-xl shadow-black/70"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Like option */}
@@ -190,13 +217,17 @@ const InteractiveGameCard = ({ game, interactive = false, onStatusChange, onRati
                     toggleLike(game.name, game.cover?.image_id);
                   }}
                   disabled={toggling}
-                  className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors ${liked
-                    ? 'text-pink-400 hover:bg-gray-800'
-                    : 'text-gray-300 hover:bg-gray-800 hover:text-pink-400'
-                    } ${toggling ? 'opacity-60 cursor-wait' : ''}`}
+                  className={`flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-sm transition-colors ${liked
+                    ? 'text-pink-400 hover:bg-surface-hover'
+                    : 'text-ink-secondary hover:bg-surface-hover hover:text-pink-400'
+                    } ${toggling ? 'cursor-wait opacity-60' : ''}`}
                 >
                   <Heart size={16} className={liked ? 'fill-pink-400' : ''} />
-                  <span>{liked ? `Unlike${likesCount > 0 ? ` (${likesCount})` : ''}` : `Like${likesCount > 0 ? ` (${likesCount})` : ''}`}</span>
+                  <span>
+                    {liked
+                      ? `Unlike${likesCount > 0 ? ` (${likesCount})` : ''}`
+                      : `Like${likesCount > 0 ? ` (${likesCount})` : ''}`}
+                  </span>
                 </button>
 
                 {showAddButton && (
@@ -206,7 +237,7 @@ const InteractiveGameCard = ({ game, interactive = false, onStatusChange, onRati
                       closeOptionsMenu();
                       handleAddToCollectionClick(e);
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:bg-gray-800 hover:text-primary-yellow transition-colors"
+                    className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-sm text-ink-secondary transition-colors hover:bg-surface-hover hover:text-selection"
                   >
                     <FolderPlus size={16} />
                     <span>Add to Collection</span>
@@ -218,11 +249,11 @@ const InteractiveGameCard = ({ game, interactive = false, onStatusChange, onRati
         </div>
 
         {/* Artwork Banner */}
-        <div className="mx-4 mb-8 relative">
+        <div className="relative mx-4 mb-8">
           <img
             src={artworkUrl}
             alt={game.name}
-            className="w-full h-32 object-cover rounded-lg"
+            className="h-32 w-full rounded-lg bg-surface-deep object-cover"
             loading="lazy"
             onError={(e) => {
               e.target.src = PLACEHOLDER_COVER;
@@ -231,43 +262,46 @@ const InteractiveGameCard = ({ game, interactive = false, onStatusChange, onRati
           {game.source === 'steam' && (
             <span
               title="Imported from Steam"
-              className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#171a21]/90 backdrop-blur-sm border border-[#00adee]/30 text-[10px] font-semibold text-[#00adee] shadow-md"
+              className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md border border-[#00adee]/30 bg-[#171a21]/90 px-2 py-0.5 text-[10px] font-semibold text-[#00adee] shadow-md backdrop-blur-sm"
             >
-              <SteamIcon className="w-3 h-3 fill-[#00adee]" />
+              <SteamIcon className="h-3 w-3 fill-[#00adee]" />
               Steam
             </span>
           )}
           {showMatchBadge && game.match_percent && (
             <span
               title={`${game.match_percent}% affinity match`}
-              className="absolute bottom-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-sm border border-primary-yellow/40 text-[10px] font-extrabold text-primary-yellow shadow-md"
+              className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md border border-selection-border bg-surface-deep/90 px-2 py-0.5 text-[10px] font-extrabold tabular-nums text-selection shadow-md backdrop-blur-sm"
             >
-              <Sparkles className="w-3 h-3" />
+              <Sparkles className="h-3 w-3" />
               {game.match_percent}%
             </span>
           )}
         </div>
 
         {/* Cover Circular (mitad incrustado) */}
-        <div className="flex justify-center -mt-12 z-10 mb-3">
+        <div className="z-10 -mt-12 mb-3 flex justify-center">
           <img
             src={coverUrl}
             alt={game.name}
-            className="w-24 h-24 rounded-full object-cover border-4 border-primary-navy-dark group-hover:border-primary-yellow transition-colors"
+            className="h-24 w-24 rounded-full border-4 border-surface-card bg-surface-deep object-cover transition-colors group-hover:border-selection"
             loading="lazy"
           />
         </div>
 
         {/* Info del juego */}
-        <div className="px-4 pb-5 text-center relative flex flex-col flex-grow">
-          <h3 className="text-white font-bold text-base mb-1 line-clamp-2 min-h-[3rem] px-6" title={game.name}>
+        <div className="relative flex flex-grow flex-col px-4 pb-5 text-center">
+          <h3
+            className="mb-1 line-clamp-2 min-h-[3rem] px-6 text-base font-bold text-ink-primary"
+            title={game.name}
+          >
             {game.name}
           </h3>
           <div className="mt-auto">
-            <p className="text-gray-400 text-sm relative z-20">
+            <p className="relative z-20 text-sm text-ink-secondary">
               {genreId ? (
                 <span
-                  className="hover:text-primary-yellow hover:underline transition-colors cursor-pointer"
+                  className="cursor-pointer transition-colors hover:text-action hover:underline"
                   onClick={(e) => {
                     e.stopPropagation();
                     navigate(`/explore?genres=${genreId}`);
@@ -277,34 +311,31 @@ const InteractiveGameCard = ({ game, interactive = false, onStatusChange, onRati
                 </span>
               ) : (
                 genre
-              )} • {year}
+              )}{' '}
+              • {year}
             </p>
           </div>
         </div>
       </div>
 
       {/* Status Menu */}
-      {
-        showStatusMenu && (
-          <StatusMenu
-            currentStatus={currentStatus}
-            onSelect={handleStatusSelect}
-            onClose={() => setShowStatusMenu(false)}
-          />
-        )
-      }
+      {showStatusMenu && (
+        <StatusMenu
+          currentStatus={currentStatus}
+          onSelect={handleStatusSelect}
+          onClose={() => setShowStatusMenu(false)}
+        />
+      )}
 
       {/* Add to Collection Modal */}
-      {
-        isCollectionModalOpen && (
-          <AddToCollectionModal
-            isOpen={isCollectionModalOpen}
-            onClose={() => setIsCollectionModalOpen(false)}
-            game={game}
-          />
-        )
-      }
-    </div >
+      {isCollectionModalOpen && (
+        <AddToCollectionModal
+          isOpen={isCollectionModalOpen}
+          onClose={() => setIsCollectionModalOpen(false)}
+          game={game}
+        />
+      )}
+    </div>
   );
 };
 

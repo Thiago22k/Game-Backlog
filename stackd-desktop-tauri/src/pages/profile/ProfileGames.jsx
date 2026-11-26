@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useOutletContext, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Clock, Gamepad2, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import InteractiveGameCard from '../../components/games/InteractiveGameCard';
 import AnticipatedGameCard from '../../components/games/AnticipatedGameCard';
 import InteractiveGameCardSkeleton from '../../components/games/InteractiveGameCardSkeleton';
@@ -211,7 +211,7 @@ const ProfileGames = () => {
         if (game) {
             const result = await updateGame(gameId, game.status, rating);
             if (result.success) {
-                toast.success(`Rating saved: ${rating} ⭐`);
+                toast.success(`Rating saved: ${rating}`);
             } else {
                 toast.error('Error saving rating');
             }
@@ -253,17 +253,31 @@ const ProfileGames = () => {
         };
     }, []);
 
+    const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+
+    const getNavButtonClasses = (isDisabled) =>
+        `px-4 py-2 rounded-full font-medium transition-colors border text-sm flex items-center ${focusClasses} ${isDisabled
+            ? 'bg-surface-deep/50 text-ink-muted border-line-subtle cursor-not-allowed'
+            : 'bg-surface-card border-line text-ink-primary hover:bg-surface-hover cursor-pointer'
+        }`;
+
+    const getPageButtonClasses = (isActive) =>
+        `w-10 h-10 rounded-full font-medium transition-all flex items-center justify-center text-sm border cursor-pointer ${focusClasses} ${isActive
+            ? 'bg-selection text-selection-ink border-selection scale-110 shadow-sm'
+            : 'bg-surface-card border-line text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
+        }`;
+
     return (
         <>
             <div className="mb-8">
                 <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-ink-muted" size={20} />
                     <input
                         type="text"
                         placeholder={isOwner ? "Search your games..." : "Search games..."}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 bg-primary-navy-dark rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-primary-yellow transition-colors"
+                        className={`w-full pl-10 pr-4 py-3 bg-surface-deep rounded-lg text-ink-primary placeholder:text-ink-muted focus:ring-1 focus:ring-selection transition-colors ${focusClasses}`}
                     />
                 </div>
             </div>
@@ -272,7 +286,7 @@ const ProfileGames = () => {
                 <>
                     <section className="mb-12 pointer-events-none">
                         <div className="flex items-center mb-6">
-                            <div className="h-8 w-64 bg-gray-700 rounded animate-pulse"></div>
+                            <div className="h-8 w-64 bg-surface-elevated rounded animate-pulse"></div>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 gap-6">
                             {Array.from({ length: 4 }).map((_, i) => (
@@ -283,7 +297,7 @@ const ProfileGames = () => {
 
                     <section className="pointer-events-none">
                         <div className="flex items-center mb-6">
-                            <div className="h-8 w-48 bg-gray-700 rounded animate-pulse"></div>
+                            <div className="h-8 w-48 bg-surface-elevated rounded animate-pulse"></div>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 gap-6">
                             {Array.from({ length: 8 }).map((_, i) => (
@@ -293,18 +307,19 @@ const ProfileGames = () => {
                     </section>
                 </>
             ) : games.length === 0 ? (
-                <div className="text-center py-12 px-4 bg-primary-navy-dark rounded-lg">
-                    <p className="text-gray-400 mb-4">
+                <div className="text-center py-12 px-4 bg-surface-card rounded-lg">
+                    <p className="text-ink-secondary mb-4">
                         {isOwner ? "You don't have any games in your collection yet." : "This user doesn't have any games in their collection yet."}
                     </p>
                     {isOwner && <SteamEmptyPrompt prompt={steamPrompt} />}
                     {isOwner && (
                         <button
+                            type="button"
                             onClick={() => navigate('/explore')}
                             className={
                                 steamPrompt?.emptyMode
-                                    ? 'border border-white/15 text-white px-6 py-2 rounded-lg hover:bg-white/5 font-semibold transition-all'
-                                    : 'bg-primary-yellow text-primary-navy-dark px-6 py-2 rounded-lg hover:opacity-90 font-semibold transition-all'
+                                    ? `border border-line hover:border-line-strong text-ink-primary px-6 py-2 rounded-lg hover:bg-surface-hover font-semibold transition-all cursor-pointer ${focusClasses}`
+                                    : `bg-action hover:bg-action-hover active:bg-action-active text-action-ink px-6 py-2 rounded-lg font-semibold transition-all cursor-pointer ${focusClasses}`
                             }
                         >
                             {steamPrompt?.emptyMode ? 'Or explore games' : 'Explore Games'}
@@ -316,11 +331,10 @@ const ProfileGames = () => {
                     {filteredWishlist.length > 0 && (
                         <section ref={wishlistGridRef} className="mb-12 scroll-mt-24">
                             <div className="flex items-center mb-6">
-                                <Clock className="text-primary-yellow mr-2" size={24} />
-                                <h3 className="text-2xl font-bold text-white">
+                                <h3 className="text-2xl font-bold text-ink-primary">
                                     {isOwner ? 'My Wishlist (Coming Soon)' : 'Wishlist'}
                                 </h3>
-                                <span className="ml-3 text-gray-400">
+                                <span className="ml-3 text-ink-secondary">
                                     {filteredWishlist.length} game{filteredWishlist.length !== 1 ? 's' : ''}
                                 </span>
                             </div>
@@ -341,12 +355,10 @@ const ProfileGames = () => {
                             {wishlistTotalPages > 1 && (
                                 <div className="flex justify-center items-center gap-2 mt-8 flex-wrap">
                                     <button
+                                        type="button"
                                         onClick={() => handleWishlistPageChange(currentWishlistPage - 1)}
                                         disabled={currentWishlistPage === 1}
-                                        className={`px-4 py-2 rounded-full font-medium transition-colors border text-sm flex items-center ${currentWishlistPage === 1
-                                            ? 'bg-gray-800/20 text-gray-600 border-gray-800/30 cursor-not-allowed'
-                                            : 'bg-gray-800/50 border-gray-700/50 text-white hover:bg-gray-700 backdrop-blur-sm'
-                                            }`}
+                                        className={getNavButtonClasses(currentWishlistPage === 1)}
                                     >
                                         Prev
                                     </button>
@@ -362,11 +374,9 @@ const ProfileGames = () => {
                                                 return (
                                                     <button
                                                         key={`wish-pg-${pageNum}`}
+                                                        type="button"
                                                         onClick={() => handleWishlistPageChange(pageNum)}
-                                                        className={`w-10 h-10 rounded-full font-medium transition-all flex items-center justify-center text-sm border ${currentWishlistPage === pageNum
-                                                            ? 'bg-primary-yellow text-primary-navy-dark border-primary-yellow scale-110 shadow-sm'
-                                                            : 'bg-gray-800/50 border-gray-700/50 text-gray-300 hover:bg-gray-700 hover:text-white backdrop-blur-sm'
-                                                            }`}
+                                                        className={getPageButtonClasses(currentWishlistPage === pageNum)}
                                                     >
                                                         {pageNum}
                                                     </button>
@@ -375,19 +385,17 @@ const ProfileGames = () => {
                                                 pageNum === currentWishlistPage - 2 ||
                                                 pageNum === currentWishlistPage + 2
                                             ) {
-                                                return <span key={`wish-dots-${pageNum}`} className="text-gray-500 px-1">...</span>;
+                                                return <span key={`wish-dots-${pageNum}`} className="text-ink-muted px-1">...</span>;
                                             }
                                             return null;
                                         })}
                                     </div>
 
                                     <button
+                                        type="button"
                                         onClick={() => handleWishlistPageChange(currentWishlistPage + 1)}
                                         disabled={currentWishlistPage === wishlistTotalPages}
-                                        className={`px-4 py-2 rounded-full font-medium transition-colors border text-sm flex items-center ${currentWishlistPage === wishlistTotalPages
-                                            ? 'bg-gray-800/20 text-gray-600 border-gray-800/30 cursor-not-allowed'
-                                            : 'bg-gray-800/50 border-gray-700/50 text-white hover:bg-gray-700 backdrop-blur-sm'
-                                            }`}
+                                        className={getNavButtonClasses(currentWishlistPage === wishlistTotalPages)}
                                     >
                                         Next
                                     </button>
@@ -399,11 +407,10 @@ const ProfileGames = () => {
                     {myGames.length > 0 && (
                         <section ref={gridRef} className="scroll-mt-24">
                             <div className="flex items-center mb-6">
-                                <Gamepad2 className="text-primary-yellow mr-2" size={24} />
-                                <h3 className="text-2xl font-bold text-white">
+                                <h3 className="text-2xl font-bold text-ink-primary">
                                     {isOwner ? 'My Games' : 'Games Library'}
                                 </h3>
-                                <span className="ml-3 text-gray-400">
+                                <span className="ml-3 text-ink-secondary">
                                     {processedMyGames.length} / {myGames.length} game{myGames.length !== 1 ? 's' : ''}
                                 </span>
                             </div>
@@ -411,7 +418,7 @@ const ProfileGames = () => {
                             <div className="mb-6 space-y-4">
                                 {/* Status filter */}
                                 <div className="flex flex-wrap gap-2">
-                                    <span className="text-gray-400 text-sm self-center mr-2">Status:</span>
+                                    <span className="text-ink-secondary text-sm self-center mr-2">Status:</span>
                                     {[
                                         { value: 'all', label: 'All' },
                                         { value: 'completed', label: 'Completed' },
@@ -422,10 +429,11 @@ const ProfileGames = () => {
                                     ].map(status => (
                                         <button
                                             key={status.value}
+                                            type="button"
                                             onClick={() => setStatusFilter(status.value)}
-                                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer ${statusFilter === status.value
-                                                ? 'bg-primary-yellow text-primary-navy-dark'
-                                                : 'bg-primary-navy-dark text-gray-400 hover:text-white hover:bg-primary-navy-light'
+                                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer ${focusClasses} ${statusFilter === status.value
+                                                ? 'bg-selection text-selection-ink'
+                                                : 'bg-surface-card text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
                                                 }`}
                                         >
                                             {status.label}
@@ -436,7 +444,7 @@ const ProfileGames = () => {
                                 {/* Rating, Source & Sort */}
                                 <div className="flex flex-wrap gap-4">
                                     <div className="flex items-center gap-2 min-w-[120px] flex-1">
-                                        <span className="text-gray-400 text-sm whitespace-nowrap">Rating:</span>
+                                        <span className="text-ink-secondary text-sm whitespace-nowrap">Rating:</span>
                                         <div className="flex-1">
                                             <CustomSelect
                                                 options={RATING_OPTIONS}
@@ -447,7 +455,7 @@ const ProfileGames = () => {
                                     </div>
                                     {myGames.some(g => g.source === 'steam') && (
                                         <div className="flex items-center gap-2 min-w-[130px] flex-1">
-                                            <span className="text-gray-400 text-sm whitespace-nowrap">Source:</span>
+                                            <span className="text-ink-secondary text-sm whitespace-nowrap">Source:</span>
                                             <div className="flex-1">
                                                 <CustomSelect
                                                     options={[
@@ -462,7 +470,7 @@ const ProfileGames = () => {
                                         </div>
                                     )}
                                     <div className="flex items-center gap-2 min-w-[150px] flex-1">
-                                        <span className="text-gray-400 text-sm whitespace-nowrap">Sort by:</span>
+                                        <span className="text-ink-secondary text-sm whitespace-nowrap">Sort by:</span>
                                         <div className="flex-1">
                                             <CustomSelect
                                                 options={[
@@ -482,8 +490,8 @@ const ProfileGames = () => {
                             </div>
 
                             {processedMyGames.length === 0 ? (
-                                <div className="text-center py-12 bg-primary-navy-dark rounded-lg">
-                                    <p className="text-gray-400">
+                                <div className="text-center py-12 bg-surface-card rounded-lg">
+                                    <p className="text-ink-secondary">
                                         No games match your filters.
                                     </p>
                                 </div>
@@ -506,12 +514,10 @@ const ProfileGames = () => {
                                     {totalPages > 1 && (
                                         <div className="flex justify-center items-center gap-2 mt-8 flex-wrap">
                                             <button
+                                                type="button"
                                                 onClick={() => handlePageChange(currentPage - 1)}
                                                 disabled={currentPage === 1}
-                                                className={`px-4 py-2 rounded-full font-medium transition-colors border text-sm flex items-center ${currentPage === 1
-                                                    ? 'bg-gray-800/20 text-gray-600 border-gray-800/30 cursor-not-allowed'
-                                                    : 'bg-gray-800/50 border-gray-700/50 text-white hover:bg-gray-700 backdrop-blur-sm'
-                                                    }`}
+                                                className={getNavButtonClasses(currentPage === 1)}
                                             >
                                                 Prev
                                             </button>
@@ -529,11 +535,9 @@ const ProfileGames = () => {
                                                         return (
                                                             <button
                                                                 key={pageNum}
+                                                                type="button"
                                                                 onClick={() => handlePageChange(pageNum)}
-                                                                className={`w-10 h-10 rounded-full font-medium transition-all flex items-center justify-center text-sm border ${currentPage === pageNum
-                                                                    ? 'bg-primary-yellow text-primary-navy-dark border-primary-yellow scale-110 shadow-sm'
-                                                                    : 'bg-gray-800/50 border-gray-700/50 text-gray-300 hover:bg-gray-700 hover:text-white backdrop-blur-sm'
-                                                                    }`}
+                                                                className={getPageButtonClasses(currentPage === pageNum)}
                                                             >
                                                                 {pageNum}
                                                             </button>
@@ -542,19 +546,17 @@ const ProfileGames = () => {
                                                         pageNum === currentPage - 2 ||
                                                         pageNum === currentPage + 2
                                                     ) {
-                                                        return <span key={pageNum} className="text-gray-500 px-1">...</span>;
+                                                        return <span key={pageNum} className="text-ink-muted px-1">...</span>;
                                                     }
                                                     return null;
                                                 })}
                                             </div>
 
                                             <button
+                                                type="button"
                                                 onClick={() => handlePageChange(currentPage + 1)}
                                                 disabled={currentPage === totalPages}
-                                                className={`px-4 py-2 rounded-full font-medium transition-colors border text-sm flex items-center ${currentPage === totalPages
-                                                    ? 'bg-gray-800/20 text-gray-600 border-gray-800/30 cursor-not-allowed'
-                                                    : 'bg-gray-800/50 border-gray-700/50 text-white hover:bg-gray-700 backdrop-blur-sm'
-                                                    }`}
+                                                className={getNavButtonClasses(currentPage === totalPages)}
                                             >
                                                 Next
                                             </button>
@@ -566,8 +568,8 @@ const ProfileGames = () => {
                     )}
 
                     {searchQuery && filteredWishlist.length === 0 && processedMyGames.length === 0 && (
-                        <div className="text-center py-12 bg-primary-navy-dark rounded-lg">
-                            <p className="text-gray-400">
+                        <div className="text-center py-12 bg-surface-card rounded-lg">
+                            <p className="text-ink-secondary">
                                 No games found for "{searchQuery}"
                             </p>
                         </div>

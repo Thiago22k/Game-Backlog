@@ -46,25 +46,30 @@ const GameLikeButton = ({
 
     return (
         <button
+            type="button"
             onClick={handleClick}
             disabled={toggling}
             title={liked ? 'Unlike this game' : 'Like this game'}
             className={`
-                flex items-center gap-1.5 ${s.padding} ${rounded} transition-all duration-200
-                ${liked
-                    ? 'bg-pink-500/20 text-pink-400 hover:bg-pink-500/30 ring-1 ring-pink-500/40'
-                    : 'bg-black/30 text-gray-400 hover:bg-pink-500/10 hover:text-pink-400 ring-1 ring-white/10'
+      flex items-center gap-1.5 ${s.padding} ${rounded} transition-all duration-200
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus
+      ${liked
+                    ? 'bg-pink-500/20 text-pink-400 ring-1 ring-pink-500/40 hover:bg-pink-500/30'
+                    : 'bg-surface-elevated text-ink-secondary ring-1 ring-line hover:bg-pink-500/10 hover:text-pink-400'
                 }
-                ${toggling ? 'opacity-60 cursor-wait' : 'cursor-pointer'}
-                ${className}
-            `}
+      ${toggling ? 'cursor-wait opacity-60' : 'cursor-pointer'}
+      ${className}
+    `}
         >
             <Heart
                 size={s.icon}
                 className={`transition-all duration-200 ${liked ? 'fill-pink-400' : ''}`}
             />
             {showCount && likesCount > 0 && (
-                <span className={`font-semibold tabular-nums ${s.text} ${liked ? 'text-pink-400' : 'text-gray-400'}`}>
+                <span
+                    className={`font-semibold tabular-nums ${s.text} ${liked ? 'text-pink-400' : 'text-ink-secondary'
+                        }`}
+                >
                     {formatCompactNumber(likesCount)}
                 </span>
             )}

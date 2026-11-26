@@ -16,7 +16,7 @@ const ProfileActivity = () => {
 
     return (
         <div className="max-w-4xl mx-auto space-y-6">
-            <h3 className="text-2xl font-bold text-white mb-6">
+            <h3 className="text-2xl font-bold text-ink-primary mb-6">
                 Recent Activity
             </h3>
 

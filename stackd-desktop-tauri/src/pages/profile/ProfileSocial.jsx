@@ -5,29 +5,32 @@ import { useFollow } from '../../hooks/useFollow';
 import { useAuth } from '../../context/AuthContext';
 import { getAvatarUrl } from '../../utils/avatar';
 
+const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+
 const UserCard = ({ user, currentUser, onToggleFollow }) => (
-    <div className="bg-primary-navy-dark rounded-xl p-4 flex items-center justify-between shadow-md border border-transparent hover:border-primary-yellow/30 transition-colors">
-        <Link to={`/profile/${user.username}`} className="flex items-center gap-4 flex-1">
+    <div className="bg-surface-card rounded-xl p-4 flex items-center justify-between shadow-md shadow-black/30 border border-transparent hover:border-line-strong transition-colors">
+        <Link to={`/profile/${user.username}`} className={`flex items-center gap-4 flex-1 min-w-0 rounded-lg group ${focusClasses}`}>
             <img
                 src={getAvatarUrl({ avatar_url: user.avatar_url, avatar_static_url: user.avatar_static_url }, { animated: false })}
                 alt={user.username}
-                className="w-12 h-12 rounded-full object-cover border border-gray-700"
+                className="w-12 h-12 rounded-full object-cover border border-line shrink-0"
             />
             <div className="min-w-0">
-                <div className="text-white font-bold hover:text-primary-yellow transition-colors truncate" title={user.username}>
+                <div className="text-ink-primary font-bold group-hover:text-action transition-colors truncate" title={user.username}>
                     {user.username}
                 </div>
-                <div className="text-xs text-gray-500 mt-0.5 truncate">
+                <div className="text-xs text-ink-muted mt-0.5 truncate">
                     Followed on {new Date(user.followed_at).toLocaleDateString()}
                 </div>
             </div>
         </Link>
         {currentUser && currentUser.username !== user.username && (
             <button
+                type="button"
                 onClick={() => onToggleFollow(user)}
-                className={`ml-2 sm:ml-4 px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold transition-all border shrink-0 ${user.is_following_by_me
-                    ? 'bg-black/40 hover:bg-black/60 text-white border-gray-600'
-                    : 'bg-primary-yellow hover:bg-white text-primary-navy-dark border-primary-yellow/50'
+                className={`ml-2 sm:ml-4 px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${focusClasses} ${user.is_following_by_me
+                    ? 'bg-surface-elevated hover:bg-surface-hover text-ink-primary border border-line'
+                    : 'bg-action hover:bg-action-hover active:bg-action-active text-action-ink'
                     }`}
             >
                 {user.is_following_by_me ? 'Unfollow' : 'Follow'}
@@ -93,7 +96,7 @@ const ProfileSocial = () => {
     if (isLoading) {
         return (
             <div className="flex justify-center items-center py-20">
-                <Users className="animate-pulse text-gray-600 w-12 h-12" />
+                <Users className="animate-pulse text-ink-muted w-12 h-12" />
             </div>
         );
     }
@@ -101,24 +104,26 @@ const ProfileSocial = () => {
     return (
         <div className="max-w-4xl mx-auto space-y-6">
             {/* Toggles */}
-            <div className="flex space-x-2 p-1 bg-primary-navy-dark rounded-lg w-fit">
+            <div className="flex space-x-2 p-1 bg-surface-card rounded-lg w-fit">
                 <button
+                    type="button"
                     onClick={() => setActiveTab('followers')}
-                    className={`px-4 py-2 rounded-md font-semibold text-sm transition-all
+                    className={`px-4 py-2 rounded-md font-semibold text-sm transition-all cursor-pointer ${focusClasses}
                         ${activeTab === 'followers'
-                            ? 'bg-primary-navy text-primary-yellow shadow-sm'
-                            : 'text-gray-400 hover:text-white hover:bg-white/5'
+                            ? 'bg-selection text-selection-ink shadow-sm'
+                            : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
                         }
                     `}
                 >
                     Followers <span className="ml-1 opacity-70">({counts.followers})</span>
                 </button>
                 <button
+                    type="button"
                     onClick={() => setActiveTab('following')}
-                    className={`px-4 py-2 rounded-md font-semibold text-sm transition-all
+                    className={`px-4 py-2 rounded-md font-semibold text-sm transition-all cursor-pointer ${focusClasses}
                         ${activeTab === 'following'
-                            ? 'bg-primary-navy text-primary-yellow shadow-sm'
-                            : 'text-gray-400 hover:text-white hover:bg-white/5'
+                            ? 'bg-selection text-selection-ink shadow-sm'
+                            : 'text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
                         }
                     `}
                 >
@@ -130,7 +135,7 @@ const ProfileSocial = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
                 {activeTab === 'followers' ? (
                     followers.length === 0 ? (
-                        <div className="col-span-full py-16 text-center text-gray-400 bg-primary-navy-dark rounded-xl">
+                        <div className="col-span-full py-16 text-center text-ink-secondary bg-surface-card rounded-xl">
                             {isOwner
                                 ? "You don't have any followers yet."
                                 : `${username} has no followers yet.`}
@@ -140,7 +145,7 @@ const ProfileSocial = () => {
                     )
                 ) : (
                     following.length === 0 ? (
-                        <div className="col-span-full py-16 text-center text-gray-400 bg-primary-navy-dark rounded-xl">
+                        <div className="col-span-full py-16 text-center text-ink-secondary bg-surface-card rounded-xl">
                             {isOwner
                                 ? "You aren't following anyone yet."
                                 : `${username} is not following anyone yet.`}

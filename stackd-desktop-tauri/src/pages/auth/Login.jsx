@@ -82,17 +82,17 @@ const Login = () => {
   return (
     <AuthLayout>
       <div className="w-full">
-        <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 tracking-tight">
+        <h1 className="mb-2 text-3xl font-bold tracking-tight text-ink-primary md:text-4xl">
           Welcome back
         </h1>
-        <p className="text-gray-400 text-sm mb-8">
+        <p className="mb-8 text-sm text-ink-secondary">
           Log in to pick up where you left off.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Identifier Input */}
           <div>
-            <label className="block text-white text-sm font-medium mb-2">
+            <label className="mb-2 block text-sm font-medium text-ink-primary">
               Username / Email
             </label>
             <input
@@ -102,20 +102,20 @@ const Login = () => {
               onChange={handleChange}
               required
               disabled={isLoading}
-              className="w-full h-12 bg-white/[0.07] border border-transparent focus:border-[#8b7cf6] text-white px-4 rounded-md focus:outline-none transition-colors placeholder-gray-500 text-sm disabled:opacity-50"
+              className="h-12 w-full rounded-md border border-line bg-surface-deep px-4 text-sm text-ink-primary placeholder:text-ink-muted transition-colors hover:border-line-strong focus:border-selection focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
               placeholder="Enter your username or email"
             />
           </div>
 
           {/* Password Input */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-white text-sm font-medium">
+            <div className="mb-2 flex items-center justify-between">
+              <label className="text-sm font-medium text-ink-primary">
                 Password
               </label>
               <Link
                 to="/forgot-password"
-                className="text-xs text-gray-400 hover:text-white transition-colors"
+                className="rounded-sm text-xs text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 Forgot password?
               </Link>
@@ -128,13 +128,13 @@ const Login = () => {
                 onChange={handleChange}
                 required
                 disabled={isLoading}
-                className="w-full h-12 bg-white/[0.07] border border-transparent focus:border-[#8b7cf6] text-white px-4 pr-11 rounded-md focus:outline-none transition-colors placeholder-gray-500 text-sm disabled:opacity-50"
+                className="h-12 w-full rounded-md border border-line bg-surface-deep px-4 pr-11 text-sm text-ink-primary placeholder:text-ink-muted transition-colors hover:border-line-strong focus:border-selection focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="Enter your password"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -143,7 +143,7 @@ const Login = () => {
 
           {/* Error Message */}
           {error && (
-            <div className="bg-red-500/15 text-red-300 px-4 py-2.5 rounded-md text-xs">
+            <div className="rounded-md border border-red-400/25 bg-red-500/12 px-4 py-2.5 text-xs text-red-300">
               {error}
             </div>
           )}
@@ -152,17 +152,19 @@ const Login = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full h-12 bg-primary-yellow hover:bg-yellow-400 text-primary-navy font-bold rounded-md transition-all shadow-md shadow-primary-yellow/10 disabled:opacity-50 text-sm mt-2"
+            className="mt-2 h-12 w-full rounded-md bg-action text-sm font-bold text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isLoading ? 'Logging in...' : 'Log in'}
           </button>
         </form>
 
         {/* Divider */}
-        <div className="relative my-6">
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="px-3 text-gray-500">or</span>
-          </div>
+        <div className="relative my-6 flex items-center">
+          <div className="grow border-t border-line" />
+          <span className="px-3 text-xs uppercase tracking-wider text-ink-muted">
+            or
+          </span>
+          <div className="grow border-t border-line" />
         </div>
 
         {/* Continue with Steam */}
@@ -170,22 +172,25 @@ const Login = () => {
           type="button"
           onClick={handleSteamLogin}
           disabled={isLoading || isSteamWaiting}
-          className="w-full h-12 bg-[#171a21] hover:bg-[#1f242e] text-white font-semibold rounded-md transition-all flex items-center justify-center gap-2.5 text-sm disabled:opacity-50"
+          className="flex h-12 w-full items-center justify-center gap-2.5 rounded-md border border-line bg-[#171a21] text-sm font-semibold text-ink-primary transition-colors hover:border-line-strong hover:bg-[#1f242e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <SteamIcon className="w-5 h-5 fill-[#00adee]" />
+          <SteamIcon className="h-5 w-5 fill-[#00adee]" />
           {isSteamWaiting ? 'Waiting for Steam...' : 'Continue with Steam'}
         </button>
         {isSteamWaiting && (
-          <p className="text-xs text-gray-400 mt-2 text-center">
+          <p className="mt-2 text-center text-xs text-ink-secondary">
             Finish signing in on the Steam window.
           </p>
         )}
 
         {/* Footer navigation */}
-        <div className="mt-8 text-center space-y-4">
-          <p className="text-sm text-gray-400">
+        <div className="mt-8 space-y-4 text-center">
+          <p className="text-sm text-ink-secondary">
             Don't have an account?{' '}
-            <Link to="/register" className="text-purple-400 hover:text-purple-300 font-medium transition-colors">
+            <Link
+              to="/register"
+              className="rounded-sm font-medium text-action transition-colors hover:text-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            >
               Sign up
             </Link>
           </p>
@@ -193,7 +198,7 @@ const Login = () => {
           <div>
             <Link
               to="/"
-              className="inline-block text-xs text-gray-500 hover:text-gray-300 transition-colors"
+              className="inline-block rounded-sm text-xs text-ink-muted transition-colors hover:text-ink-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               Continue as guest
             </Link>

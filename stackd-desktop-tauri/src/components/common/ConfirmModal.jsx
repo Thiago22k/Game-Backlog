@@ -29,49 +29,65 @@ const ConfirmModal = ({
     const isDanger = variant === 'danger';
 
     return (
-        <div className="fixed inset-0 z-[500] bg-black/70 flex items-center justify-center p-4 backdrop-blur-sm">
-            <div className="bg-primary-navy border border-gray-700 rounded-xl max-w-md w-full p-6 relative shadow-2xl scale-110 animate-in fade-in zoom-in duration-200">
+        <div
+            onClick={() => !isLoading && onCancel()}
+            className="fixed inset-0 z-[500] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+        >
+            <div
+                onClick={(e) => e.stopPropagation()}
+                className="animate-in fade-in zoom-in relative w-full max-w-md scale-110 rounded-xl border border-line bg-surface-elevated p-6 shadow-2xl shadow-black/70 duration-200"
+            >
                 <button
+                    type="button"
                     onClick={onCancel}
-                    className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
+                    aria-label="Close"
+                    className="absolute right-4 top-4 cursor-pointer rounded-lg p-1 text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={isLoading}
                 >
                     <X size={20} />
                 </button>
 
-                <div className="flex items-center gap-3 mb-4">
-                    <div className={`p-2 rounded-lg ${isDanger ? 'bg-red-500/20' : 'bg-primary-yellow/20'}`}>
-                        <AlertTriangle className={isDanger ? 'text-red-400' : 'text-primary-yellow'} size={24} />
+                <div className="mb-4 flex items-center gap-3">
+                    <div
+                        className={`rounded-lg p-2 ${isDanger ? 'bg-rose-500/20' : 'bg-selection-bg'
+                            }`}
+                    >
+                        <AlertTriangle
+                            className={isDanger ? 'text-rose-400' : 'text-selection'}
+                            size={24}
+                        />
                     </div>
-                    <h3 className="text-xl font-bold text-white">{title}</h3>
+                    <h3 className="text-xl font-bold text-ink-primary">{title}</h3>
                 </div>
 
-                <p className="text-gray-300 mb-8 leading-relaxed">
-                    {message}
-                </p>
+                <p className="mb-8 leading-relaxed text-ink-secondary">{message}</p>
 
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row">
                     <button
+                        type="button"
                         onClick={onCancel}
                         disabled={isLoading}
-                        className="flex-1 py-2.5 px-4 bg-gray-800 hover:bg-gray-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50"
+                        className="flex-1 cursor-pointer rounded-lg bg-surface-card px-4 py-2.5 font-semibold text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {cancelLabel}
                     </button>
                     <button
+                        type="button"
                         onClick={onConfirm}
                         disabled={isLoading}
-                        className={`flex-1 py-2.5 px-4 rounded-lg font-bold transition-all disabled:opacity-70 flex items-center justify-center gap-2 ${isDanger
-                                ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-500/20'
-                                : 'bg-primary-yellow hover:opacity-90 text-primary-navy-dark shadow-lg shadow-primary-yellow/10'
+                        className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-70 ${isDanger
+                                ? 'bg-rose-500 text-ink-primary hover:bg-rose-600'
+                                : 'bg-action text-action-ink hover:bg-action-hover active:bg-action-active'
                             }`}
                     >
                         {isLoading ? (
                             <>
-                                <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                                <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                                 Processing...
                             </>
-                        ) : confirmLabel}
+                        ) : (
+                            confirmLabel
+                        )}
                     </button>
                 </div>
             </div>

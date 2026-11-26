@@ -342,20 +342,17 @@ export default function DesktopHome() {
 
     if (loading) {
         return (
-            <div className="max-w-7xl mx-auto px-6 py-8 space-y-6 animate-pulse">
-                <div className="h-14 rounded-2xl bg-primary-navy-dark" />
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-                    <div className="h-56 rounded-2xl bg-primary-navy-dark" />
-                    <div className="h-56 rounded-2xl bg-primary-navy-dark" />
-                    <div className="h-56 rounded-2xl bg-primary-navy-dark" />
-                    <div className="h-56 rounded-2xl bg-primary-navy-dark" />
+            <div className="mx-auto max-w-7xl animate-pulse space-y-6 px-6 py-8">
+                <div className="h-14 rounded-2xl bg-surface-card" />
+                <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                    <div className="h-56 rounded-2xl bg-surface-card" />
+                    <div className="h-56 rounded-2xl bg-surface-card" />
+                    <div className="h-56 rounded-2xl bg-surface-card" />
+                    <div className="h-56 rounded-2xl bg-surface-card" />
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
                     {Array.from({ length: 6 }).map((_, i) => (
-                        <div
-                            key={i}
-                            className="aspect-[3/4] rounded-xl bg-primary-navy-dark"
-                        />
+                        <div key={i} className="aspect-[3/4] rounded-xl bg-surface-card" />
                     ))}
                 </div>
             </div>
@@ -365,64 +362,66 @@ export default function DesktopHome() {
     // Vista de inicio para invitado
     if (!user) {
         return (
-            <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
-                <div className="rounded-2xl bg-gradient-to-r from-primary-navy-dark via-primary-navy-light to-primary-navy-dark p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                    <div className="space-y-3 max-w-xl">
+            <div className="mx-auto max-w-7xl space-y-8 px-6 py-8">
+                <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-gradient-to-r from-surface-card via-surface-elevated to-surface-card p-8 md:flex-row md:items-center">
+                    <div className="max-w-xl space-y-3">
                         <div className="flex items-center gap-2.5">
-                            <img src={isotipo} alt="Stackd" className="w-7 h-7" />
+                            <img src={isotipo} alt="Stackd" className="h-7 w-7" />
                             <img src={logoStackd} alt="STACKD" className="h-5 w-auto" />
                         </div>
-                        <h1 className="text-3xl font-extrabold text-white tracking-tight">
+                        <h1 className="text-3xl font-extrabold tracking-tight text-ink-primary">
                             Your library, sessions, and reviews in one place.
                         </h1>
-                        <p className="text-sm text-gray-400">
+                        <p className="text-sm text-ink-secondary">
                             Sign in to sync your Steam account, track your sessions in real
                             time, and get tailored game recommendations.
                         </p>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex shrink-0 items-center gap-3">
                         <button
                             onClick={() => navigate("/login")}
-                            className="px-5 py-2.5 rounded-xl bg-primary-yellow hover:bg-yellow-300 text-primary-navy font-bold text-sm flex items-center gap-2 transition cursor-pointer"
+                            className="flex cursor-pointer items-center gap-2 rounded-xl bg-action px-5 py-2.5 text-sm font-bold text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
-                            <LogIn className="w-4 h-4" />
+                            <LogIn className="h-4 w-4" />
                             Sign In
                         </button>
                         <button
                             onClick={() => navigate("/explore")}
-                            className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white font-semibold text-sm flex items-center gap-2 transition cursor-pointer"
+                            className="flex cursor-pointer items-center gap-2 rounded-xl bg-surface-card px-4 py-2.5 text-sm font-semibold text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
-                            <Compass className="w-4 h-4 text-primary-cyan" />
+                            <Compass className="h-4 w-4 text-status-success" />
                             Explore Catalog
                         </button>
                     </div>
                 </div>
 
                 <section>
-                    <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-lg font-bold text-white">Popular Right Now</h2>
+                    <div className="mb-4 flex items-center justify-between">
+                        <h2 className="text-lg font-bold text-ink-primary">
+                            Popular Right Now
+                        </h2>
                         <Link
                             to="/explore"
-                            className="text-xs font-semibold text-primary-yellow hover:underline flex items-center gap-1"
+                            className="flex items-center gap-1 rounded-sm text-xs font-semibold text-action transition-colors hover:text-action-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
-                            Browse full catalog <ArrowRight className="w-3.5 h-3.5" />
+                            Browse full catalog <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5">
                         {trendingGames.slice(0, 10).map((g) => (
                             <div
                                 key={g.id}
                                 onClick={() => navigate(`/game/${g.slug || g.id}`)}
                                 className="group cursor-pointer"
                             >
-                                <div className="aspect-[3/4] rounded-xl overflow-hidden bg-primary-navy-dark ring-1 ring-white/10 group-hover:ring-primary-yellow transition">
+                                <div className="aspect-[3/4] overflow-hidden rounded-xl bg-surface-card ring-1 ring-line transition group-hover:ring-selection">
                                     <img
                                         src={getGameCover(g)}
                                         alt={g.name}
-                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                                     />
                                 </div>
-                                <p className="mt-2 text-xs font-semibold text-gray-200 group-hover:text-white truncate">
+                                <p className="mt-2 truncate text-xs font-semibold text-ink-secondary transition-colors group-hover:text-ink-primary">
                                     {g.name}
                                 </p>
                             </div>
@@ -434,24 +433,24 @@ export default function DesktopHome() {
     }
 
     return (
-        <div className="max-w-7xl mx-auto px-6 py-7 space-y-8">
+        <div className="mx-auto max-w-7xl space-y-8 px-6 py-7">
             {/* 1 · Banner recordatorio de Steam / Sincronización */}
             {steamStatus && !steamStatus.linked ? (
                 <SteamLinkBanner prompt={steamPrompt} />
             ) : steamStatus?.linked ? (
-                <div className="rounded-2xl bg-primary-navy-dark px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-card px-4 py-3">
                     <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-[#00adee]/15 text-[#00adee] grid place-items-center">
-                            <SteamIcon className="w-4 h-4 fill-current" />
+                        <div className="grid h-8 w-8 place-items-center rounded-lg bg-[#00adee]/15 text-[#00adee]">
+                            <SteamIcon className="h-4 w-4 fill-current" />
                         </div>
                         <div>
-                            <p className="text-xs font-semibold text-white">
+                            <p className="text-xs font-semibold text-ink-primary">
                                 Connected as{" "}
                                 <span className="text-[#00adee]">
                                     {steamStatus.persona_name || "Steam"}
                                 </span>
                             </p>
-                            <p className="text-[11px] text-gray-400">
+                            <p className="text-[11px] text-ink-secondary">
                                 {steamStatus.last_sync_at
                                     ? `Last synced: ${new Date(
                                         steamStatus.last_sync_at
@@ -463,10 +462,10 @@ export default function DesktopHome() {
                     <button
                         onClick={handleQuickSync}
                         disabled={syncingSteam}
-                        className="px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs font-semibold text-gray-200 flex items-center gap-2 transition disabled:opacity-50 cursor-pointer"
+                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-surface-elevated px-3.5 py-1.5 text-xs font-semibold text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <RefreshCw
-                            className={`w-3.5 h-3.5 text-primary-cyan ${syncingSteam ? "animate-spin" : ""
+                            className={`h-3.5 w-3.5 text-status-success ${syncingSteam ? "animate-spin" : ""
                                 }`}
                         />
                         {syncingSteam ? "Syncing..." : "Sync Steam"}
@@ -477,23 +476,22 @@ export default function DesktopHome() {
             {/* 2 · Continue Playing (4 tarjetas compactas en grid 2x2) */}
             {continueCards.length > 0 ? (
                 <section>
-                    <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-xl font-extrabold text-white tracking-tight">
+                    <div className="mb-4 flex items-center justify-between">
+                        <h2 className="text-xl font-extrabold tracking-tight text-ink-primary">
                             Continue Playing
                         </h2>
                         <Link
                             to={`/profile/${user.username}/games`}
-                            className="text-xs font-semibold text-primary-yellow hover:underline"
+                            className="rounded-sm text-xs font-semibold text-action transition-colors hover:text-action-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
                             View full library ({userGames.length})
                         </Link>
                     </div>
 
-                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                    <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
                         {continueCards.map((item) => {
                             const lastPlayedValue =
-                                localRecentMap[String(item.igdb_game_id)] ||
-                                item.last_played_at;
+                                localRecentMap[String(item.igdb_game_id)] || item.last_played_at;
                             const linkedExe = getLinkedExecutable(item.igdb_game_id);
                             const cachedAch = achievementsMap[item.igdb_game_id];
                             const enrichedItem = cachedAch
@@ -519,18 +517,18 @@ export default function DesktopHome() {
                     </div>
                 </section>
             ) : (
-                <div className="rounded-2xl bg-primary-navy-dark border border-dashed border-white/10 p-8 text-center space-y-3">
-                    <Gamepad2 className="w-10 h-10 text-gray-600 mx-auto" />
-                    <h2 className="text-lg font-bold text-white">
+                <div className="space-y-3 rounded-2xl border border-dashed border-line bg-surface-card p-8 text-center">
+                    <Gamepad2 className="mx-auto h-10 w-10 text-ink-muted" />
+                    <h2 className="text-lg font-bold text-ink-primary">
                         Your library is empty
                     </h2>
-                    <p className="text-xs text-gray-400 max-w-md mx-auto">
+                    <p className="mx-auto max-w-md text-xs text-ink-secondary">
                         Import your Steam library or browse the catalog to start tracking
                         your games.
                     </p>
                     <button
                         onClick={() => navigate("/explore")}
-                        className="px-4 py-2 rounded-xl bg-primary-yellow text-primary-navy font-bold text-xs cursor-pointer"
+                        className="cursor-pointer rounded-xl bg-action px-4 py-2 text-xs font-bold text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
                         Explore Games
                     </button>
@@ -540,21 +538,21 @@ export default function DesktopHome() {
             {/* 3 · Ready to Play */}
             {readyToPlayGames.length > 0 && (
                 <section>
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="mb-4 flex items-center justify-between">
                         <div className="flex items-center gap-2.5">
-                            <h2 className="text-base font-bold text-white">
+                            <h2 className="text-base font-bold text-ink-primary">
                                 Ready to Play
                             </h2>
-                            <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-emerald-300">
+                            <span className="rounded-full bg-status-success/15 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-status-success">
                                 {readyToPlayGames.length}
                             </span>
                         </div>
-                        <span className="text-xs text-gray-400">
+                        <span className="text-xs text-ink-secondary">
                             Installed on this PC
                         </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {readyToPlayGames.map((item) => {
                             const details = item.game_details || item;
                             const appId = Number(
@@ -581,45 +579,44 @@ export default function DesktopHome() {
             {/* 4 · Recomendados para ti */}
             {recommendations.length > 0 && (
                 <section>
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="mb-4 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <Astroid className="w-4 h-4 text-primary-yellow" />
-                            <h2 className="text-base font-bold text-white">
+                            <h2 className="text-base font-bold text-ink-primary">
                                 Recommended For You
                             </h2>
                         </div>
                         <Link
                             to="/recommendations"
-                            className="text-xs font-semibold text-primary-yellow hover:underline"
+                            className="rounded-sm text-xs font-semibold text-action transition-colors hover:text-action-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
-                            See more →
+                            See more
                         </Link>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-6">
                         {recommendations.slice(0, 6).map((rec) => (
                             <div
                                 key={rec.id}
                                 onClick={() => navigate(`/game/${rec.slug || rec.id}`)}
                                 className="group cursor-pointer"
                             >
-                                <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-primary-navy-dark transition">
+                                <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-surface-card transition">
                                     <img
                                         src={getGameCover(rec)}
                                         alt={rec.name}
-                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                                     />
                                     {rec.match_percent && (
-                                        <span className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-black/85 border border-primary-yellow/40 text-primary-yellow text-[10px] font-extrabold">
+                                        <span className="absolute bottom-2 left-2 rounded border border-selection-border bg-surface-deep/90 px-1.5 py-0.5 text-[10px] font-extrabold text-selection">
                                             {rec.match_percent}%
                                         </span>
                                     )}
                                 </div>
-                                <p className="mt-2 text-xs font-semibold text-gray-200 group-hover:text-white truncate">
+                                <p className="mt-2 truncate text-xs font-semibold text-ink-secondary transition-colors group-hover:text-ink-primary">
                                     {rec.name}
                                 </p>
                                 {rec.reasons?.[0] && (
-                                    <p className="text-[10px] text-gray-500 truncate">
+                                    <p className="truncate text-[10px] text-ink-muted">
                                         {rec.reasons[0]}
                                     </p>
                                 )}

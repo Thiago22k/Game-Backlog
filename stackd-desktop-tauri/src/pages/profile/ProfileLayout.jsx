@@ -329,12 +329,15 @@ const ProfileLayout = () => {
         return <NotFound />;
     }
 
+    const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+    const socialChipClasses = `flex items-center gap-1.5 px-2 py-1 rounded-md bg-surface-deep/75 hover:bg-surface-hover backdrop-blur-sm border border-line text-ink-primary text-xs font-medium transition-colors ${focusClasses}`;
+
     return (
-        <div className="min-h-screen bg-primary-navy overflow-x-hidden w-full relative">
+        <div className="min-h-screen bg-surface-canvas overflow-x-hidden w-full relative">
             <Navbar />
 
             {/* HEADER HERO ────────── */}
-            <div className="relative w-full min-w-0 min-h-[380px] bg-primary-navy-dark border-b border-gray-700 flex flex-col justify-end pt-32 pb-8 px-4 sm:px-6 lg:px-8 focus:outline-none" tabIndex="-1">
+            <div className="relative w-full min-w-0 min-h-[380px] bg-surface-card border-b border-line flex flex-col justify-end pt-32 pb-8 px-4 sm:px-6 lg:px-8 focus:outline-none" tabIndex="-1">
                 {/* FONDO BANNER (Absoluto) */}
                 {bannerImage ? (
                     <>
@@ -343,11 +346,11 @@ const ProfileLayout = () => {
                             style={{ backgroundImage: `url(${bannerImage})` }}
                         />
                         {/* Gradiente oscuro superior (para que se lea la NavBar) e inferior (para que se lean los textos del perfil) */}
-                        <div className="absolute inset-0 bg-gradient-to-b from-primary-navy/90 via-black/30 to-primary-navy/90" />
-                        <div className="absolute inset-0 bg-black/40 backdrop-blur-[0px]" />
+                        <div className="absolute inset-0 bg-gradient-to-b from-surface-canvas/90 via-black/30 to-surface-canvas/95" />
+                        <div className="absolute inset-0 bg-black/40" />
                     </>
                 ) : (
-                    <div className="absolute inset-0 bg-gradient-to-tr from-primary-navy-dark to-gray-800/20" />
+                    <div className="absolute inset-0 bg-gradient-to-tr from-surface-deep to-surface-elevated/40" />
                 )}
 
                 {/* CONTENIDO DEL HEADER (Relativo) */}
@@ -355,12 +358,12 @@ const ProfileLayout = () => {
                     <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4 sm:gap-6 shrink-0 max-w-full min-w-0">
                         {/* Avatar */}
                         <div className="relative shrink-0">
-                            <div className="w-24 h-24 sm:w-36 sm:h-36 rounded-full overflow-hidden border-4 border-primary-navy shadow-2xl bg-primary-navy-dark flex items-center justify-center">
+                            <div className="w-24 h-24 sm:w-36 sm:h-36 rounded-full overflow-hidden border-4 border-surface-canvas shadow-2xl shadow-black/70 bg-surface-card flex items-center justify-center">
                                 {isOwner ? (
                                     <img
                                         src={getAvatarUrl(user, { animated: true })}
                                         alt="Avatar"
-                                        className="w-full h-full object-cover bg-primary-navy-dark"
+                                        className="w-full h-full object-cover bg-surface-card"
                                     />
                                 ) : (
                                     <img
@@ -369,7 +372,7 @@ const ProfileLayout = () => {
                                             avatar_static_url: gamesHook.profileAvatarStaticUrl
                                         }, { animated: true })}
                                         alt="Avatar"
-                                        className="w-full h-full object-cover bg-primary-navy-dark"
+                                        className="w-full h-full object-cover bg-surface-card"
                                     />
                                 )}
                             </div>
@@ -397,22 +400,26 @@ const ProfileLayout = () => {
                         {/* Texto */}
                         <div className="mb-2 min-w-0">
                             <div className="flex items-center gap-3 flex-wrap">
-                                <h2 className="text-3xl sm:text-4xl font-extrabold text-white drop-shadow-md flex items-center gap-3 flex-wrap break-words max-w-full min-w-0">
+                                <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-primary drop-shadow-md flex items-center gap-3 flex-wrap break-words max-w-full min-w-0">
                                     <span className="truncate max-w-full min-w-0">{isOwner ? `${user?.username}` : `${username}`}</span>
                                     {/* Temporarily showing badge to see design */}
                                     <SupporterBadge className="shrink-0" />
                                 </h2>
                                 <button
+                                    type="button"
                                     onClick={handleShareProfile}
-                                    className="text-white/50 hover:text-white transition-colors mt-2"
+                                    aria-label="Copy profile link"
+                                    className={`text-ink-secondary hover:text-ink-primary rounded-md p-1 transition-colors mt-2 cursor-pointer ${focusClasses}`}
                                     title="Copy profile link"
                                 >
                                     <LinkIcon size={20} strokeWidth={2.5} />
                                 </button>
                                 {(!isOwner && user) && (
                                     <button
+                                        type="button"
                                         onClick={handleReportProfile}
-                                        className="text-white/30 hover:text-red-400 transition-colors mt-2"
+                                        aria-label="Report Profile"
+                                        className={`text-ink-muted hover:text-rose-400 rounded-md p-1 transition-colors mt-2 cursor-pointer ${focusClasses}`}
                                         title="Report Profile"
                                     >
                                         <Flag size={18} strokeWidth={2.5} />
@@ -420,10 +427,9 @@ const ProfileLayout = () => {
                                 )}
                             </div>
 
-
                             {/* Bio */}
                             {profileBio && (
-                                <p className="mt-2 text-sm text-gray-300/80 italic max-w-full sm:max-w-sm drop-shadow-sm line-clamp-2">{profileBio}</p>
+                                <p className="mt-2 text-sm text-ink-secondary italic max-w-full sm:max-w-sm drop-shadow-sm line-clamp-2">{profileBio}</p>
                             )}
 
                             {/* Social Links */}
@@ -435,7 +441,7 @@ const ProfileLayout = () => {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             title={`Twitch: ${sanitizeSocialHandle(profileSocialTwitch)}`}
-                                            className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-black/20 hover:bg-black/40 backdrop-blur-sm border border-white/10 text-white text-xs font-medium transition-colors"
+                                            className={socialChipClasses}
                                         >
                                             <TwitchIcon className="w-4 h-4" />
                                             {sanitizeSocialHandle(profileSocialTwitch)}
@@ -444,7 +450,7 @@ const ProfileLayout = () => {
                                     {profileSocialDiscord && (
                                         <span
                                             title={`Discord: ${sanitizeSocialHandle(profileSocialDiscord)}`}
-                                            className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-black/20 backdrop-blur-sm border border-white/10 text-white text-xs font-medium cursor-default select-all"
+                                            className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-surface-deep/75 backdrop-blur-sm border border-line text-ink-primary text-xs font-medium cursor-default select-all"
                                         >
                                             <DiscordIcon className="w-4 h-4" />
                                             {sanitizeSocialHandle(profileSocialDiscord)}
@@ -456,7 +462,7 @@ const ProfileLayout = () => {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             title={`Steam: ${sanitizeSocialHandle(profileSocialSteam)}`}
-                                            className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-black/20 hover:bg-black/40 backdrop-blur-sm border border-white/10 text-white text-xs font-medium transition-colors"
+                                            className={socialChipClasses}
                                         >
                                             <SteamIcon className="w-4 h-4" />
                                             {sanitizeSocialHandle(profileSocialSteam)}
@@ -470,15 +476,17 @@ const ProfileLayout = () => {
                     {isOwner && (
                         <div className="flex flex-wrap gap-3 mb-2 shrink-0 w-full md:w-auto">
                             <button
+                                type="button"
                                 onClick={() => setIsCustomizationModalOpen(true)}
-                                className="flex items-center gap-2 px-5 py-2 bg-black/40 hover:bg-black/60 text-white rounded-full font-bold transition-all shadow-lg backdrop-blur-md"
+                                className={`flex items-center gap-2 px-5 py-2 bg-surface-elevated/90 hover:bg-surface-hover text-ink-primary rounded-full font-bold transition-all shadow-lg backdrop-blur-md cursor-pointer ${focusClasses}`}
                             >
                                 <Pencil size={18} />
                                 Customize
                             </button>
                             <button
+                                type="button"
                                 onClick={() => navigate('/settings')}
-                                className="flex items-center gap-2 px-5 py-2 bg-primary-yellow text-primary-navy-dark rounded-full hover:bg-white font-bold transition-all shadow-lg border border-primary-yellow/50"
+                                className={`flex items-center gap-2 px-5 py-2 bg-action hover:bg-action-hover active:bg-action-active text-action-ink rounded-full font-bold transition-all shadow-lg cursor-pointer ${focusClasses}`}
                             >
                                 <SettingsIcon size={18} />
                                 Settings
@@ -489,12 +497,13 @@ const ProfileLayout = () => {
                     {!isOwner && user && profileUserId && (
                         <div className="flex flex-wrap gap-3 mb-2 shrink-0 w-full md:w-auto">
                             <button
+                                type="button"
                                 onClick={handleToggleFollow}
                                 disabled={followLoading}
-                                className={`flex items-center gap-2 px-5 py-2 rounded-full font-bold transition-all shadow-lg backdrop-blur-md disabled:opacity-50
+                                className={`flex items-center gap-2 px-5 py-2 rounded-full font-bold transition-all shadow-lg backdrop-blur-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${focusClasses}
                                         ${isFollowing
-                                        ? 'bg-black/40 hover:bg-black/60 text-white border border-gray-600'
-                                        : 'bg-primary-yellow hover:bg-white text-primary-navy-dark border border-primary-yellow/50'
+                                        ? 'bg-surface-elevated/90 hover:bg-surface-hover text-ink-primary border border-line'
+                                        : 'bg-action hover:bg-action-hover active:bg-action-active text-action-ink'
                                     }`}
                             >
                                 {isFollowing ? (
@@ -516,12 +525,12 @@ const ProfileLayout = () => {
 
             <main className="max-w-7xl mx-auto pt-6 pb-12 px-4 sm:px-6 lg:px-8">
                 {(!isOwner && !gamesHook.isProfilePublic) ? (
-                    <div className="flex flex-col items-center justify-center py-24 bg-primary-navy-dark rounded-xl shadow-lg relative overflow-hidden mt-8">
+                    <div className="flex flex-col items-center justify-center py-24 bg-surface-card rounded-xl shadow-lg shadow-black/40 relative overflow-hidden mt-8">
                         <div className="relative p-5 rounded-full mb-6">
-                            <Lock className="text-purple-400" size={56} strokeWidth={1.5} />
+                            <Lock className="text-action" size={56} strokeWidth={1.5} />
                         </div>
-                        <h3 className="text-3xl font-bold text-white mb-3 tracking-wide">Private Profile</h3>
-                        <p className="text-gray-400 max-w-md text-center leading-relaxed">
+                        <h3 className="text-3xl font-bold text-ink-primary mb-3 tracking-wide">Private Profile</h3>
+                        <p className="text-ink-secondary max-w-md text-center leading-relaxed">
                             {username} has chosen to keep their profile private.
                         </p>
                     </div>
@@ -533,10 +542,9 @@ const ProfileLayout = () => {
                         )}
 
                         {/* Tab Navigation */}
-                        <div className="border-b border-gray-700 mb-8 overflow-x-auto lg:overflow-x-visible custom-scrollbar">
+                        <div className="border-b border-line-subtle mb-8 overflow-x-auto lg:overflow-x-visible custom-scrollbar">
                             <nav className="-mb-px flex space-x-6 sm:space-x-8 px-1">
                                 {tabs.map((tab) => {
-                                    // Comprobar active exacto para stats ('/profile/username') y parcial para otros
                                     const isActive =
                                         tab.path === `/profile/${username}`
                                             ? currentPath === tab.path
@@ -549,10 +557,10 @@ const ProfileLayout = () => {
                                             key={tab.name}
                                             to={tab.path}
                                             className={`
-                                                flex items-center whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors
+                                                flex items-center whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors ${focusClasses}
                                                 ${isActive
-                                                    ? 'border-primary-yellow text-primary-yellow'
-                                                    : 'border-transparent text-gray-400 hover:text-white hover:border-gray-500'
+                                                    ? 'border-selection text-selection'
+                                                    : 'border-transparent text-ink-secondary hover:text-ink-primary hover:border-line-strong'
                                                 }
                                             `}
                                         >
@@ -581,40 +589,45 @@ const ProfileLayout = () => {
 
             {/* Customization Options Modal */}
             {isCustomizationModalOpen && isOwner && (
-                <div className="fixed inset-0 z-[300] bg-black bg-opacity-70 flex items-center justify-center p-4">
-                    <div className="bg-primary-navy border border-gray-700 rounded-xl max-w-lg w-full p-6 relative">
+                <div className="fixed inset-0 z-[300] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div className="bg-surface-elevated border border-line rounded-xl max-w-lg w-full p-6 relative shadow-2xl shadow-black/70">
                         <button
+                            type="button"
                             onClick={() => setIsCustomizationModalOpen(false)}
-                            className="absolute top-4 right-4 text-gray-400 hover:text-white"
+                            aria-label="Close modal"
+                            className={`absolute top-4 right-4 text-ink-secondary hover:text-ink-primary hover:bg-surface-hover rounded-lg p-1 transition-colors cursor-pointer ${focusClasses}`}
                         >
                             <X size={20} />
                         </button>
-                        <h3 className="text-xl font-bold text-white mb-6">Customize Profile</h3>
+                        <h3 className="text-xl font-bold text-ink-primary mb-6">Customize Profile</h3>
 
                         <div className="space-y-6">
                             {/* Avatar Section */}
                             <div>
-                                <h4 className="text-gray-400 font-semibold mb-3 flex items-center gap-2 text-sm uppercase tracking-wider">
+                                <h4 className="text-ink-secondary font-semibold mb-3 flex items-center gap-2 text-sm uppercase tracking-wider">
                                     <UserIcon size={16} /> Avatar
                                 </h4>
                                 <div className="flex gap-3">
                                     <button
+                                        type="button"
                                         onClick={() => {
                                             setIsCustomizationModalOpen(false);
                                             handleAvatarClick();
                                         }}
-                                        className="flex-1 py-3 px-4 bg-primary-navy-dark hover:bg-gray-800 border border-gray-700 rounded-lg text-white font-medium flex items-center justify-center gap-2 transition-colors"
+                                        className={`flex-1 py-3 px-4 bg-surface-card hover:bg-surface-hover border border-line hover:border-line-strong rounded-lg text-ink-primary font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer ${focusClasses}`}
                                     >
                                         <Camera size={18} />
                                         Change Avatar
                                     </button>
                                     {user?.avatar_url && !user.avatar_url.includes('default') && (
                                         <button
+                                            type="button"
                                             onClick={() => {
                                                 setIsCustomizationModalOpen(false);
                                                 handleDeleteAvatar();
                                             }}
-                                            className="px-4 py-3 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-lg text-red-400 font-medium flex items-center justify-center transition-colors"
+                                            aria-label="Delete Avatar"
+                                            className={`px-4 py-3 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 rounded-lg text-rose-400 font-medium flex items-center justify-center transition-colors cursor-pointer ${focusClasses}`}
                                             title="Delete Avatar"
                                         >
                                             <Trash2 size={18} />
@@ -625,27 +638,30 @@ const ProfileLayout = () => {
 
                             {/* Banner Section */}
                             <div>
-                                <h4 className="text-gray-400 font-semibold mb-3 flex items-center gap-2 text-sm uppercase tracking-wider">
+                                <h4 className="text-ink-secondary font-semibold mb-3 flex items-center gap-2 text-sm uppercase tracking-wider">
                                     <ImageIcon size={16} /> Cover Banner
                                 </h4>
                                 <div className="flex gap-3">
                                     <button
+                                        type="button"
                                         onClick={() => {
                                             setIsCustomizationModalOpen(false);
                                             handleBannerClick();
                                         }}
-                                        className="flex-1 py-3 px-4 bg-primary-navy-dark hover:bg-gray-800 border border-gray-700 rounded-lg text-white font-medium flex items-center justify-center gap-2 transition-colors"
+                                        className={`flex-1 py-3 px-4 bg-surface-card hover:bg-surface-hover border border-line hover:border-line-strong rounded-lg text-ink-primary font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer ${focusClasses}`}
                                     >
                                         <Camera size={18} />
                                         Change Cover
                                     </button>
                                     {user?.banner_url && (
                                         <button
+                                            type="button"
                                             onClick={() => {
                                                 setIsCustomizationModalOpen(false);
                                                 handleDeleteBanner();
                                             }}
-                                            className="px-4 py-3 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-lg text-red-400 font-medium flex items-center justify-center transition-colors"
+                                            aria-label="Delete Banner"
+                                            className={`px-4 py-3 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 rounded-lg text-rose-400 font-medium flex items-center justify-center transition-colors cursor-pointer ${focusClasses}`}
                                             title="Delete Banner"
                                         >
                                             <Trash2 size={18} />
@@ -660,29 +676,31 @@ const ProfileLayout = () => {
 
             {/* Report Profile Modal */}
             {isReportModalOpen && (
-                <div className="fixed inset-0 z-[300] bg-black bg-opacity-70 flex items-center justify-center p-4 backdrop-blur-sm">
-                    <div className="bg-primary-navy border border-gray-700/50 rounded-xl max-w-lg w-full p-6 relative shadow-2xl">
+                <div className="fixed inset-0 z-[300] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div className="bg-surface-elevated border border-line rounded-xl max-w-lg w-full p-6 relative shadow-2xl shadow-black/70">
                         <button
+                            type="button"
                             onClick={() => {
                                 setIsReportModalOpen(false);
                                 setReportReason('');
                                 setReportDetails('');
                             }}
-                            className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
+                            aria-label="Close modal"
+                            className={`absolute top-4 right-4 text-ink-secondary hover:text-ink-primary hover:bg-surface-hover rounded-lg p-1 transition-colors cursor-pointer ${focusClasses}`}
                         >
                             <X size={20} />
                         </button>
 
                         <div className="flex items-center gap-3 mb-6">
-                            <div className="p-2 bg-red-500/10 rounded-lg">
-                                <Flag size={20} className="text-red-400" />
+                            <div className="p-2 bg-rose-500/10 rounded-lg">
+                                <Flag size={20} className="text-rose-400" />
                             </div>
-                            <h3 className="text-xl font-bold text-white">Report Profile</h3>
+                            <h3 className="text-xl font-bold text-ink-primary">Report Profile</h3>
                         </div>
 
                         <form onSubmit={handleSubmitReport} className="space-y-5">
                             <div>
-                                <label className="block text-sm font-medium text-gray-400 mb-2">Reason</label>
+                                <label className="block text-sm font-medium text-ink-secondary mb-2">Reason</label>
                                 <CustomSelect
                                     options={[
                                         { value: 'inappropriate_avatar', label: 'Inappropriate Avatar' },
@@ -700,12 +718,12 @@ const ProfileLayout = () => {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-400 mb-2">Additional Details (Optional)</label>
+                                <label className="block text-sm font-medium text-ink-secondary mb-2">Additional Details (Optional)</label>
                                 <textarea
                                     value={reportDetails}
                                     onChange={(e) => setReportDetails(e.target.value)}
                                     placeholder="Provide any extra context..."
-                                    className="w-full bg-primary-navy-dark border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary-yellow transition-colors min-h-[120px] resize-none"
+                                    className={`w-full bg-surface-deep border border-line hover:border-line-strong rounded-lg px-4 py-3 text-ink-primary placeholder:text-ink-muted focus:border-selection transition-colors min-h-[120px] resize-none ${focusClasses}`}
                                 />
                             </div>
 
@@ -717,14 +735,14 @@ const ProfileLayout = () => {
                                         setReportReason('');
                                         setReportDetails('');
                                     }}
-                                    className="flex-1 py-3 px-4 bg-gray-800/50 hover:bg-gray-700 text-white rounded-lg font-semibold transition-colors border border-gray-700/50"
+                                    className={`flex-1 py-3 px-4 bg-surface-card hover:bg-surface-hover text-ink-primary rounded-lg font-semibold transition-colors border border-line cursor-pointer ${focusClasses}`}
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSubmittingReport || !reportReason}
-                                    className="flex-[2] py-3 px-4 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:hover:bg-red-50"
+                                    className={`flex-[2] py-3 px-4 bg-rose-500 hover:bg-rose-600 text-ink-primary rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${focusClasses}`}
                                 >
                                     {isSubmittingReport ? 'Sending Report...' : 'Submit Report'}
                                 </button>

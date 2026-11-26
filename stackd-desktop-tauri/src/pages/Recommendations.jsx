@@ -297,26 +297,28 @@ const Recommendations = () => {
 
     const visibleModes = isAuthenticated ? MODES : MODES.filter((m) => !m.requiresAuth);
 
+    const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+
     return (
-        <div className="min-h-screen bg-primary-navy text-white flex flex-col">
+        <div className="min-h-screen bg-surface-canvas text-ink-primary flex flex-col">
             <Navbar transparentMode={false} />
 
             <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-16">
                 {/* Guest Banner */}
                 {!isAuthenticated && (
-                    <div className="mb-6 rounded-2xl bg-primary-navy-dark border border-primary-yellow/25 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div className="mb-6 rounded-2xl bg-surface-card border border-line p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div>
-                            <h2 className="text-sm font-bold text-white">
+                            <h2 className="text-sm font-bold text-ink-primary">
                                 Sign in to unlock personalized recommendations
                             </h2>
-                            <p className="text-xs text-gray-400 mt-0.5">
+                            <p className="text-xs text-ink-secondary mt-0.5">
                                 You are browsing top community picks. Sign in to get match scores based on your library, ratings, and Steam playtime.
                             </p>
                         </div>
                         <button
                             type="button"
                             onClick={() => navigate('/login')}
-                            className="px-4 py-2 rounded-xl bg-primary-yellow hover:bg-yellow-300 text-primary-navy font-bold text-xs flex items-center gap-2 transition shrink-0 cursor-pointer"
+                            className={`px-4 py-2 rounded-xl bg-action hover:bg-action-hover active:bg-action-active text-action-ink font-bold text-xs flex items-center gap-2 transition-colors shrink-0 cursor-pointer ${focusClasses}`}
                         >
                             <LogIn size={14} />
                             Sign In
@@ -328,11 +330,11 @@ const Recommendations = () => {
                 <div className="mb-8">
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                         <div>
-                            <h1 className="text-3xl md:text-4xl font-black tracking-tight flex items-center gap-3">
-                                <Astroid className="text-primary-yellow" size={28} />
+                            <h1 className="text-3xl md:text-4xl font-black tracking-tight text-ink-primary flex items-center gap-3">
+                                <Astroid className="text-selection" size={28} />
                                 {isAuthenticated ? 'Recommended for You' : 'Curated Picks'}
                             </h1>
-                            <p className="text-gray-400 text-sm mt-1">
+                            <p className="text-ink-secondary text-sm mt-1">
                                 {isAuthenticated
                                     ? MODES.find((m) => m.id === mode)?.description
                                     : 'Critically acclaimed titles and community favorites across genres'}
@@ -342,11 +344,11 @@ const Recommendations = () => {
                         {/* Taste Profile Chips (only authenticated) */}
                         {isAuthenticated && profileSummary && profileSummary.seed_count > 0 && (
                             <div className="flex flex-wrap items-center gap-2 text-xs">
-                                <span className="text-gray-500">Top affinities:</span>
+                                <span className="text-ink-muted">Top affinities:</span>
                                 {profileSummary.top_genres?.map((g) => (
                                     <span
                                         key={`tg-${g.id}`}
-                                        className="px-2.5 py-1 rounded-full bg-primary-navy-dark text-gray-200 font-medium"
+                                        className="px-2.5 py-1 rounded-full bg-surface-elevated text-ink-secondary font-medium"
                                     >
                                         {g.name}
                                     </span>
@@ -354,7 +356,7 @@ const Recommendations = () => {
                                 {profileSummary.top_themes?.slice(0, 2).map((t) => (
                                     <span
                                         key={`tt-${t.id}`}
-                                        className="px-2.5 py-1 rounded-full bg-primary-yellow/10 text-primary-yellow font-medium"
+                                        className="px-2.5 py-1 rounded-full bg-selection-bg text-selection font-medium"
                                     >
                                         {t.name}
                                     </span>
@@ -378,18 +380,18 @@ const Recommendations = () => {
                                 key={m.id}
                                 type="button"
                                 onClick={() => setMode(m.id)}
-                                className={`text-left p-4 rounded-xl border border-transparent cursor-pointer transition-all ${active
-                                    ? 'bg-primary-navy-dark shadow-lg ring-1 ring-primary-yellow/30'
-                                    : 'bg-primary-navy-dark/60 hover:bg-primary-navy-light'
+                                className={`text-left p-4 rounded-xl border border-transparent cursor-pointer transition-all ${focusClasses} ${active
+                                    ? 'bg-surface-card shadow-lg shadow-black/40 ring-1 ring-selection-border'
+                                    : 'bg-surface-card/60 hover:bg-surface-hover'
                                     }`}
                             >
                                 <div className="flex items-center gap-2 mb-1">
-                                    <Icon size={16} className={active ? 'text-primary-yellow' : 'text-gray-400'} />
-                                    <span className={`font-bold text-sm ${active ? 'text-primary-yellow' : 'text-white'}`}>
+                                    <Icon size={16} className={active ? 'text-selection' : 'text-ink-secondary'} />
+                                    <span className={`font-bold text-sm ${active ? 'text-selection' : 'text-ink-primary'}`}>
                                         {label}
                                     </span>
                                 </div>
-                                <p className="text-xs text-gray-400 line-clamp-2">{desc}</p>
+                                <p className="text-xs text-ink-secondary line-clamp-2">{desc}</p>
                             </button>
                         );
                     })}
@@ -397,31 +399,31 @@ const Recommendations = () => {
 
                 {/* Seed Picker for "Because You Played" mode */}
                 {isAuthenticated && mode === 'because_you_played' && (
-                    <div className="bg-primary-navy-dark rounded-xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
-                        <span className="text-xs font-bold uppercase tracking-wider text-primary-yellow whitespace-nowrap">
+                    <div className="bg-surface-card rounded-xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
+                        <span className="text-xs font-bold uppercase tracking-wider text-selection whitespace-nowrap">
                             Anchor Game:
                         </span>
                         <div className="flex-1 max-w-md">
                             {seedOptions.length > 0 ? (
                                 <CustomSelect options={seedOptions} value={seedGameId} onChange={setSeedGameId} />
                             ) : (
-                                <p className="text-xs text-gray-400">Add or rate a game in your library first to use this mode.</p>
+                                <p className="text-xs text-ink-secondary">Add or rate a game in your library first to use this mode.</p>
                             )}
                         </div>
                     </div>
                 )}
 
                 {/* Filter Bar */}
-                <div className="bg-primary-navy-dark rounded-xl p-4 mb-8">
+                <div className="bg-surface-card rounded-xl p-4 mb-8">
                     <div className="flex items-center justify-between mb-3">
-                        <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400">
-                            <SlidersHorizontal size={14} className="text-primary-yellow" /> Refine Results
+                        <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink-secondary">
+                            <SlidersHorizontal size={14} className="text-selection" /> Refine Results
                         </span>
                         {hasActiveFilters && (
                             <button
                                 type="button"
                                 onClick={resetFilters}
-                                className="inline-flex items-center gap-1 text-xs text-primary-yellow hover:opacity-80 cursor-pointer"
+                                className={`inline-flex items-center gap-1 text-xs font-semibold text-action hover:text-action-hover rounded-sm transition-colors cursor-pointer ${focusClasses}`}
                             >
                                 <RotateCcw size={12} /> Reset filters
                             </button>
@@ -430,27 +432,27 @@ const Recommendations = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                         <div>
-                            <label className="block text-[11px] text-gray-400 mb-1">Platform</label>
+                            <label className="block text-[11px] text-ink-secondary mb-1">Platform</label>
                             <CustomSelect options={PLATFORM_OPTIONS} value={platformId} onChange={setPlatformId} />
                         </div>
                         <div>
-                            <label className="block text-[11px] text-gray-400 mb-1">Include Genre</label>
+                            <label className="block text-[11px] text-ink-secondary mb-1">Include Genre</label>
                             <CustomSelect options={genreSelectOptions} value={genreId} onChange={setGenreId} />
                         </div>
                         <div>
-                            <label className="block text-[11px] text-gray-400 mb-1">Exclude Genre</label>
+                            <label className="block text-[11px] text-ink-secondary mb-1">Exclude Genre</label>
                             <CustomSelect options={excludeGenreSelectOptions} value={excludeGenreId} onChange={setExcludeGenreId} />
                         </div>
                         <div>
-                            <label className="block text-[11px] text-gray-400 mb-1">Game Mode</label>
+                            <label className="block text-[11px] text-ink-secondary mb-1">Game Mode</label>
                             <CustomSelect options={GAME_MODE_OPTIONS} value={gameModeId} onChange={setGameModeId} />
                         </div>
                         <div>
-                            <label className="block text-[11px] text-gray-400 mb-1">Release Era</label>
+                            <label className="block text-[11px] text-ink-secondary mb-1">Release Era</label>
                             <CustomSelect options={MIN_YEAR_OPTIONS} value={minYear} onChange={setMinYear} />
                         </div>
                         <div>
-                            <label className="block text-[11px] text-gray-400 mb-1">Min Score</label>
+                            <label className="block text-[11px] text-ink-secondary mb-1">Min Score</label>
                             <CustomSelect options={MIN_RATING_OPTIONS} value={minRating} onChange={setMinRating} />
                         </div>
                     </div>
@@ -464,9 +466,9 @@ const Recommendations = () => {
                         ))}
                     </div>
                 ) : games.length === 0 ? (
-                    <div className="bg-primary-navy-dark rounded-xl p-12 text-center">
-                        <p className="text-gray-300 font-medium mb-2">No recommendations matched this exact combination.</p>
-                        <p className="text-xs text-gray-500 mb-4">
+                    <div className="bg-surface-card rounded-xl p-12 text-center">
+                        <p className="text-ink-primary font-medium mb-2">No recommendations matched this exact combination.</p>
+                        <p className="text-xs text-ink-muted mb-4">
                             {mode === 'backlog'
                                 ? 'Your backlog is empty or none of your backlog games match the active filters.'
                                 : 'Try relaxing one of the filters or switching recommendation mode.'}
@@ -475,7 +477,7 @@ const Recommendations = () => {
                             <button
                                 type="button"
                                 onClick={resetFilters}
-                                className="bg-primary-yellow text-primary-navy-dark px-4 py-2 rounded-lg text-xs font-bold cursor-pointer"
+                                className={`bg-action hover:bg-action-hover active:bg-action-active text-action-ink px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${focusClasses}`}
                             >
                                 Clear Filters
                             </button>
@@ -497,10 +499,10 @@ const Recommendations = () => {
                                         {game.reasons.map((reason, idx) => (
                                             <p
                                                 key={idx}
-                                                className="text-[11px] text-gray-400 truncate flex items-center gap-1"
+                                                className="text-[11px] text-ink-secondary truncate flex items-center gap-1"
                                                 title={reason}
                                             >
-                                                <Astroid size={10} className="text-primary-yellow shrink-0" />
+                                                <Astroid size={10} className="text-selection shrink-0" />
                                                 <span className="truncate">{reason}</span>
                                             </p>
                                         ))}

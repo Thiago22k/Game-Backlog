@@ -17,27 +17,30 @@ const ReviewPreviewCard = ({ review }) => {
         return formatDistanceToNow(new Date(dateString), { addSuffix: true, locale: enUS });
     };
 
+    const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+    const linkActionClasses = `text-action hover:text-action-hover hover:underline rounded-sm transition-colors ${focusClasses}`;
+
     return (
-        <div className="bg-primary-navy-dark rounded-xl p-4 transition-colors flex flex-col h-full">
+        <div className="bg-surface-card rounded-xl p-4 shadow-md shadow-black/30 transition-colors flex flex-col h-full">
             {/* Header: User & Game */}
             <div className="flex justify-between items-start mb-3">
                 <div className="flex items-center gap-3">
-                    <Link to={`/profile/${review.username}`} className="flex-shrink-0 transition-transform hover:scale-105 active:scale-95">
+                    <Link to={`/profile/${review.username}`} className={`flex-shrink-0 rounded-full transition-transform hover:scale-105 active:scale-95 ${focusClasses}`}>
                         <img
                             src={getAvatarUrl({
                                 avatar_url: review.avatar_url,
                                 avatar_static_url: review.avatar_static_url
                             }, { animated: false })}
                             alt={review.username}
-                            className="w-10 h-10 rounded-full object-cover border border-gray-700 hover:border-primary-yellow transition-colors"
+                            className="w-10 h-10 rounded-full object-cover border border-line hover:border-line-strong transition-colors"
                             onError={(e) => { e.target.src = 'https://ui-avatars.com/api/?name=' + review.username + '&background=random' }}
                         />
                     </Link>
                     <div>
-                        <Link to={`/profile/${review.username}`} className="font-semibold text-white hover:text-primary-yellow transition-colors text-sm">
+                        <Link to={`/profile/${review.username}`} className={`font-semibold text-sm ${linkActionClasses}`}>
                             {review.username}
                         </Link>
-                        <p className="text-xs text-gray-500">{formatDate(review.created_at)}</p>
+                        <p className="text-xs text-ink-muted">{formatDate(review.created_at)}</p>
                     </div>
                 </div>
                 {/* Rating Badge */}
@@ -46,8 +49,8 @@ const ReviewPreviewCard = ({ review }) => {
 
             {/* Game Title */}
             <div className="mb-2">
-                <span className="text-xs text-gray-400 mr-1">Review for</span>
-                <Link to={`/game/${review.game_slug || review.igdb_game_id}`} className="font-bold text-primary-yellow hover:text-white transition-colors hover:underline decoration-primary-yellow/30 underline-offset-4 text-sm">
+                <span className="text-xs text-ink-secondary mr-1">Review for</span>
+                <Link to={`/game/${review.game_slug || review.igdb_game_id}`} className={`font-bold text-sm ${linkActionClasses}`}>
                     {review.game_name || 'Unknown Game'}
                 </Link>
             </div>
@@ -55,25 +58,25 @@ const ReviewPreviewCard = ({ review }) => {
             {/* Content Preview */}
             <div className="flex-grow mb-4">
                 {review.contains_spoiler ? (
-                    <div className="bg-white/5 p-3 rounded-lg border border-dashed border-white/20 select-none">
+                    <div className="bg-surface-deep p-3 rounded-lg border border-dashed border-line-strong select-none">
                         <div className="flex items-center gap-2 mb-1">
-                            <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></div>
-                            <span className="text-[10px] font-black text-white/50 uppercase tracking-[0.2em]">
+                            <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></div>
+                            <span className="text-[10px] font-black text-ink-secondary uppercase tracking-[0.2em]">
                                 Spoiler Content
                             </span>
                         </div>
-                        <p className="text-xs text-gray-500 italic">This review contains spoilers. View full review to read.</p>
+                        <p className="text-xs text-ink-muted italic">This review contains spoilers. View full review to read.</p>
                     </div>
                 ) : (
-                    <p className="text-gray-300 text-sm whitespace-pre-wrap leading-relaxed break-words line-clamp-3">
+                    <p className="text-ink-secondary text-sm whitespace-pre-wrap leading-relaxed break-words line-clamp-3">
                         {displayedContent}
                     </p>
                 )}
             </div>
 
             {/* Footer Actions / Links */}
-            <div className="mt-auto pt-3 border-t border-gray-800 flex justify-between items-center">
-                <div className="flex gap-4 text-xs text-gray-500">
+            <div className="mt-auto pt-3 border-t border-line-subtle flex justify-between items-center">
+                <div className="flex gap-4 text-xs text-ink-muted">
                     <div className="flex items-center gap-1">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
@@ -89,9 +92,9 @@ const ReviewPreviewCard = ({ review }) => {
                 </div>
                 <Link
                     to={`/profile/${review.username}/reviews/${review.id}`}
-                    className="text-xs font-bold text-primary-yellow hover:text-white transition-colors"
+                    className={`text-xs font-bold text-action hover:text-action-hover rounded-sm transition-colors ${focusClasses}`}
                 >
-                    Read Full Review →
+                    Read Full Review
                 </Link>
             </div>
         </div>

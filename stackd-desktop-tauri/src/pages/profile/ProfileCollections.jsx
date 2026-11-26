@@ -56,10 +56,12 @@ const ProfileCollections = () => {
         return result;
     }, [collections, sortBy, visibilityFilter, isOwner]);
 
+    const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+
     if (loading) {
         return (
             <div className="flex justify-center items-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-yellow"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-selection"></div>
             </div>
         );
     }
@@ -67,11 +69,10 @@ const ProfileCollections = () => {
     return (
         <div>
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-                <h3 className="text-2xl font-bold text-white flex items-center gap-3">
-                    <PlayingCardsFan size={24} className="text-primary-yellow" />
+                <h3 className="text-2xl font-bold text-ink-primary flex items-center gap-3">
                     Collections
                     {!loading && collections.length > 0 && (
-                        <span className="text-sm font-normal text-gray-400">
+                        <span className="text-lg font-normal text-ink-secondary">
                             ({processedCollections.length})
                         </span>
                     )}
@@ -80,8 +81,9 @@ const ProfileCollections = () => {
                 <div className="flex items-center gap-3 w-full md:w-auto">
                     {isOwner && (
                         <button
+                            type="button"
                             onClick={() => navigate('/collections/new')}
-                            className="flex items-center gap-2 px-4 py-2 bg-primary-yellow text-primary-navy-dark rounded-lg hover:opacity-90 font-semibold transition-all whitespace-nowrap cursor-pointer"
+                            className={`flex items-center gap-2 px-4 py-2 bg-action hover:bg-action-hover active:bg-action-active text-action-ink rounded-lg font-semibold transition-all whitespace-nowrap cursor-pointer ${focusClasses}`}
                         >
                             <Plus size={18} />
                             New Collection
@@ -96,7 +98,7 @@ const ProfileCollections = () => {
                     {/* Visibility filter (Solo para el dueño) */}
                     {isOwner && (
                         <div className="flex flex-wrap gap-2">
-                            <span className="text-gray-400 text-sm self-center mr-2">Visibility:</span>
+                            <span className="text-ink-secondary text-sm self-center mr-2">Visibility:</span>
                             {[
                                 { value: 'all', label: 'All', Icon: PlayingCardsFan },
                                 { value: 'public', label: 'Public', Icon: Eye },
@@ -104,10 +106,11 @@ const ProfileCollections = () => {
                             ].map(filter => (
                                 <button
                                     key={filter.value}
+                                    type="button"
                                     onClick={() => setVisibilityFilter(filter.value)}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 cursor-pointer  ${visibilityFilter === filter.value
-                                        ? 'bg-primary-yellow text-primary-navy-dark'
-                                        : 'bg-primary-navy-dark text-gray-400 hover:text-white hover:bg-primary-navy-light'
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 cursor-pointer ${focusClasses} ${visibilityFilter === filter.value
+                                        ? 'bg-selection text-selection-ink'
+                                        : 'bg-surface-card text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
                                         }`}
                                 >
                                     <filter.Icon size={14} />
@@ -120,7 +123,7 @@ const ProfileCollections = () => {
                     {/* Sort Options */}
                     <div className="flex flex-wrap gap-4 items-center">
                         <div className="flex items-center gap-2">
-                            <span className="text-gray-400 text-sm">Sort by:</span>
+                            <span className="text-ink-secondary text-sm">Sort by:</span>
                             <CustomSelect
                                 options={[
                                     { value: 'recent', label: 'Recently Created' },
@@ -139,29 +142,30 @@ const ProfileCollections = () => {
             )}
 
             {collections.length === 0 ? (
-                <div className="text-center py-16 bg-primary-navy-dark rounded-xl">
+                <div className="text-center py-16 bg-surface-card rounded-xl">
                     <div className="flex justify-center mb-4">
-                        <div className="p-4 bg-primary-navy rounded-full">
-                            <PlayingCardsFan size={32} className="text-gray-500" />
+                        <div className="p-4 bg-surface-deep rounded-full">
+                            <PlayingCardsFan size={32} className="text-ink-muted" />
                         </div>
                     </div>
-                    <p className="text-gray-400 mb-6">
+                    <p className="text-ink-secondary mb-6">
                         {isOwner
                             ? "You haven't created any collections yet."
                             : "This user doesn't have any public collections."}
                     </p>
                     {isOwner && (
                         <button
+                            type="button"
                             onClick={() => navigate('/collections/new')}
-                            className="px-6 py-2 bg-primary-yellow text-primary-navy-dark rounded-lg font-semibold hover:opacity-90 transition-all inline-flex items-center gap-2"
+                            className={`px-6 py-2 bg-action hover:bg-action-hover active:bg-action-active text-action-ink rounded-lg font-semibold transition-all inline-flex items-center gap-2 cursor-pointer ${focusClasses}`}
                         >
                             <Plus size={18} /> Create your first collection
                         </button>
                     )}
                 </div>
             ) : processedCollections.length === 0 ? (
-                <div className="text-center py-16 bg-primary-navy-dark rounded-xl">
-                    <p className="text-gray-400">
+                <div className="text-center py-16 bg-surface-card rounded-xl">
+                    <p className="text-ink-secondary">
                         No collections match your filters.
                     </p>
                 </div>

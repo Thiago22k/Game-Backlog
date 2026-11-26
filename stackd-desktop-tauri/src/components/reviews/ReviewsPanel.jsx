@@ -44,9 +44,9 @@ const ReviewsPanel = ({ game, onReviewUpdated, myReview, onRequestEditReview }) 
                 setTimeout(() => {
                     element.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     // Optional: add a temporary highlight effect
-                    element.classList.add('ring-2', 'ring-primary-yellow', 'transition-all', 'duration-1000');
+                    element.classList.add('ring-2', 'ring-selection', 'transition-all', 'duration-1000');
                     setTimeout(() => {
-                        element.classList.remove('ring-2', 'ring-primary-yellow');
+                        element.classList.remove('ring-2', 'ring-selection');
                     }, 2000);
                 }, 100);
             }
@@ -60,8 +60,8 @@ const ReviewsPanel = ({ game, onReviewUpdated, myReview, onRequestEditReview }) 
 
     if (loading) {
         return <div className="animate-pulse space-y-4">
-            <div className="h-32 bg-primary-navy-dark rounded-xl"></div>
-            <div className="h-32 bg-primary-navy-dark rounded-xl"></div>
+            <div className="h-32 bg-surface-card rounded-xl"></div>
+            <div className="h-32 bg-surface-card rounded-xl"></div>
         </div>;
     }
 
@@ -72,7 +72,7 @@ const ReviewsPanel = ({ game, onReviewUpdated, myReview, onRequestEditReview }) 
             {/* Mi Reseña */}
             {myReview && (
                 <div className="space-y-3">
-                    <h4 className="text-xs font-black uppercase text-gray-500 tracking-widest pl-2">Your Review</h4>
+                    <h4 className="text-xs font-black uppercase text-ink-muted tracking-widest pl-2">Your Review</h4>
                     <ReviewCard
                         review={myReview}
                         onReviewUpdated={onRequestEditReview}
@@ -84,20 +84,20 @@ const ReviewsPanel = ({ game, onReviewUpdated, myReview, onRequestEditReview }) 
             {/* Reseñas de Otros */}
             {reviews.length > 0 ? (
                 <div className="space-y-4">
-                    {myReview && <h4 className="text-xs font-black uppercase text-gray-500 tracking-widest pl-2 mt-6">Other Reviews</h4>}
+                    {myReview && <h4 className="text-xs font-black uppercase text-ink-muted tracking-widest pl-2 mt-6">Other Reviews</h4>}
                     {reviews.map(review => (
                         <ReviewCard key={review.id} review={review} onReviewDeleted={handleSaveSuccess} />
                     ))}
                 </div>
             ) : (
                 !myReview && (
-                    <div className="bg-primary-navy-dark border border-dashed border-gray-700 rounded-2xl p-12 text-center">
-                        <MessageSquare size={48} className="mx-auto text-gray-600 mb-4" />
-                        <p className="text-gray-400 font-medium">There are no reviews for this game yet.</p>
+                    <div className="bg-surface-card border border-dashed border-line rounded-2xl p-12 text-center">
+                        <MessageSquare size={48} className="mx-auto text-ink-muted mb-4" />
+                        <p className="text-ink-secondary font-medium">There are no reviews for this game yet.</p>
                         {isAuthenticated && (
                             <button
                                 onClick={onRequestEditReview}
-                                className="mt-4 text-primary-yellow font-bold hover:underline"
+                                className="mt-4 text-action hover:text-action-hover font-bold hover:underline rounded-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             >
                                 Be the first to share your opinion!
                             </button>

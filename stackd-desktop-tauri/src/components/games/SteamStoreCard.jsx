@@ -95,17 +95,17 @@ const SteamStoreCard = ({ game, userGame }) => {
     const alreadyOwnedOnSteam = userGame?.source === 'steam';
 
     return (
-        <div className="bg-primary-navy-dark rounded-2xl overflow-hidden border border-white/5">
-            <div className="px-4 pt-4 pb-4 space-y-3">
+        <div className="overflow-hidden rounded-2xl border border-line-subtle bg-surface-card">
+            <div className="space-y-3 px-4 pb-4 pt-4">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <SteamIcon className="w-4 h-4 fill-[#00adee]" />
-                        <p className="text-xs uppercase tracking-widest text-gray-400 font-semibold">
+                        <SteamIcon className="h-4 w-4 fill-[#00adee]" />
+                        <p className="text-xs font-semibold uppercase tracking-widest text-ink-secondary">
                             Steam Store
                         </p>
                     </div>
                     {hasDiscount && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-extrabold">
+                        <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/20 px-2 py-0.5 text-xs font-extrabold tabular-nums text-emerald-300">
                             <Tag size={11} />
                             -{priceInfo.discount_percent}%
                         </span>
@@ -113,31 +113,35 @@ const SteamStoreCard = ({ game, userGame }) => {
                 </div>
 
                 {/* Price display */}
-                <div className="flex items-baseline justify-between bg-primary-navy rounded-xl px-3.5 py-2.5">
+                <div className="flex items-baseline justify-between rounded-xl bg-surface-deep px-3.5 py-2.5">
                     {priceInfo.is_free ? (
                         <span className="text-sm font-bold text-emerald-400">Free to Play</span>
                     ) : hasPrice ? (
                         <div className="flex items-baseline gap-2">
                             {hasDiscount && priceInfo.initial_formatted && (
-                                <span className="text-xs text-gray-500 line-through">
+                                <span className="text-xs text-ink-muted line-through tabular-nums">
                                     {priceInfo.initial_formatted}
                                 </span>
                             )}
                             <span
-                                className={`text-lg font-black leading-none ${hasDiscount ? 'text-emerald-400' : 'text-white'
+                                className={`text-lg font-black leading-none tabular-nums ${hasDiscount ? 'text-emerald-400' : 'text-ink-primary'
                                     }`}
                             >
                                 {priceInfo.final_formatted}
                             </span>
                         </div>
                     ) : priceInfo.coming_soon ? (
-                        <span className="text-xs font-semibold text-gray-300">Coming Soon on Steam</span>
+                        <span className="text-xs font-semibold text-ink-secondary">
+                            Coming Soon on Steam
+                        </span>
                     ) : (
-                        <span className="text-xs font-semibold text-gray-400">Available on Steam</span>
+                        <span className="text-xs font-semibold text-ink-secondary">
+                            Available on Steam
+                        </span>
                     )}
 
                     {priceInfo.currency && hasPrice && !priceInfo.is_free && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
                             {priceInfo.currency}
                         </span>
                     )}
@@ -148,15 +152,18 @@ const SteamStoreCard = ({ game, userGame }) => {
                     href={priceInfo.store_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#171a21] hover:bg-[#1f242e] border border-[#00adee]/30 hover:border-[#00adee]/60 text-white text-xs font-bold transition-all shadow-sm"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#00adee]/30 bg-[#171a21] px-4 py-2.5 text-xs font-bold text-ink-primary shadow-sm transition-all hover:border-[#00adee]/60 hover:bg-[#1f242e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
-                    <SteamIcon className="w-4 h-4 fill-[#00adee]" />
+                    <SteamIcon className="h-4 w-4 fill-[#00adee]" />
                     <span>
-                        {alreadyOwnedOnSteam || priceInfo.coming_soon || priceInfo.is_free || !hasPrice
+                        {alreadyOwnedOnSteam ||
+                            priceInfo.coming_soon ||
+                            priceInfo.is_free ||
+                            !hasPrice
                             ? 'View on Steam'
                             : 'Buy on Steam'}
                     </span>
-                    <ExternalLink size={13} className="text-gray-400" />
+                    <ExternalLink size={13} className="text-ink-secondary" />
                 </a>
             </div>
         </div>

@@ -101,7 +101,7 @@ const SteamCallback = () => {
   };
 
   return (
-    <div className="min-h-screen bg-primary-navy-ultra-dark flex items-center justify-center px-6">
+    <div className="min-h-screen bg-surface-canvas flex items-center justify-center px-6">
       <div className="w-full max-w-sm text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00adee]/15 text-[#00adee] text-xs font-medium mb-6">
           <SteamIcon className="w-3.5 h-3.5 fill-current" />
@@ -110,38 +110,38 @@ const SteamCallback = () => {
 
         <div className="flex justify-center mb-4">
           {isError ? (
-            <AlertCircle size={48} className="text-red-400" />
+            <AlertCircle size={48} className="text-rose-400" />
           ) : (
-            <CheckCircle2 size={48} className="text-primary-cyan" />
+            <CheckCircle2 size={48} className="text-status-success" />
           )}
         </div>
 
-        <h1 className="text-2xl font-bold text-white mb-2 tracking-tight">{copy.title}</h1>
+        <h1 className="text-2xl font-bold text-ink-primary mb-2 tracking-tight">{copy.title}</h1>
 
         {isError && (
-          <p className="text-sm text-red-300 mb-2">
+          <p className="text-sm text-rose-400 mb-2">
             {STEAM_AUTH_ERRORS[code] || STEAM_AUTH_ERRORS.error}
           </p>
         )}
 
-        <p className="text-sm text-gray-400">{copy.text}</p>
+        <p className="text-sm text-ink-secondary">{copy.text}</p>
 
         {needsManualContinue ? (
           <div className="mt-6">
-            <p className="text-xs text-gray-500 mb-3">
+            <p className="text-xs text-ink-muted mb-3">
               We couldn't close this window automatically.
             </p>
             <button
               type="button"
               onClick={handleContinue}
-              className="w-full h-11 bg-primary-yellow hover:bg-yellow-400 text-primary-navy font-bold rounded-md transition-all text-sm"
+              className="w-full h-11 bg-action hover:bg-action-hover active:bg-action-active text-action-ink font-bold rounded-md transition-all text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               {isError ? (flow === 'link' ? 'Back to settings' : 'Back to login') : 'Continue to Stackd'}
             </button>
           </div>
         ) : (
           <div className="mt-6 flex justify-center">
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-yellow border-t-transparent" />
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-selection border-t-transparent" />
           </div>
         )}
       </div>

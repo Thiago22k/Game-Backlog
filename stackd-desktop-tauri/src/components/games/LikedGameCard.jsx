@@ -55,12 +55,15 @@ const LikedGameCard = ({ game, showAddButton = true }) => {
             {/* Card Container */}
             <div
                 onClick={() => navigate(`/game/${slug}`)}
-                className="bg-primary-navy-dark rounded-2xl overflow-hidden hover:-translate-y-1 hover:bg-primary-navy-light transition-all duration-200 cursor-pointer group h-full flex flex-col"
+                className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-surface-card shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-1 hover:bg-surface-elevated"
             >
                 {/* Header con Botón Like, Rating (hover) y Options Menu */}
-                <div className="h-16 px-4 relative flex items-center justify-center w-full">
+                <div className="relative flex h-16 w-full items-center justify-center px-4">
                     {/* Like Button (Izquierda) */}
-                    <div onClick={(e) => e.stopPropagation()} className="absolute left-4 top-4 z-20">
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute left-4 top-4 z-20"
+                    >
                         <GameLikeButton
                             igdbGameId={gameId}
                             gameName={game.name}
@@ -73,11 +76,8 @@ const LikedGameCard = ({ game, showAddButton = true }) => {
 
                     {/* Star Rating (Centro, on hover) */}
                     {currentRating > 0 && (
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none">
-                            <StarRating
-                                rating={currentRating}
-                                interactive={false}
-                            />
+                        <div className="pointer-events-none z-10 opacity-0 transition-opacity group-hover:opacity-100">
+                            <StarRating rating={currentRating} interactive={false} />
                         </div>
                     )}
 
@@ -89,7 +89,7 @@ const LikedGameCard = ({ game, showAddButton = true }) => {
                                 e.stopPropagation();
                                 toggleOptionsMenu();
                             }}
-                            className="p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
+                            className="cursor-pointer rounded-md p-2 text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
                             <MoreHorizontal size={20} />
                         </button>
@@ -97,7 +97,7 @@ const LikedGameCard = ({ game, showAddButton = true }) => {
                         {/* Options Dropdown */}
                         {showOptionsMenu && (
                             <div
-                                className="absolute right-0 top-full mt-1 w-48 bg-[#1e2330] rounded-lg shadow-xl border border-gray-700 py-1 z-50 overflow-hidden"
+                                className="absolute right-0 top-full z-50 mt-1 w-48 overflow-hidden rounded-lg border border-line bg-surface-elevated py-1 shadow-xl shadow-black/70"
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 {showAddButton && (
@@ -107,7 +107,7 @@ const LikedGameCard = ({ game, showAddButton = true }) => {
                                             closeOptionsMenu();
                                             handleAddToCollectionClick(e);
                                         }}
-                                        className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:bg-gray-800 hover:text-primary-yellow transition-colors"
+                                        className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-sm text-ink-secondary transition-colors hover:bg-surface-hover hover:text-selection"
                                     >
                                         <FolderPlus size={16} />
                                         <span>Add to Collection</span>
@@ -123,7 +123,7 @@ const LikedGameCard = ({ game, showAddButton = true }) => {
                     <img
                         src={artworkUrl}
                         alt={game.name}
-                        className="w-full h-32 object-cover rounded-lg"
+                        className="h-32 w-full rounded-lg bg-surface-deep object-cover"
                         loading="lazy"
                         onError={(e) => {
                             e.target.src = PLACEHOLDER_COVER;
@@ -132,25 +132,28 @@ const LikedGameCard = ({ game, showAddButton = true }) => {
                 </div>
 
                 {/* Cover Circular (mitad incrustado) */}
-                <div className="flex justify-center -mt-12 mb-3 z-10 relative">
+                <div className="relative z-10 -mt-12 mb-3 flex justify-center">
                     <img
                         src={coverUrl}
                         alt={game.name}
-                        className="w-24 h-24 rounded-full object-cover border-4 border-primary-navy-dark group-hover:border-primary-yellow transition-colors bg-primary-navy-dark"
+                        className="h-24 w-24 rounded-full border-4 border-surface-card bg-surface-deep object-cover transition-colors group-hover:border-selection"
                         loading="lazy"
                     />
                 </div>
 
                 {/* Info del juego */}
-                <div className="px-4 pb-5 text-center relative flex flex-col flex-grow">
-                    <h3 className="text-white font-bold text-base mb-1 line-clamp-2 min-h-[3rem] px-6" title={game.name}>
+                <div className="relative flex flex-grow flex-col px-4 pb-5 text-center">
+                    <h3
+                        className="mb-1 line-clamp-2 min-h-[3rem] px-6 text-base font-bold text-ink-primary"
+                        title={game.name}
+                    >
                         {game.name}
                     </h3>
                     <div className="mt-auto">
-                        <p className="text-gray-400 text-sm relative z-20">
+                        <p className="relative z-20 text-sm text-ink-secondary">
                             {genreId ? (
                                 <span
-                                    className="hover:text-primary-yellow hover:underline transition-colors cursor-pointer"
+                                    className="cursor-pointer transition-colors hover:text-action hover:underline"
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         navigate(`/explore?genres=${genreId}`);
@@ -160,23 +163,22 @@ const LikedGameCard = ({ game, showAddButton = true }) => {
                                 </span>
                             ) : (
                                 genre
-                            )} • {year}
+                            )}{' '}
+                            • {year}
                         </p>
                     </div>
                 </div>
             </div>
 
             {/* Add to Collection Modal */}
-            {
-                isCollectionModalOpen && (
-                    <AddToCollectionModal
-                        isOpen={isCollectionModalOpen}
-                        onClose={() => setIsCollectionModalOpen(false)}
-                        game={game}
-                    />
-                )
-            }
-        </div >
+            {isCollectionModalOpen && (
+                <AddToCollectionModal
+                    isOpen={isCollectionModalOpen}
+                    onClose={() => setIsCollectionModalOpen(false)}
+                    game={game}
+                />
+            )}
+        </div>
     );
 };
 

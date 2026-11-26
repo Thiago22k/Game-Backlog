@@ -40,57 +40,66 @@ const ReportModal = ({
     };
 
     return (
-        <div className="fixed inset-0 z-[500] bg-black/70 flex items-center justify-center p-4 backdrop-blur-sm">
-            <div className="bg-primary-navy border border-gray-700/50 rounded-xl max-w-lg w-full p-6 relative shadow-2xl animate-in fade-in zoom-in duration-200">
+        <div
+            onClick={() => !isSubmitting && handleClose()}
+            className="fixed inset-0 z-[500] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+        >
+            <div
+                onClick={(e) => e.stopPropagation()}
+                className="animate-in fade-in zoom-in relative w-full max-w-lg rounded-xl border border-line bg-surface-elevated p-6 shadow-2xl shadow-black/70 duration-200"
+            >
                 <button
+                    type="button"
                     onClick={handleClose}
-                    className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
+                    aria-label="Close"
+                    className="absolute right-4 top-4 cursor-pointer rounded-lg p-1 text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={isSubmitting}
                 >
                     <X size={20} />
                 </button>
 
-                <div className="flex items-center gap-3 mb-6">
-                    <div className="p-2 bg-red-500/10 rounded-lg">
-                        <Flag size={20} className="text-red-400" />
+                <div className="mb-6 flex items-center gap-3">
+                    <div className="rounded-lg bg-rose-500/15 p-2">
+                        <Flag size={20} className="text-rose-400" />
                     </div>
-                    <h3 className="text-xl font-bold text-white">
+                    <h3 className="text-xl font-bold text-ink-primary">
                         {title || `Report ${type.charAt(0).toUpperCase() + type.slice(1)}`}
                     </h3>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div>
-                        <label className="block text-sm font-medium text-gray-400 mb-2">Reason</label>
+                        <label className="mb-2 block text-sm font-medium text-ink-secondary">
+                            Reason
+                        </label>
                         <CustomSelect
-                            options={[
-                                { value: '', label: 'Select a reason...' },
-                                ...options
-                            ]}
+                            options={[{ value: '', label: 'Select a reason...' }, ...options]}
                             value={reason}
                             onChange={setReason}
                             containerClassName="w-full"
-                            className="w-full bg-primary-navy-dark py-2.5"
+                            className="w-full border border-line bg-surface-card py-2.5"
                             disabled={isSubmitting}
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-400 mb-2">Additional Details (Optional)</label>
+                        <label className="mb-2 block text-sm font-medium text-ink-secondary">
+                            Additional Details (Optional)
+                        </label>
                         <textarea
                             value={details}
                             onChange={(e) => setDetails(e.target.value)}
                             placeholder="Provide any extra context..."
-                            className="w-full bg-primary-navy-dark border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary-yellow transition-colors min-h-[120px] resize-none"
+                            className="min-h-[120px] w-full resize-none rounded-lg border border-line bg-surface-card px-4 py-3 text-ink-primary placeholder:text-ink-muted transition-colors hover:border-line-strong focus:border-selection focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                             disabled={isSubmitting}
                         />
                     </div>
 
-                    <div className="pt-2 flex gap-3">
+                    <div className="flex gap-3 pt-2">
                         <button
                             type="button"
                             onClick={handleClose}
-                            className="flex-1 py-3 px-4 bg-gray-800/50 hover:bg-gray-700 text-white rounded-lg font-semibold transition-colors border border-gray-700/50 disabled:opacity-50"
+                            className="flex-1 cursor-pointer rounded-lg border border-line bg-surface-card px-4 py-3 font-semibold text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                             disabled={isSubmitting}
                         >
                             Cancel
@@ -98,7 +107,7 @@ const ReportModal = ({
                         <button
                             type="submit"
                             disabled={isSubmitting || !reason}
-                            className="flex-[2] py-3 px-4 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold transition-colors disabled:opacity-50"
+                            className="flex-[2] cursor-pointer rounded-lg bg-rose-500 px-4 py-3 font-semibold text-ink-primary shadow-lg shadow-rose-500/20 transition-colors hover:bg-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {isSubmitting ? 'Sending Report...' : 'Submit Report'}
                         </button>

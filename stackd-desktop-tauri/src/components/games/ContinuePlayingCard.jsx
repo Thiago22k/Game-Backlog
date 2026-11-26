@@ -44,17 +44,17 @@ function formatRelativeTime(dateInput) {
 function getStatusMeta(status) {
     switch (status) {
         case "playing":
-            return { label: "Playing", Icon: Play, color: "text-primary-cyan" };
+            return { label: "Playing", Icon: Play, color: "text-status-success" };
         case "completed":
-            return { label: "Completed", Icon: Check, color: "text-emerald-400" };
+            return { label: "Completed", Icon: Check, color: "text-status-success" };
         case "backlog":
-            return { label: "Backlog", Icon: Archive, color: "text-purple-400" };
+            return { label: "Backlog", Icon: Archive, color: "text-action" };
         case "wishlist":
-            return { label: "Wishlist", Icon: ShoppingCart, color: "text-sky-400" };
+            return { label: "Wishlist", Icon: ShoppingCart, color: "text-status-info" };
         case "dropped":
             return { label: "Dropped", Icon: Trash2, color: "text-rose-400" };
         default:
-            return { label: "In Library", Icon: Library, color: "text-gray-400" };
+            return { label: "In Library", Icon: Library, color: "text-ink-secondary" };
     }
 }
 
@@ -95,87 +95,89 @@ const ContinuePlayingCard = ({
         getStatusMeta(item.status);
 
     return (
-        <div className="rounded-2xl bg-primary-navy-dark p-4 flex items-stretch gap-4 transition-colors hover:bg-primary-navy-light">
+        <div className="flex items-stretch gap-4 rounded-2xl bg-surface-card p-4 shadow-md shadow-black/30 transition-colors hover:bg-surface-elevated">
             {/* Carátula vertical con badge limpio de plataforma */}
             <div
                 onClick={() => navigate(`/game/${slug}`)}
-                className="relative w-32 sm:w-36 aspect-[3/4] rounded-xl overflow-hidden bg-primary-navy shrink-0 cursor-pointer group"
+                className="group relative aspect-[3/4] w-32 shrink-0 cursor-pointer overflow-hidden rounded-xl bg-surface-deep sm:w-36"
             >
                 <img
                     src={getGameCover(details)}
                     alt={title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
                 <span
                     title={isSteam ? "Steam" : "Local"}
-                    className="absolute bottom-2 left-2 w-7 h-7 rounded-lg bg-black/80 backdrop-blur-sm grid place-items-center text-white"
+                    className="absolute bottom-2 left-2 grid h-7 w-7 place-items-center rounded-lg bg-surface-deep/90 text-ink-primary backdrop-blur-sm"
                 >
                     {isSteam ? (
-                        <SteamIcon className="w-4 h-4 fill-current" />
+                        <SteamIcon className="h-4 w-4 fill-current" />
                     ) : (
-                        <HardDrive className="w-3.5 h-3.5 text-gray-200" />
+                        <HardDrive className="h-3.5 w-3.5 text-ink-secondary" />
                     )}
                 </span>
             </div>
 
             {/* Información y acciones */}
-            <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+            <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
                 <div className="space-y-2">
                     {/* Título + indicador en vivo si está abierto */}
                     <div className="flex items-center gap-2">
                         <h3
                             onClick={() => navigate(`/game/${slug}`)}
                             title={title}
-                            className="text-lg sm:text-xl font-extrabold text-white truncate cursor-pointer hover:text-primary-yellow transition-colors flex-1 min-w-0"
+                            className="min-w-0 flex-1 cursor-pointer truncate text-lg font-extrabold text-ink-primary transition-colors hover:text-selection sm:text-xl"
                         >
                             {title}
                         </h3>
                         {isRunning && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-cyan/15 text-primary-cyan text-[11px] font-semibold shrink-0">
-                                <Gamepad2 className="w-3 h-3 animate-pulse" />
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-status-success/15 px-2 py-0.5 text-[11px] font-semibold text-status-success">
+                                <Gamepad2 className="h-3 w-3 animate-pulse" />
                                 Live
                             </span>
                         )}
                     </div>
 
                     {/* Estado de biblioteca con icono */}
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-gray-300">
-                        <StatusIcon className={`w-3.5 h-3.5 shrink-0 ${statusColor}`} />
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-ink-secondary">
+                        <StatusIcon className={`h-3.5 w-3.5 shrink-0 ${statusColor}`} />
                         <span>{statusLabel}</span>
                     </div>
 
                     {/* Línea única unificada de metadatos */}
-                    <p className="text-xs text-gray-400 truncate">
+                    <p className="truncate text-xs text-ink-secondary">
                         Time played:{" "}
-                        <span className="text-gray-200 font-semibold tabular-nums">
+                        <span className="font-semibold tabular-nums text-ink-primary">
                             {formatPlaytimeShort(playtimeMins)}
                         </span>
-                        <span className="mx-1.5 text-gray-600">·</span>
+                        <span className="mx-1.5 text-ink-muted">·</span>
                         Last played:{" "}
-                        <span className="text-gray-200 font-semibold">
+                        <span className="font-semibold text-ink-primary">
                             {lastPlayedValue ? formatRelativeTime(lastPlayedValue) : "Never"}
                         </span>
                     </p>
 
                     {/* Bloque inferior: Barra de logros (Steam) o info de ejecutable (Local) */}
                     {hasAchievements ? (
-                        <div className="pt-1 space-y-1.5">
+                        <div className="space-y-1.5 pt-1">
                             <div className="flex items-center justify-between text-xs">
-                                <span className="text-gray-400 font-medium">Achievements</span>
-                                <span className="text-gray-200 font-bold tabular-nums">
+                                <span className="font-medium text-ink-secondary">
+                                    Achievements
+                                </span>
+                                <span className="font-bold tabular-nums text-ink-primary">
                                     {achievementsUnlocked}/{achievementsTotal}
                                 </span>
                             </div>
-                            <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-deep">
                                 <div
-                                    className="h-full rounded-full bg-primary-cyan transition-all duration-300"
+                                    className="h-full rounded-full bg-status-success transition-all duration-300"
                                     style={{ width: `${achievementPct}%` }}
                                 />
                             </div>
                         </div>
                     ) : (
-                        <div className="pt-1 flex items-center gap-1.5 text-xs text-gray-400 truncate">
-                            <FileCog className="w-3.5 h-3.5 text-gray-500 shrink-0" />
+                        <div className="flex items-center gap-1.5 truncate pt-1 text-xs text-ink-secondary">
+                            <FileCog className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
                             <span className="truncate">
                                 {linkedExe?.fileName
                                     ? `${linkedExe.fileName}${linkedExe.verified ? " · Playtime tracked" : ""
@@ -189,24 +191,24 @@ const ContinuePlayingCard = ({
                 </div>
 
                 {/* Fila inferior: Botón principal Continue + Engranaje */}
-                <div className="pt-3 flex items-center gap-2">
+                <div className="flex items-center gap-2 pt-3">
                     <button
                         type="button"
                         onClick={() => onPlay?.(item)}
                         disabled={isRunning}
-                        className={`flex-1 h-10 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors ${isRunning
-                                ? "bg-primary-cyan/20 text-primary-cyan cursor-not-allowed"
-                                : "bg-primary-yellow hover:bg-yellow-300 text-primary-navy cursor-pointer"
+                        className={`flex h-10 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:text-sm ${isRunning
+                                ? "cursor-not-allowed bg-status-success/15 text-status-success"
+                                : "cursor-pointer bg-action text-action-ink hover:bg-action-hover active:bg-action-active"
                             }`}
                     >
                         {isRunning ? (
                             <>
-                                <Gamepad2 className="w-4 h-4 animate-pulse" />
+                                <Gamepad2 className="h-4 w-4 animate-pulse" />
                                 <span>Running</span>
                             </>
                         ) : (
                             <>
-                                <Play className="w-4 h-4 fill-current" />
+                                <Play className="h-4 w-4 fill-current" />
                                 <span>Continue</span>
                             </>
                         )}
@@ -217,9 +219,9 @@ const ContinuePlayingCard = ({
                         onClick={() => onOpenSettings?.(item)}
                         title="Game settings"
                         aria-label="Game settings"
-                        className="w-10 h-10 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-gray-300 hover:text-white grid place-items-center shrink-0 transition-colors cursor-pointer"
+                        className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-surface-elevated text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
-                        <Settings className="w-4 h-4" />
+                        <Settings className="h-4 w-4" />
                     </button>
                 </div>
             </div>

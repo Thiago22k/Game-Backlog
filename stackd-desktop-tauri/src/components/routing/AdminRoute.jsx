@@ -10,10 +10,10 @@ const AdminRoute = ({ children }) => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-primary-navy flex flex-col">
+            <div className="min-h-screen bg-surface-canvas flex flex-col">
                 <Navbar />
                 <div className="flex-1 flex justify-center items-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary-yellow"></div>
+                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-selection"></div>
                 </div>
                 <Footer />
             </div>
@@ -26,20 +26,21 @@ const AdminRoute = ({ children }) => {
 
     if (user.role !== 'admin') {
         return (
-            <div className="min-h-screen bg-primary-navy flex flex-col">
+            <div className="min-h-screen bg-surface-canvas flex flex-col">
                 <Navbar />
                 <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center py-12">
-                    <div className="bg-primary-navy-dark border border-gray-700/50 rounded-2xl p-8 max-w-md w-full text-center shadow-xl">
-                        <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                            <ShieldAlert className="w-8 h-8 text-red-400" />
+                    <div className="bg-surface-card border border-line-subtle rounded-2xl p-8 max-w-md w-full text-center shadow-xl shadow-black/40">
+                        <div className="w-16 h-16 bg-rose-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <ShieldAlert className="w-8 h-8 text-rose-400" />
                         </div>
-                        <h2 className="text-2xl font-bold text-white mb-2">Access Denied</h2>
-                        <p className="text-gray-400 mb-6 leading-relaxed">
+                        <h2 className="text-2xl font-bold text-ink-primary mb-2">Access Denied</h2>
+                        <p className="text-ink-secondary mb-6 leading-relaxed">
                             You must be an administrator to view this page. If you believe this is a mistake, please contact support.
                         </p>
                         <button
+                            type="button"
                             onClick={() => window.location.href = '/'}
-                            className="w-full py-3 bg-gray-800 hover:bg-gray-700 text-white rounded-lg font-medium transition-colors"
+                            className="w-full py-3 bg-surface-elevated hover:bg-surface-hover text-ink-primary rounded-lg font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
                             Return Home
                         </button>
