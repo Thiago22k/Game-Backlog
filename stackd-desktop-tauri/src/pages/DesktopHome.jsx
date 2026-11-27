@@ -6,8 +6,10 @@ import {
     getAllLinkedExecutables,
 } from "../utils/localExecutables";
 import GameSettingsModal from "../components/games/GameSettingsModal";
+import AddLocalGameModal from "../components/games/AddLocalGameModal";
 import {
     Play,
+    Plus,
     RefreshCw,
     Astroid,
     Gamepad2,
@@ -46,6 +48,7 @@ export default function DesktopHome() {
     const [runningGameId, setRunningGameId] = useState(null);
     const [loading, setLoading] = useState(true);
     const [settingsGame, setSettingsGame] = useState(null);
+    const [isAddLocalOpen, setIsAddLocalOpen] = useState(false);
     const [installedSteamIds, setInstalledSteamIds] = useState(() => new Set());
     const [achievementsMap, setAchievementsMap] = useState({});
 
@@ -130,7 +133,6 @@ export default function DesktopHome() {
                 const linkedMap = getAllLinkedExecutables();
 
                 const active = userGames.find((g) => {
-                    // 1. Coincidencia exacta por ejecutable local vinculado (ej. PES2017.exe)
                     const linked = linkedMap[String(g.igdb_game_id)];
                     if (linked?.fileName) {
                         const targetExe = linked.fileName.toLowerCase();
@@ -147,7 +149,6 @@ export default function DesktopHome() {
                         if (matchedByExe) return true;
                     }
 
-                    // 2. Fallback por nombre del juego (Steam / sin .exe vinculado)
                     const title = (g.name || g.game_details?.name || "").toLowerCase();
                     if (title.length < 3) return false;
                     return procs.some((p) => {
@@ -174,7 +175,7 @@ export default function DesktopHome() {
         }
     }, [userGames, runningGameId]);
 
-    // Ordenar por actividad reciente real (en ejecución primero, luego última sesión / fecha)
+    // Filtrar y ordenar solo juegos jugados realmente (incluye Playing, Completed, etc.)
     const orderedGames = useMemo(() => {
         if (!userGames.length) return [];
 
@@ -183,19 +184,23 @@ export default function DesktopHome() {
             const playedTs = g.last_played_at
                 ? new Date(g.last_played_at).getTime()
                 : 0;
-            if (localTs > 0 || playedTs > 0) {
-                return Math.max(localTs, Number.isNaN(playedTs) ? 0 : playedTs);
-            }
-            // Respaldo solo si nunca se ha jugado (sin usar updated_at para que un sync no lo suba)
-            const createdTs = new Date(g.created_at || 0).getTime();
-            return Number.isNaN(createdTs) ? 0 : createdTs;
+            return Math.max(localTs, Number.isNaN(playedTs) ? 0 : playedTs);
         };
 
-        return [...userGames].sort((a, b) => {
-            if (a.igdb_game_id === runningGameId) return -1;
-            if (b.igdb_game_id === runningGameId) return 1;
-            return getLastActivityTs(b) - getLastActivityTs(a);
-        });
+        return userGames
+            .filter((g) => {
+                if (g.igdb_game_id === runningGameId) return true;
+                const playtime = getPlaytimeMinutes(g);
+                const lastActivityTs = getLastActivityTs(g);
+                return playtime > 0 || lastActivityTs > 0;
+            })
+            .sort((a, b) => {
+                if (a.igdb_game_id === runningGameId) return -1;
+                if (b.igdb_game_id === runningGameId) return 1;
+                const diffTs = getLastActivityTs(b) - getLastActivityTs(a);
+                if (diffTs !== 0) return diffTs;
+                return getPlaytimeMinutes(b) - getPlaytimeMinutes(a);
+            });
     }, [userGames, runningGameId, localRecentMap]);
 
     const continueCards = orderedGames.slice(0, 4);
@@ -265,11 +270,32 @@ export default function DesktopHome() {
                 if (b.igdb_game_id === runningGameId) return 1;
                 return getPlaytimeMinutes(b) - getPlaytimeMinutes(a);
             });
-    }, [userGames, installedSteamIds, runningGameId]);
+    }, [userGames, installedSteamIds, runningGameId, isAddLocalOpen]);
 
     const isGameRunning = (gameItem) => {
         if (!gameItem || !runningGameId) return false;
         return gameItem.igdb_game_id === runningGameId;
+    };
+
+    const autoPromoteToPlaying = (gameItem) => {
+        if (!gameItem || !["backlog", "wishlist"].includes(gameItem.status)) return;
+        const gameId = gameItem.igdb_game_id;
+
+        setUserGames((prev) =>
+            prev.map((item) =>
+                item.igdb_game_id === gameId ? { ...item, status: "playing" } : item
+            )
+        );
+
+        axios
+            .put(ENDPOINTS.GAMES.UPDATE(gameId), {
+                status: "playing",
+                rating: gameItem.rating ?? null,
+            })
+            .then(() => {
+                window.dispatchEvent(new Event("stackd:library-updated"));
+            })
+            .catch(() => { });
     };
 
     const handleLaunchGame = async (gameItem) => {
@@ -298,6 +324,7 @@ export default function DesktopHome() {
 
             if (alreadyOpen) {
                 setRunningGameId(gameItem.igdb_game_id);
+                autoPromoteToPlaying(gameItem);
                 toast("This game is already running");
                 return;
             }
@@ -310,6 +337,7 @@ export default function DesktopHome() {
             try {
                 await invoke("launch_local_executable", { exePath: linkedExe.exePath });
                 setRunningGameId(gameItem.igdb_game_id);
+                autoPromoteToPlaying(gameItem);
                 toast.success(`Launching ${gameTitle}...`);
             } catch (err) {
                 toast.error(typeof err === "string" ? err : "Failed to launch game");
@@ -318,11 +346,23 @@ export default function DesktopHome() {
         }
 
         if (appId) {
+            autoPromoteToPlaying(gameItem);
             window.location.href = `steam://rungameid/${appId}`;
             toast.success(`Launching ${gameTitle} on Steam...`);
             return;
         }
         navigate(`/game/${slug}`);
+    };
+
+    const handleInstallSteamGame = (gameItem) => {
+        const details = gameItem.game_details || gameItem;
+        const gameTitle = details.name || gameItem.name || "game";
+        const appId = Number(gameItem.steam_appid || details.steam_appid || 0);
+
+        if (appId > 0) {
+            window.location.href = `steam://install/${appId}`;
+            toast.success(`Opening Steam installer for ${gameTitle}...`);
+        }
     };
 
     const handleQuickSync = async () => {
@@ -404,7 +444,7 @@ export default function DesktopHome() {
                             to="/explore"
                             className="flex items-center gap-1 rounded-sm text-xs font-semibold text-action transition-colors hover:text-action-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
-                            Browse full catalog <ArrowRight className="h-3.5 w-3.5" />
+                            Browse full catalog
                         </Link>
                     </div>
                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5">
@@ -414,7 +454,7 @@ export default function DesktopHome() {
                                 onClick={() => navigate(`/game/${g.slug || g.id}`)}
                                 className="group cursor-pointer"
                             >
-                                <div className="aspect-[3/4] overflow-hidden rounded-xl bg-surface-card ring-1 ring-line transition group-hover:ring-selection">
+                                <div className="aspect-[3/4] overflow-hidden rounded-xl bg-surface-card">
                                     <img
                                         src={getGameCover(g)}
                                         alt={g.name}
@@ -438,7 +478,7 @@ export default function DesktopHome() {
             {steamStatus && !steamStatus.linked ? (
                 <SteamLinkBanner prompt={steamPrompt} />
             ) : steamStatus?.linked ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-card px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between shadow-md shadow-black/30 gap-3 rounded-2xl bg-surface-card px-4 py-3">
                     <div className="flex items-center gap-3">
                         <div className="grid h-8 w-8 place-items-center rounded-lg bg-[#00adee]/15 text-[#00adee]">
                             <SteamIcon className="h-4 w-4 fill-current" />
@@ -490,6 +530,12 @@ export default function DesktopHome() {
 
                     <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
                         {continueCards.map((item) => {
+                            const details = item.game_details || item;
+                            const appId = Number(
+                                item.steam_appid || details.steam_appid || 0
+                            );
+                            const isSteamInstalled =
+                                appId > 0 && installedSteamIds.has(appId);
                             const lastPlayedValue =
                                 localRecentMap[String(item.igdb_game_id)] || item.last_played_at;
                             const linkedExe = getLinkedExecutable(item.igdb_game_id);
@@ -507,9 +553,11 @@ export default function DesktopHome() {
                                     key={item.id || item.igdb_game_id}
                                     item={enrichedItem}
                                     isRunning={isGameRunning(item)}
+                                    isSteamInstalled={isSteamInstalled}
                                     lastPlayedValue={lastPlayedValue}
                                     linkedExe={linkedExe}
                                     onPlay={handleLaunchGame}
+                                    onInstall={handleInstallSteamGame}
                                     onOpenSettings={setSettingsGame}
                                 />
                             );
@@ -520,38 +568,58 @@ export default function DesktopHome() {
                 <div className="space-y-3 rounded-2xl border border-dashed border-line bg-surface-card p-8 text-center">
                     <Gamepad2 className="mx-auto h-10 w-10 text-ink-muted" />
                     <h2 className="text-lg font-bold text-ink-primary">
-                        Your library is empty
+                        {userGames.length > 0
+                            ? "No recently played games yet"
+                            : "Your library is empty"}
                     </h2>
                     <p className="mx-auto max-w-md text-xs text-ink-secondary">
-                        Import your Steam library or browse the catalog to start tracking
-                        your games.
+                        {userGames.length > 0
+                            ? "Launch any game from your PC or sync your Steam playtime to see your recent sessions here."
+                            : "Import your Steam library or browse the catalog to start tracking your games."}
                     </p>
                     <button
-                        onClick={() => navigate("/explore")}
+                        onClick={() =>
+                            navigate(
+                                userGames.length > 0
+                                    ? `/profile/${user.username}/games`
+                                    : "/explore"
+                            )
+                        }
                         className="cursor-pointer rounded-xl bg-action px-4 py-2 text-xs font-bold text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
-                        Explore Games
+                        {userGames.length > 0 ? "Go to Library" : "Explore Games"}
                     </button>
                 </div>
             )}
 
             {/* 3 · Ready to Play */}
-            {readyToPlayGames.length > 0 && (
-                <section>
-                    <div className="mb-4 flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                            <h2 className="text-base font-bold text-ink-primary">
-                                Ready to Play
-                            </h2>
-                            <span className="rounded-full bg-status-success/15 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-status-success">
-                                {readyToPlayGames.length}
-                            </span>
-                        </div>
-                        <span className="text-xs text-ink-secondary">
-                            Installed on this PC
+            <section>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                        <h2 className="text-base font-bold text-ink-primary">
+                            Ready to Play
+                        </h2>
+                        <span className="rounded-full bg-status-success/15 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-status-success">
+                            {readyToPlayGames.length}
+                        </span>
+                        <span className="hidden text-xs text-ink-secondary sm:inline">
+                            · Installed on this PC
                         </span>
                     </div>
 
+                    {readyToPlayGames.length > 0 && (
+                        <button
+                            type="button"
+                            onClick={() => setIsAddLocalOpen(true)}
+                            className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-surface-card px-3 py-1.5 text-xs font-semibold text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                        >
+                            <Plus className="h-3.5 w-3.5 text-selection" />
+                            Add local game
+                        </button>
+                    )}
+                </div>
+
+                {readyToPlayGames.length > 0 ? (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {readyToPlayGames.map((item) => {
                             const details = item.game_details || item;
@@ -573,8 +641,23 @@ export default function DesktopHome() {
                             );
                         })}
                     </div>
-                </section>
-            )}
+                ) : (
+                    <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-dashed border-line bg-surface-card px-5 py-4 sm:flex-row">
+                        <p className="text-xs text-ink-secondary">
+                            No installed Steam games or linked local executables detected on
+                            this PC yet.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => setIsAddLocalOpen(true)}
+                            className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-action px-3.5 py-2 text-xs font-bold text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                        >
+                            <Plus className="h-3.5 w-3.5" />
+                            Add local game
+                        </button>
+                    </div>
+                )}
+            </section>
 
             {/* 4 · Recomendados para ti */}
             {recommendations.length > 0 && (
@@ -636,6 +719,13 @@ export default function DesktopHome() {
                 onClose={() => setSettingsGame(null)}
                 gameItem={activeSettingsGame}
                 onUpdated={() => loadDashboard({ silent: true })}
+            />
+            <AddLocalGameModal
+                isOpen={isAddLocalOpen}
+                onClose={() => setIsAddLocalOpen(false)}
+                userGames={userGames}
+                installedSteamIds={installedSteamIds}
+                onAdded={() => loadDashboard({ silent: true })}
             />
         </div>
     );

@@ -95,7 +95,7 @@ const SteamStoreCard = ({ game, userGame }) => {
     const alreadyOwnedOnSteam = userGame?.source === 'steam';
 
     return (
-        <div className="overflow-hidden rounded-2xl border border-line-subtle bg-surface-card">
+        <div className="overflow-hidden rounded-2xl shadow-md shadow-black/30 bg-surface-card">
             <div className="space-y-3 px-4 pb-4 pt-4">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">

@@ -41,10 +41,18 @@ export default function App() {
         <Toaster
           position="bottom-right"
           toastOptions={{
-            style: {
-              background: "#1b1d26",
-              color: "#fff",
-              border: "1px solid rgba(255,255,255,0.1)",
+            className: '!bg-surface-elevated !text-ink-primary !border !border-line !rounded-xl !shadow-2xl !shadow-black/70 !text-sm !font-medium',
+            success: {
+              iconTheme: {
+                primary: 'var(--status-success, #34d399)',
+                secondary: 'var(--bg-elevated, #1c1e24)',
+              },
+            },
+            error: {
+              iconTheme: {
+                primary: '#fb7185',
+                secondary: 'var(--bg-elevated, #1c1e24)',
+              },
             },
           }}
         />

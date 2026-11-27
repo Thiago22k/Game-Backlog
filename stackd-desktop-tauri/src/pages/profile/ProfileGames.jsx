@@ -6,6 +6,7 @@ import InteractiveGameCard from '../../components/games/InteractiveGameCard';
 import AnticipatedGameCard from '../../components/games/AnticipatedGameCard';
 import InteractiveGameCardSkeleton from '../../components/games/InteractiveGameCardSkeleton';
 import AnticipatedGameCardSkeleton from '../../components/games/AnticipatedGameCardSkeleton';
+import GameSettingsModal from '../../components/games/GameSettingsModal';
 import CustomSelect from '../../components/common/CustomSelect';
 import SteamEmptyPrompt from '../../components/profile/SteamEmptyPrompt';
 
@@ -13,7 +14,6 @@ const ProfileGames = () => {
     const navigate = useNavigate();
     const gridRef = useRef(null);
     const wishlistGridRef = useRef(null);
-    // Obtener el hook desde el Outlet
     const { games, loading, updateGame, deleteGame, addGame, isOwner, steamPrompt } = useOutletContext();
 
     const [searchParams, setSearchParams] = useSearchParams();
@@ -21,9 +21,15 @@ const ProfileGames = () => {
     const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
     const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || 'all');
     const [ratingFilter, setRatingFilter] = useState(searchParams.get('rating') || 'all');
-    const [sourceFilter, setSourceFilter] = useState(searchParams.get('source') || 'all');
+    const [sourceFilter, setSourceFilter] = useState(isOwner ? (searchParams.get('source') || 'all') : 'all');
     const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'recent');
     const [currentWishlistPage, setCurrentWishlistPage] = useState(1);
+    const [settingsGameId, setSettingsGameId] = useState(null);
+
+    const activeSettingsGame = useMemo(
+        () => games.find((g) => g.igdb_game_id === settingsGameId) || null,
+        [games, settingsGameId]
+    );
 
     const RATING_OPTIONS = [
         { value: 'all', label: 'All' },
@@ -40,25 +46,28 @@ const ProfileGames = () => {
         { value: 'none', label: 'Unrated' },
     ];
 
-    // Paginación
     const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 12; // 3 filas de 4 tarjetas
+    const itemsPerPage = 12;
 
-    // Resetear a página 1 cuando cambian los filtros
+    useEffect(() => {
+        if (!isOwner && sourceFilter !== 'all') {
+            setSourceFilter('all');
+        }
+    }, [isOwner, sourceFilter]);
+
     useEffect(() => {
         setCurrentPage(1);
         setCurrentWishlistPage(1);
 
-        // Update URL params
         const newParams = new URLSearchParams(searchParams);
         if (searchQuery) newParams.set('search', searchQuery); else newParams.delete('search');
         if (statusFilter !== 'all') newParams.set('status', statusFilter); else newParams.delete('status');
         if (ratingFilter !== 'all') newParams.set('rating', ratingFilter); else newParams.delete('rating');
-        if (sourceFilter !== 'all') newParams.set('source', sourceFilter); else newParams.delete('source');
+        if (isOwner && sourceFilter !== 'all') newParams.set('source', sourceFilter); else newParams.delete('source');
         if (sortBy !== 'recent') newParams.set('sort', sortBy); else newParams.delete('sort');
 
         setSearchParams(newParams, { replace: true });
-    }, [searchQuery, statusFilter, ratingFilter, sourceFilter, sortBy]);
+    }, [searchQuery, statusFilter, ratingFilter, sourceFilter, sortBy, isOwner]);
 
     const { wishlistComingSoon, myGames } = useMemo(() => {
         const now = new Date();
@@ -70,9 +79,6 @@ const ProfileGames = () => {
                 ? new Date(game.game_details.first_release_date * 1000)
                 : null;
 
-            // Añadimos un periodo de gracia de 24 horas después del lanzamiento
-            // para que los juegos que salen hoy (o salieron hace menos de un día)
-            // se mantengan en la sección de "Coming Soon" si están en wishlist.
             const releaseThreshold = releaseDate
                 ? new Date(releaseDate.getTime() + 24 * 60 * 60 * 1000)
                 : null;
@@ -114,10 +120,12 @@ const ProfileGames = () => {
             result = result.filter(game => parseFloat(game.rating) === target);
         }
 
-        if (sourceFilter === 'steam') {
-            result = result.filter(game => game.source === 'steam');
-        } else if (sourceFilter === 'manual') {
-            result = result.filter(game => game.source !== 'steam');
+        if (isOwner) {
+            if (sourceFilter === 'steam') {
+                result = result.filter(game => game.source === 'steam');
+            } else if (sourceFilter === 'manual') {
+                result = result.filter(game => game.source !== 'steam');
+            }
         }
 
         result = [...result];
@@ -144,7 +152,7 @@ const ProfileGames = () => {
         }
 
         return result;
-    }, [myGames, searchQuery, statusFilter, ratingFilter, sourceFilter, sortBy]);
+    }, [myGames, searchQuery, statusFilter, ratingFilter, sourceFilter, sortBy, isOwner]);
 
     const totalPages = Math.ceil(processedMyGames.length / itemsPerPage);
     const wishlistTotalPages = Math.ceil(filteredWishlist.length / itemsPerPage);
@@ -171,14 +179,12 @@ const ProfileGames = () => {
         }
     };
 
-    // Scroll to the top of the grid section when the page changes
     useEffect(() => {
         if (gridRef.current) {
             gridRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     }, [currentPage]);
 
-    // Scroll to the top of the wishlist section when the wishlist page changes
     useEffect(() => {
         if (wishlistGridRef.current) {
             wishlistGridRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -235,6 +241,10 @@ const ProfileGames = () => {
             }
         }
     }, [deleteGame, addGame]);
+
+    const handleOpenSettingsFromCard = useCallback((cardGame) => {
+        setSettingsGameId(cardGame.id);
+    }, []);
 
     const mapGameForCard = useCallback((game) => {
         return {
@@ -351,7 +361,6 @@ const ProfileGames = () => {
                                 ))}
                             </div>
 
-                            {/* Pagination Controls for Wishlist */}
                             {wishlistTotalPages > 1 && (
                                 <div className="flex justify-center items-center gap-2 mt-8 flex-wrap">
                                     <button
@@ -416,7 +425,6 @@ const ProfileGames = () => {
                             </div>
 
                             <div className="mb-6 space-y-4">
-                                {/* Status filter */}
                                 <div className="flex flex-wrap gap-2">
                                     <span className="text-ink-secondary text-sm self-center mr-2">Status:</span>
                                     {[
@@ -441,7 +449,6 @@ const ProfileGames = () => {
                                     ))}
                                 </div>
 
-                                {/* Rating, Source & Sort */}
                                 <div className="flex flex-wrap gap-4">
                                     <div className="flex items-center gap-2 min-w-[120px] flex-1">
                                         <span className="text-ink-secondary text-sm whitespace-nowrap">Rating:</span>
@@ -453,7 +460,7 @@ const ProfileGames = () => {
                                             />
                                         </div>
                                     </div>
-                                    {myGames.some(g => g.source === 'steam') && (
+                                    {isOwner && myGames.some(g => g.source === 'steam') && (
                                         <div className="flex items-center gap-2 min-w-[130px] flex-1">
                                             <span className="text-ink-secondary text-sm whitespace-nowrap">Source:</span>
                                             <div className="flex-1">
@@ -504,13 +511,14 @@ const ProfileGames = () => {
                                                 game={mapGameForCard(game)}
                                                 interactive={isOwner}
                                                 showStatus={isOwner}
+                                                showSourceBadge={isOwner}
                                                 onStatusChange={handleStatusChange}
                                                 onRatingChange={handleRatingChange}
+                                                onOpenSettings={isOwner ? handleOpenSettingsFromCard : undefined}
                                             />
                                         ))}
                                     </div>
 
-                                    {/* Pagination Controls */}
                                     {totalPages > 1 && (
                                         <div className="flex justify-center items-center gap-2 mt-8 flex-wrap">
                                             <button
@@ -523,10 +531,8 @@ const ProfileGames = () => {
                                             </button>
 
                                             <div className="flex items-center gap-1 mx-2">
-                                                {/* Logic to show pages (simplified for most use cases < 10 pages) */}
                                                 {Array.from({ length: totalPages }).map((_, idx) => {
                                                     const pageNum = idx + 1;
-                                                    // Show first, last, current, and adjacent pages
                                                     if (
                                                         pageNum === 1 ||
                                                         pageNum === totalPages ||
@@ -575,8 +581,14 @@ const ProfileGames = () => {
                         </div>
                     )}
                 </>
-            )
-            }
+            )}
+
+            <GameSettingsModal
+                isOpen={Boolean(activeSettingsGame)}
+                onClose={() => setSettingsGameId(null)}
+                gameItem={activeSettingsGame}
+                onUpdated={() => window.dispatchEvent(new Event('stackd:library-updated'))}
+            />
         </>
     );
 };

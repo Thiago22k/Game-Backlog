@@ -306,7 +306,7 @@ const Recommendations = () => {
             <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-16">
                 {/* Guest Banner */}
                 {!isAuthenticated && (
-                    <div className="mb-6 rounded-2xl bg-surface-card border border-line p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div className="mb-6 rounded-2xl bg-surface-card shadow-md shadow-black/30  p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div>
                             <h2 className="text-sm font-bold text-ink-primary">
                                 Sign in to unlock personalized recommendations

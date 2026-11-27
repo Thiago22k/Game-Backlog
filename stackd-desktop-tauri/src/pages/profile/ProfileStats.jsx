@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useOutletContext, useParams, Link } from 'react-router-dom';
-import { Gamepad2, Trophy, Star, Clock, XCircle, Archive, Library, Heart, MessageSquare, ChevronRight, Sparkles } from 'lucide-react';
+import { Gamepad2, Trophy, Star, Clock, Sparkles } from 'lucide-react';
 import { ENDPOINTS } from '../../utils/constants';
 import SteamIcon from '../../assets/steam-icon.svg?react';
 import axios from '../../api/axios';

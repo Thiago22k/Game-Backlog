@@ -31,7 +31,6 @@ import {
 import axios from "../../api/axios";
 import { ENDPOINTS } from "../../utils/constants";
 import toast from "react-hot-toast";
-import { getGameCover } from "../../utils/formatters";
 import { useAuth } from "../../context/AuthContext";
 import { useNotifications } from "../../hooks/useNotifications";
 import { getAvatarUrl } from "../../utils/avatar";
@@ -76,6 +75,7 @@ export default function DesktopShell() {
     const [, setTick] = useState(0);
 
     const userMenuRef = useRef(null);
+    const activeSessionRef = useRef(null); // { game, startMs }
 
     // Cargar y mantener sincronizada la biblioteca en DesktopShell
     const fetchShellLibrary = () => {
@@ -118,18 +118,6 @@ export default function DesktopShell() {
         setUserMenuOpen(false);
     };
 
-    // Cargar biblioteca para contador y detección en vivo
-    useEffect(() => {
-        if (!user) return;
-        axios
-            .get(ENDPOINTS.GAMES.USER_GAMES)
-            .then((res) => {
-                const list = Array.isArray(res.data) ? res.data : res.data?.games || [];
-                setLibraryGames(list);
-            })
-            .catch(() => { });
-    }, [user]);
-
     // Atajos de teclado (Ctrl+K y Escape) y cierre del menú de usuario
     useEffect(() => {
         const onKeyDown = (e) => {
@@ -155,13 +143,42 @@ export default function DesktopShell() {
         };
     }, []);
 
-    const activeSessionRef = useRef(null); // { game, startMs }
-
     useEffect(() => {
         if (!libraryGames.length) return;
 
-        const ELIGIBLE_AUTO_PROMPT_STATUSES = new Set(["backlog", "wishlist"]);
-        const MIN_SESSION_MINUTES_FOR_PROMPT = 2;
+        const AUTO_PLAYING_STATUSES = new Set(["backlog", "wishlist"]);
+
+        const promoteDetectedGameToPlaying = (game) => {
+            if (!game || !AUTO_PLAYING_STATUSES.has(game.status)) return;
+            const gameId = game.igdb_game_id;
+            const gameName = game.name || game.game_details?.name || "Game";
+
+            if (activeSessionRef.current?.game.igdb_game_id === gameId) {
+                activeSessionRef.current.game = {
+                    ...activeSessionRef.current.game,
+                    status: "playing",
+                };
+            }
+
+            setLibraryGames((prev) =>
+                prev.map((item) =>
+                    item.igdb_game_id === gameId ? { ...item, status: "playing" } : item
+                )
+            );
+
+            axios
+                .put(ENDPOINTS.GAMES.UPDATE(gameId), {
+                    status: "playing",
+                    rating: game.rating ?? null,
+                })
+                .then(() => {
+                    window.dispatchEvent(new Event("stackd:library-updated"));
+                    toast.success(`${gameName} moved to Playing`, {
+                        id: `auto-playing-${gameId}`,
+                    });
+                })
+                .catch(() => { });
+        };
 
         const handleSessionEnded = async (game, startedAtMs) => {
             if (!game || !startedAtMs) return;
@@ -170,7 +187,7 @@ export default function DesktopShell() {
             recordLocalLastPlayed(game.igdb_game_id);
             window.dispatchEvent(new Event("stackd:library-updated"));
 
-            // 1. Guardar minutos en backend solo si el .exe está verificado
+            // Guardar minutos en backend solo si el .exe está verificado
             const linked = getAllLinkedExecutables()[String(game.igdb_game_id)];
             if (linked?.verified === true && elapsedMinutes >= 1) {
                 try {
@@ -197,14 +214,6 @@ export default function DesktopShell() {
                 } catch {
                     // Silencioso si está offline
                 }
-            }
-
-            // 2. Si estaba en backlog o wishlist y jugó >= 2 min, mostrar toast interactivo
-            if (
-                elapsedMinutes >= MIN_SESSION_MINUTES_FOR_PROMPT &&
-                ELIGIBLE_AUTO_PROMPT_STATUSES.has(game.status)
-            ) {
-                setTimeout(() => promptBacklogToPlaying(game), 350);
             }
         };
 
@@ -249,6 +258,7 @@ export default function DesktopShell() {
                     setDetectedGame(match);
                     setSessionStart(now);
                     recordLocalLastPlayed(match.igdb_game_id);
+                    promoteDetectedGameToPlaying(match);
                     window.dispatchEvent(new Event("stackd:library-updated"));
                     const title = match.name || match.game_details?.name || "a game";
                     updateTrayStatus(`Playing ${title}`);
@@ -276,29 +286,29 @@ export default function DesktopShell() {
     const username = user?.username;
 
     const navItems = [
-        { id: "home", to: "/", label: "Inicio", icon: Home, end: true },
+        { id: "home", to: "/", label: "Home", icon: Home, end: true },
         ...(username
             ? [
                 {
                     id: "library",
                     to: `/profile/${username}/games`,
-                    label: "Biblioteca",
+                    label: "Library",
                     icon: Library,
                     count: libraryGames.length || null,
                 },
             ]
             : []),
-        { id: "explore", to: "/explore", label: "Explorar", icon: Compass },
+        { id: "explore", to: "/explore", label: "Explore", icon: Compass },
         {
             id: "recommendations",
             to: "/recommendations",
-            label: "Recomendados",
+            label: "Recommendations",
             icon: Astroid,
         },
         {
             id: "collections",
             to: "/collections",
-            label: "Colecciones",
+            label: "Collections",
             icon: PlayingCardsFan,
         },
     ];
@@ -307,19 +317,19 @@ export default function DesktopShell() {
 
     const userMenuLinks = username
         ? [
-            { to: `/profile/${username}`, label: "Mi Perfil", icon: User },
+            { to: `/profile/${username}`, label: "My profile", icon: User },
             {
                 to: `/profile/${username}/stats`,
-                label: "Estadísticas",
+                label: "Stats",
                 icon: BarChart3,
             },
-            { to: `/profile/${username}/likes`, label: "Favoritos", icon: Heart },
-            ...(isAdmin ? [{ to: "/admin", label: "Moderación", icon: Shield }] : []),
-            { to: "/settings", label: "Ajustes", icon: Settings },
+            { to: `/profile/${username}/likes`, label: "Likes", icon: Heart },
+            ...(isAdmin ? [{ to: "/admin", label: "Admin", icon: Shield }] : []),
+            { to: "/settings", label: "Settings", icon: Settings },
         ]
         : [
-            ...(isAdmin ? [{ to: "/admin", label: "Moderación", icon: Shield }] : []),
-            { to: "/settings", label: "Ajustes", icon: Settings },
+            ...(isAdmin ? [{ to: "/admin", label: "Admin", icon: Shield }] : []),
+            { to: "/settings", label: "Settings", icon: Settings },
         ];
 
     const handleLogout = async () => {
@@ -328,91 +338,12 @@ export default function DesktopShell() {
         navigate("/login");
     };
 
-    const promptBacklogToPlaying = (game) => {
-        const details = game?.game_details || game || {};
-        const gameId = game?.igdb_game_id || details?.id;
-        const gameName = details?.name || game?.name || "this game";
-        const coverUrl = getGameCover(details);
-
-        toast.custom(
-            (t) => (
-                <div
-                    className={`${t.visible ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
-                        } pointer-events-auto flex w-full max-w-sm items-center gap-3.5 rounded-2xl bg-surface-elevated p-3.5 shadow-2xl shadow-black/70 transition-all duration-200`}
-                >
-                    {/* Carátula compacta */}
-                    <div className="h-16 w-12 shrink-0 overflow-hidden rounded-xl bg-surface-deep">
-                        <img
-                            src={coverUrl}
-                            alt={gameName}
-                            className="h-full w-full object-cover"
-                        />
-                    </div>
-
-                    {/* Texto + botones de acción */}
-                    <div className="min-w-0 flex-1">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-status-success">
-                            Session Ended
-                        </p>
-                        <p className="mt-0.5 text-xs leading-snug text-ink-secondary">
-                            You recently played{" "}
-                            <span className="font-bold text-ink-primary">{gameName}</span>. Move it to{" "}
-                            <span className="font-semibold text-selection">Playing</span>?
-                        </p>
-
-                        <div className="mt-2.5 flex items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={async () => {
-                                    toast.dismiss(t.id);
-                                    try {
-                                        await axios.put(ENDPOINTS.GAMES.UPDATE(gameId), {
-                                            status: "playing",
-                                            rating: game.rating ?? null,
-                                        });
-                                        setLibraryGames((prev) =>
-                                            prev.map((item) =>
-                                                item.igdb_game_id === gameId
-                                                    ? { ...item, status: "playing" }
-                                                    : item
-                                            )
-                                        );
-                                        window.dispatchEvent(new Event("stackd:library-updated"));
-                                        toast.success(`${gameName} moved to Playing`);
-                                    } catch {
-                                        toast.error("Failed to update status");
-                                    }
-                                }}
-                                className="cursor-pointer rounded-lg bg-action px-3 py-1.5 text-xs font-bold text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                            >
-                                Move to Playing
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => toast.dismiss(t.id)}
-                                className="cursor-pointer rounded-lg bg-surface-card px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                            >
-                                Dismiss
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            ),
-            {
-                id: `backlog-prompt-${gameId}`,
-                duration: 15000, // 15 segundos visible antes de cerrarse solo
-                position: "bottom-right",
-            }
-        );
-    };
-
     return (
         <div className="flex h-screen w-screen overflow-hidden bg-surface-canvas text-ink-primary">
             {/* Botón drawer en ventanas estrechas */}
             <button
                 onClick={() => setDrawerOpen(true)}
-                aria-label="Abrir menú"
+                aria-label="Open menu"
                 className="fixed left-3 top-3 z-30 grid h-11 w-11 cursor-pointer place-items-center rounded-xl border border-line bg-surface-deep text-ink-primary shadow-lg shadow-black/40 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden"
             >
                 <Menu className="h-5 w-5" />
@@ -455,8 +386,8 @@ export default function DesktopShell() {
                                 onClick={() => navigate("/notifications")}
                                 aria-label={
                                     unreadCount > 0
-                                        ? `Notificaciones, ${unreadCount} sin leer`
-                                        : "Notificaciones"
+                                        ? `Notifications, ${unreadCount} unread`
+                                        : "Notifications"
                                 }
                                 className="relative grid h-10 w-10 cursor-pointer place-items-center rounded-xl text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             >
@@ -473,7 +404,7 @@ export default function DesktopShell() {
 
                             <button
                                 onClick={() => setDrawerOpen(false)}
-                                aria-label="Cerrar menú"
+                                aria-label="Close menu"
                                 className="grid h-10 w-10 cursor-pointer place-items-center rounded-xl text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden"
                             >
                                 <X className="h-5 w-5" />
@@ -486,15 +417,15 @@ export default function DesktopShell() {
                 <div className={collapsed ? "px-3 pb-2" : "px-4 pb-2"}>
                     <button
                         onClick={() => setIsSearchOpen(true)}
-                        aria-label="Buscar (Ctrl+K)"
-                        title="Buscar en IGDB (Ctrl+K)"
+                        aria-label="Search (Ctrl+K)"
+                        title="Search games (Ctrl+K)"
                         className={`flex h-11 w-full cursor-pointer items-center gap-3 rounded-xl bg-surface-card text-sm text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${collapsed ? "justify-center px-0" : "px-3.5"
                             }`}
                     >
                         <Search className="h-[18px] w-[18px] shrink-0 text-selection" />
                         {!collapsed && (
                             <>
-                                <span className="flex-1 text-left">Buscar…</span>
+                                <span className="flex-1 text-left">Search…</span>
                                 <kbd className="rounded-md bg-surface-elevated px-1.5 py-0.5 font-sans text-[11px] font-medium text-ink-muted">
                                     Ctrl K
                                 </kbd>
@@ -510,7 +441,7 @@ export default function DesktopShell() {
                 >
                     {!collapsed && (
                         <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
-                            Tu espacio
+                            Main
                         </p>
                     )}
                     <ul className="space-y-1">
@@ -564,7 +495,7 @@ export default function DesktopShell() {
                                 )
                             }
                             role="status"
-                            title={`Jugando ahora: ${detectedGame.name || detectedGame.game_details?.name
+                            title={`Playing now: ${detectedGame.name || detectedGame.game_details?.name
                                 }`}
                             className={`flex cursor-pointer items-center gap-3 rounded-2xl border border-status-success/25 bg-surface-elevated transition hover:border-status-success/50 ${collapsed ? "justify-center p-1.5" : "p-2.5"
                                 }`}
@@ -666,7 +597,7 @@ export default function DesktopShell() {
                                         className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-sm text-rose-400 transition-colors hover:bg-rose-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                     >
                                         <LogOut className="h-[18px] w-[18px]" />
-                                        Cerrar sesión
+                                        Log out
                                     </button>
                                 </div>
                             )}
@@ -674,8 +605,8 @@ export default function DesktopShell() {
                     ) : collapsed ? (
                         <button
                             onClick={() => navigate("/login")}
-                            title="Iniciar sesión"
-                            aria-label="Iniciar sesión"
+                            title="Log in"
+                            aria-label="Log in"
                             className="mx-auto grid h-10 w-10 cursor-pointer place-items-center rounded-xl bg-action text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
                             <LogIn className="h-5 w-5" />
@@ -683,20 +614,20 @@ export default function DesktopShell() {
                     ) : (
                         <div className="flex flex-col gap-2 rounded-2xl bg-surface-elevated p-3">
                             <p className="text-xs leading-snug text-ink-secondary">
-                                Inicia sesión para sincronizar tu biblioteca y reseñas.
+                                Sign up to get personalized recommendations and track your game librarys.
                             </p>
                             <button
                                 onClick={() => navigate("/login")}
                                 className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-action text-xs font-bold text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             >
                                 <LogIn className="h-4 w-4" />
-                                Iniciar sesión
+                                Log in
                             </button>
                             <button
                                 onClick={() => navigate("/register")}
                                 className="h-8 w-full cursor-pointer rounded-xl bg-surface-card text-xs font-semibold text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             >
-                                Crear cuenta
+                                Create account
                             </button>
                         </div>
                     )}
@@ -705,8 +636,8 @@ export default function DesktopShell() {
                     {user && collapsed && (
                         <button
                             onClick={() => navigate("/notifications")}
-                            aria-label="Notificaciones"
-                            title="Notificaciones"
+                            aria-label="Notifications"
+                            title="Notifications"
                             className="relative mx-auto mt-2 grid h-10 w-10 cursor-pointer place-items-center rounded-xl text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
                             <Bell className="h-5 w-5" />
@@ -723,7 +654,7 @@ export default function DesktopShell() {
                     <button
                         onClick={toggleCollapse}
                         aria-label={
-                            collapsed ? "Expandir barra lateral" : "Contraer barra lateral"
+                            collapsed ? "Expand sidebar" : "Collapse sidebar"
                         }
                         aria-expanded={!collapsed}
                         className={`mt-1 hidden h-10 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-sm text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:flex ${collapsed ? "justify-center px-0" : ""
@@ -734,7 +665,7 @@ export default function DesktopShell() {
                         ) : (
                             <>
                                 <PanelLeftClose className="h-[18px] w-[18px] shrink-0" />
-                                <span>Contraer</span>
+                                <span>Collapse</span>
                             </>
                         )}
                     </button>

@@ -1,8 +1,15 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Clock, ArrowLeft, Building2, Calendar, Check, Plus, ShoppingCart, Info, Play, Trash2, Archive, Heart, Compass, MessageSquare, FolderPlus, LayoutDashboard, Image as ImageIcon, Layers, Pencil, Globe, Share2, Swords, Gem, Crown, Trophy } from 'lucide-react';
+import { invoke, isTauri } from '@tauri-apps/api/core';
+import {
+  Clock, ArrowLeft, Building2, Calendar, Check, Plus, ShoppingCart,
+  Info, Play, Trash2, Archive, Heart, Compass, MessageSquare, FolderPlus,
+  LayoutDashboard, Image as ImageIcon, Layers, Pencil, Globe, Share2,
+  Swords, Gem, Crown, Trophy, Settings, FolderSearch, CheckCircle2
+} from 'lucide-react';
 import SteamAchievementsTab from '../components/games/SteamAchievementsTab';
 import SteamStoreCard from '../components/games/SteamStoreCard';
+import GameSettingsModal from '../components/games/GameSettingsModal';
 import SteamIcon from '../assets/steam-icon.svg?react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
@@ -11,6 +18,7 @@ import { useGameLikes } from '../hooks/useGameLikes';
 import useSEO from '../hooks/useSEO';
 import axios from '../api/axios';
 import { ENDPOINTS } from '../utils/constants';
+import { getLinkedExecutable } from '../utils/localExecutables';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import NotFound from '../pages/NotFound';
@@ -66,8 +74,6 @@ const TABS = [
   { id: 'similar', label: 'Similar', icon: Compass },
 ];
 
-
-
 // ─── Pure helpers (defined once, not per render) ──────────────────────────────
 const formatNumber = (num) => {
   if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
@@ -114,13 +120,20 @@ const getWebsiteInfo = (website) => {
   }
 };
 
-
 // ─── Main page ────────────────────────────────────────────────────────────────
 const GameDetails = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { addGame, updateGame, deleteGame, getUserGames } = useGames();
+  const inDesktopApp = useMemo(() => {
+    try {
+      return isTauri();
+    } catch {
+      return false;
+    }
+  }, []);
+
   const [game, setGame] = useState(null);
   const [userGame, setUserGame] = useState(null);
   const [gameStats, setGameStats] = useState(null);
@@ -130,13 +143,15 @@ const GameDetails = () => {
   const [saving, setSaving] = useState(false);
   const [isCollectionModalOpen, setIsCollectionModalOpen] = useState(false);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [linkedExe, setLinkedExe] = useState(null);
+  const [isSteamInstalled, setIsSteamInstalled] = useState(false);
   const [myReview, setMyReview] = useState(null);
   const [smartSimilarGames, setSmartSimilarGames] = useState([]);
   const [loadingSimilar, setLoadingSimilar] = useState(false);
   const [banner, setBanner] = useState(null);
   const [activeTab, setActiveTab] = useState('stats');
   const [lightboxState, setLightboxState] = useState({ isOpen: false, index: 0 });
-
 
   // ── SEO ──────────────────────────────────────────────────────────────────
   const seoDescription = useMemo(() => {
@@ -199,7 +214,6 @@ const GameDetails = () => {
       } catch (err) {
         if (!isMounted) return;
         console.error('Error loading game:', err);
-        // Assuming any fetch failure means game wasn't found in DB/IGDB
         setNotFound(true);
       } finally {
         if (isMounted) setLoading(false);
@@ -257,7 +271,6 @@ const GameDetails = () => {
         setUserGame(found || null);
       }
 
-      // También cargar la reseña del usuario
       const reviewData = await reviewService.getMyReview(game.id);
       setMyReview(reviewData || null);
     } catch (err) {
@@ -268,6 +281,31 @@ const GameDetails = () => {
   useEffect(() => {
     fetchUserGame();
   }, [fetchUserGame]);
+
+  // ── Refresh local executable & Steam install status (Tauri) ──────────────
+  const refreshLocalInstallState = useCallback(async () => {
+    if (!inDesktopApp || !game?.id) {
+      setLinkedExe(null);
+      setIsSteamInstalled(false);
+      return;
+    }
+    setLinkedExe(getLinkedExecutable(game.id));
+    const appId = Number(userGame?.steam_appid || game?.steam_appid || 0);
+    if (appId > 0) {
+      try {
+        const ids = await invoke('get_installed_steam_appids');
+        setIsSteamInstalled(ids.map(Number).includes(appId));
+      } catch {
+        setIsSteamInstalled(false);
+      }
+    } else {
+      setIsSteamInstalled(false);
+    }
+  }, [inDesktopApp, game?.id, game?.steam_appid, userGame?.steam_appid]);
+
+  useEffect(() => {
+    refreshLocalInstallState();
+  }, [refreshLocalInstallState, isSettingsModalOpen]);
 
   // ── Fetch Community Stats ─────────────────────────────────────────────────
   const fetchStats = useCallback(async () => {
@@ -284,7 +322,7 @@ const GameDetails = () => {
     fetchStats();
   }, [fetchStats]);
 
-  // ── Derived values (Must be before early returns to follow Rules of Hooks) ────
+  // ── Derived values ────────────────────────────────────────────────────────
   const cover = useMemo(() => game ? getGameCover(game) : null, [game]);
   const igdbScore = useMemo(() => game?.rating ? Math.round(game.rating) : null, [game]);
   const developer = useMemo(() => game?.involved_companies
@@ -296,60 +334,74 @@ const GameDetails = () => {
     .map((ic) => ic.company.name)
     .join(', ') || null, [game]);
   const screenshots = useMemo(() => game?.screenshots?.slice(0, 9) ?? [], [game]);
-  const similarGames = useMemo(() => game?.similar_games?.slice(0, 6) ?? [], [game]);
   const summary = useMemo(() => game?.summary || game?.storyline, [game]);
-  // A game is "unreleased" if it has no release date yet, or its release date is in the future (within 12h grace period)
   const isUnreleased = useMemo(() => {
     if (!game?.first_release_date) return true;
     const releaseThreshold = (game.first_release_date * 1000) + (12 * 60 * 60 * 1000);
     return releaseThreshold > Date.now();
   }, [game]);
 
-  // Derived category and parent game
   const categoryName = useMemo(() => {
     if (!game) return null;
     return GAME_CATEGORIES[game.game_type] || null;
   }, [game]);
 
   const parentGame = useMemo(() => {
-    // Determine the main game link, prioritizing version_parent over parent_game
     return game?.version_parent || game?.parent_game || null;
   }, [game]);
 
+  const settingsModalItem = useMemo(() => {
+    if (!game) return null;
+    if (userGame) {
+      return {
+        ...userGame,
+        game_details: userGame.game_details || game,
+      };
+    }
+    return {
+      igdb_game_id: game.id,
+      name: game.name,
+      status: 'backlog',
+      game_details: game,
+    };
+  }, [game, userGame]);
+
   // ── Handlers ─────────────────────────────────────────────────────────────
-  const handleStatusSelect = useCallback(async (statusId) => {
+  const handleStatusSelect = useCallback(async (statusId, { openSettingsAfter = false } = {}) => {
     if (!isAuthenticated) { navigate('/login'); return; }
     if (!game?.id) return;
     setSaving(true);
     try {
       if (statusId === null) {
-        // Remove from list
         const result = await deleteGame(game.id);
         if (result.success) {
           toast.success('Removed from your list');
           setUserGame(null);
+          window.dispatchEvent(new Event('stackd:library-updated'));
         } else {
           toast.error('Error removing game');
         }
       } else if (userGame) {
-        // Update existing
         const result = await updateGame(game.id, statusId, userGame.rating);
         if (result.success) {
           toast.success(`Status updated to "${statusId}"`);
           setUserGame((prev) => ({ ...prev, status: statusId }));
+          window.dispatchEvent(new Event('stackd:library-updated'));
+          if (openSettingsAfter) setIsSettingsModalOpen(true);
         } else {
           toast.error('Error updating status');
         }
       } else {
-        // Add new
         const result = await addGame(game.id, statusId);
         if (result.success) {
-          toast.success('Added to your list!');
+          toast.success('Added to your library!');
           const refreshed = await getUserGames();
           if (refreshed.success) {
             const found = refreshed.data.find((g) => g.igdb_game_id === game.id);
             setUserGame(found || null);
           }
+          window.dispatchEvent(new Event('stackd:library-updated'));
+          if (openSettingsAfter) setIsSettingsModalOpen(true);
         } else {
           toast.error('Error adding game');
         }
@@ -358,7 +410,41 @@ const GameDetails = () => {
       setSaving(false);
       fetchStats();
     }
-  }, [isAuthenticated, userGame, game?.id, addGame, updateGame, deleteGame, navigate, fetchStats]);
+  }, [isAuthenticated, userGame, game?.id, addGame, updateGame, deleteGame, getUserGames, navigate, fetchStats]);
+
+  const handleLaunchGame = useCallback(async () => {
+    if (!inDesktopApp || !game) return;
+    const gameTitle = game.name || '';
+    const appId = Number(userGame?.steam_appid || game?.steam_appid || 0);
+
+    if (linkedExe?.exePath) {
+      try {
+        await invoke('launch_local_executable', { exePath: linkedExe.exePath });
+        if (userGame && ['backlog', 'wishlist'].includes(userGame.status)) {
+          await updateGame(game.id, 'playing', userGame.rating);
+          setUserGame((prev) => (prev ? { ...prev, status: 'playing' } : prev));
+          window.dispatchEvent(new Event('stackd:library-updated'));
+        }
+        toast.success(`Launching ${gameTitle}...`);
+      } catch (err) {
+        toast.error(typeof err === 'string' ? err : 'Failed to launch executable');
+      }
+      return;
+    }
+
+    if (appId > 0 && isSteamInstalled) {
+      if (userGame && ['backlog', 'wishlist'].includes(userGame.status)) {
+        await updateGame(game.id, 'playing', userGame.rating);
+        setUserGame((prev) => (prev ? { ...prev, status: 'playing' } : prev));
+        window.dispatchEvent(new Event('stackd:library-updated'));
+      }
+      window.location.href = `steam://rungameid/${appId}`;
+      toast.success(`Launching ${gameTitle} on Steam...`);
+      return;
+    }
+
+    setIsSettingsModalOpen(true);
+  }, [inDesktopApp, game, userGame, linkedExe, isSteamInstalled, updateGame]);
 
   const handleRatingChange = useCallback(async (rating) => {
     if (!isAuthenticated || !userGame || !game?.id) return;
@@ -410,7 +496,6 @@ const GameDetails = () => {
     const url = window.location.href;
 
     try {
-      // Always use clipboard for 100% reliability and clean experience
       await navigator.clipboard.writeText(url);
       toast.success('Link copied to clipboard!', {
         icon: '🔗',
@@ -428,7 +513,7 @@ const GameDetails = () => {
     }
   }, []);
 
-  // ── Loading / error states (After all React hooks have been called) ───────────
+  // ── Loading / error states ────────────────────────────────────────────────
   if (loading) {
     return <GameDetailsSkeleton />;
   }
@@ -438,6 +523,7 @@ const GameDetails = () => {
   }
 
   const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+  const canLaunchDirectly = Boolean(linkedExe?.exePath) || isSteamInstalled;
 
   return (
     <div className="min-h-screen bg-surface-canvas overflow-x-hidden w-full relative">
@@ -592,7 +678,7 @@ const GameDetails = () => {
                 </div>
               )}
 
-              {/* Description — plain text, no box, flush with platforms */}
+              {/* Description */}
               {summary && (
                 <InlineSummary summary={summary} />
               )}
@@ -687,7 +773,7 @@ const GameDetails = () => {
               {activeTab === 'details' && (
                 <div className="animate-in fade-in duration-300 space-y-6">
                   {/* ── Game Info Card ── */}
-                  <div className="bg-surface-card rounded-2xl p-8">
+                  <div className="bg-surface-card shadow-md shadow-black/30 rounded-2xl p-8">
                     <div className="flex items-center gap-3 mb-6">
                       <div className="p-2 bg-selection-bg rounded-lg">
                         <Info size={20} className="text-selection" />
@@ -811,7 +897,7 @@ const GameDetails = () => {
                     const allTypes = [...new Set(game.language_supports.map(ls => ls.language_support_type?.name).filter(Boolean))].sort();
                     if (languages.length === 0) return null;
                     return (
-                      <div className="bg-surface-card rounded-2xl p-8">
+                      <div className="bg-surface-card shadow-md shadow-black/30 rounded-2xl p-8">
                         <div className="flex items-center gap-3 mb-6">
                           <div className="p-2 bg-selection-bg rounded-lg">
                             <Globe size={20} className="text-selection" />
@@ -927,24 +1013,77 @@ const GameDetails = () => {
           {/* ── RIGHT SIDEBAR ─────────────────────────────────────────── */}
           <div className="space-y-5 lg:mt-[86px]">
 
-            {/* My Library — Status + Rating (sidebar edition, compact) */}
-            <div className="bg-surface-card rounded-2xl overflow-hidden">
-              <div className="px-4 pt-4 pb-3">
+            {/* My Library & Launch — Sidebar Module */}
+            <div className="bg-surface-card rounded-2xl shadow-md shadow-black/30 overflow-hidden">
+              <div className="px-4 pt-4 pb-4">
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-xs uppercase tracking-widest text-ink-muted font-semibold">My Status</p>
-                  {userGame?.source === 'steam' && (
-                    <span
-                      title="Imported from your Steam library"
-                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#00adee]/15 border border-[#00adee]/30 text-[11px] font-semibold text-[#00adee]"
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs uppercase tracking-widest text-ink-muted font-semibold">
+                      {userGame ? 'My Library' : 'Add to Library'}
+                    </p>
+                    {userGame?.source === 'steam' && (
+                      <span
+                        title="Imported from your Steam library"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#00adee]/15 border border-[#00adee]/30 text-[10px] font-semibold text-[#00adee]"
+                      >
+                        <SteamIcon className="w-2.5 h-2.5 fill-[#00adee]" />
+                        Steam
+                      </span>
+                    )}
+                  </div>
+
+                  {isAuthenticated && userGame && inDesktopApp && (
+                    <button
+                      type="button"
+                      onClick={() => setIsSettingsModalOpen(true)}
+                      title="Executable & game settings"
+                      aria-label="Game settings"
+                      className={`p-1.5 rounded-lg bg-surface-elevated hover:bg-surface-hover text-ink-secondary hover:text-ink-primary transition-colors cursor-pointer ${focusClasses}`}
                     >
-                      <SteamIcon className="w-3 h-3 fill-[#00adee]" />
-                      Steam
-                    </span>
+                      <Settings size={14} />
+                    </button>
                   )}
                 </div>
 
                 {isAuthenticated ? (
                   <div className={saving ? 'opacity-60 pointer-events-none' : ''}>
+                    {/* Desktop Launch / Executable CTA (cuando ya está en biblioteca) */}
+                    {userGame && inDesktopApp && !isUnreleased && (
+                      <div className="mb-3.5">
+                        {canLaunchDirectly ? (
+                          <div className="space-y-1.5">
+                            <button
+                              type="button"
+                              onClick={handleLaunchGame}
+                              className={`w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-action hover:bg-action-hover active:bg-action-active text-action-ink text-xs font-bold transition-colors cursor-pointer ${focusClasses}`}
+                            >
+                              <Play size={14} className="fill-current" />
+                              {linkedExe?.exePath ? 'Play Local Game' : 'Play on Steam'}
+                            </button>
+                            {linkedExe?.fileName && (
+                              <button
+                                type="button"
+                                onClick={() => setIsSettingsModalOpen(true)}
+                                className="w-full flex items-center justify-center gap-1.5 text-[11px] text-ink-secondary hover:text-ink-primary transition-colors cursor-pointer"
+                              >
+                                <CheckCircle2 size={12} className="text-status-success shrink-0" />
+                                <span className="truncate font-mono">{linkedExe.fileName}</span>
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setIsSettingsModalOpen(true)}
+                            className={`w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-surface-elevated hover:bg-surface-hover text-ink-primary border border-dashed border-line-strong text-xs font-semibold transition-colors cursor-pointer ${focusClasses}`}
+                          >
+                            <FolderSearch size={14} className="text-selection" />
+                            Link local .exe to play
+                          </button>
+                        )}
+                      </div>
+                    )}
+
                     {isUnreleased ? (
                       <div className="space-y-3">
                         <p className="text-xs text-ink-secondary text-center">
@@ -971,9 +1110,56 @@ const GameDetails = () => {
                           </button>
                         )}
                       </div>
+                    ) : !userGame ? (
+                      /* Estado cuando NO está en la biblioteca */
+                      <div className="space-y-3">
+                        <div className="space-y-2">
+                          <button
+                            type="button"
+                            onClick={() => handleStatusSelect('backlog')}
+                            className={`w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-action hover:bg-action-hover active:bg-action-active text-action-ink text-xs font-bold transition-colors cursor-pointer ${focusClasses}`}
+                          >
+                            <Plus size={15} />
+                            Add to Library
+                          </button>
+
+                          {inDesktopApp && (
+                            <button
+                              type="button"
+                              onClick={() => handleStatusSelect('backlog', { openSettingsAfter: true })}
+                              className={`w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-surface-elevated hover:bg-surface-hover text-ink-primary text-xs font-semibold transition-colors cursor-pointer ${focusClasses}`}
+                            >
+                              <FolderSearch size={14} className="text-selection" />
+                              Add & Link local .exe
+                            </button>
+                          )}
+                        </div>
+
+                        <div>
+                          <p className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold mb-1.5 text-center">
+                            Or add directly as
+                          </p>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {STATUSES.map(({ id: sid, label, Icon, color }) => (
+                              <button
+                                key={sid}
+                                type="button"
+                                onClick={() => handleStatusSelect(sid)}
+                                className={`flex flex-col items-center gap-1 px-1 py-2 rounded-lg text-[11px] font-semibold text-white transition-all opacity-75 hover:opacity-100 cursor-pointer ${focusClasses} ${color}`}
+                              >
+                                <Icon size={13} />
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
                     ) : (
+                      /* Estado cuando YA está en la biblioteca */
                       <>
-                        {/* Status grid — 3 cols to fit sidebar width */}
+                        <p className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold mb-2">
+                          Status
+                        </p>
                         <div className="grid grid-cols-3 gap-1.5 mb-3">
                           {STATUSES.map(({ id: sid, label, Icon, color, activeRing }) => {
                             const isActive = userGame?.status === sid;
@@ -991,39 +1177,33 @@ const GameDetails = () => {
                           })}
                         </div>
 
-                        {/* Remove */}
-                        {userGame && (
-                          <button
-                            type="button"
-                            onClick={() => handleStatusSelect(null)}
-                            className={`w-full text-xs text-ink-muted hover:text-rose-400 transition-colors text-center mb-3 rounded-sm cursor-pointer ${focusClasses}`}
-                          >
-                            Remove from my list
-                          </button>
-                        )}
-
                         {/* Rating */}
-                        {userGame ? (
-                          <div>
-                            <p className="text-xs uppercase tracking-wider text-ink-muted font-semibold mb-2">My Rating</p>
-                            <div className="flex items-center gap-3">
-                              <StarRating
-                                rating={userGame.rating || 0}
-                                onRate={handleRatingChange}
-                                interactive={true}
-                                size={28}
-                                gap={4}
-                              />
-                              {userGame.rating > 0 && (
-                                <span className="text-[10px] font-black text-ink-primary bg-surface-elevated px-2 py-0.5 rounded">
-                                  {Number(userGame.rating).toFixed(1)}/5
-                                </span>
-                              )}
-                            </div>
+                        <div className="pt-2 border-t border-line-subtle">
+                          <p className="text-xs uppercase tracking-wider text-ink-muted font-semibold mb-2">My Rating</p>
+                          <div className="flex items-center gap-3">
+                            <StarRating
+                              rating={userGame.rating || 0}
+                              onRate={handleRatingChange}
+                              interactive={true}
+                              size={28}
+                              gap={4}
+                            />
+                            {userGame.rating > 0 && (
+                              <span className="text-[10px] font-black text-ink-primary bg-surface-elevated px-2 py-0.5 rounded">
+                                {Number(userGame.rating).toFixed(1)}/5
+                              </span>
+                            )}
                           </div>
-                        ) : (
-                          <p className="text-xs text-ink-muted text-center">Add to list to rate</p>
-                        )}
+                        </div>
+
+                        {/* Remove */}
+                        <button
+                          type="button"
+                          onClick={() => handleStatusSelect(null)}
+                          className={`w-full mt-3 pt-2.5 border-t border-line-subtle text-xs text-ink-muted hover:text-rose-400 transition-colors text-center rounded-sm cursor-pointer ${focusClasses}`}
+                        >
+                          Remove from library
+                        </button>
                       </>
                     )}
                   </div>
@@ -1061,7 +1241,7 @@ const GameDetails = () => {
               ].filter(r => r.val);
               if (!rows.length) return null;
               return (
-                <div className="bg-surface-card rounded-2xl overflow-hidden">
+                <div className="bg-surface-card shadow-md shadow-black/30 rounded-2xl overflow-hidden">
                   <div className="px-4 pt-4 pb-5">
                     <div className="flex items-center justify-between mb-4">
                       <p className="text-xs uppercase tracking-widest text-ink-muted font-semibold">How Long to Beat</p>
@@ -1089,7 +1269,7 @@ const GameDetails = () => {
           </div>
         </div>
 
-        {/* ── REVIEWS SECTION (Moved to bottom) ─────────────────────────────── */}
+        {/* ── REVIEWS SECTION ─────────────────────────────────────────────── */}
         <div className="mt-12 pt-10 border-t border-line-subtle">
           <div className="flex items-center gap-3 mb-8">
             <div className="p-2.5 bg-selection-bg rounded-xl">
@@ -1118,7 +1298,6 @@ const GameDetails = () => {
         />
       )}
 
-      {/* Review Modal */}
       {isReviewModalOpen && (
         <ReviewModal
           isOpen={isReviewModalOpen}
@@ -1126,6 +1305,19 @@ const GameDetails = () => {
           game={game}
           existingReview={myReview || (userGame ? { status: userGame.status, rating: userGame.rating } : null)}
           onSaveSuccess={handleReviewUpdated}
+        />
+      )}
+
+      {inDesktopApp && (
+        <GameSettingsModal
+          isOpen={isSettingsModalOpen}
+          onClose={() => setIsSettingsModalOpen(false)}
+          gameItem={settingsModalItem}
+          onUpdated={() => {
+            refreshLocalInstallState();
+            fetchUserGame();
+            window.dispatchEvent(new Event('stackd:library-updated'));
+          }}
         />
       )}
 
@@ -1192,7 +1384,6 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
     );
   }
 
-  // Rating histogram buckets (10 buckets from 0.5 to 5.0)
   const ratingBuckets = stats?.ratingDistribution || Array.from({ length: 10 }).fill(0);
   const maxBucket = ratingBuckets.length > 0 ? Math.max(...ratingBuckets, 1) : 1;
 
@@ -1281,7 +1472,7 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* ── COMMUNITY RATING (MIMICS RATING DISTRIBUTION) ── */}
+        {/* ── COMMUNITY RATING ── */}
         <div className="bg-surface-card rounded-2xl p-6 shadow-md shadow-black/30">
           <div className="flex justify-between items-center mb-5">
             <h4 className="text-xs font-black text-ink-primary uppercase tracking-wider">Community Rating</h4>
@@ -1302,14 +1493,12 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
 
           {stats.ratingsCount > 0 ? (
             <div className="flex gap-6 items-center">
-              {/* Score summary */}
               <div className="flex flex-col items-center shrink-0">
                 <span className="text-5xl font-black text-ink-primary leading-none">{stats.avgRating?.toFixed(1) || '0.0'}</span>
                 <span className="text-amber-400 text-xl tracking-widest my-2">{renderStars(stats.avgRating || 0)}</span>
                 <span className="text-[10px] text-ink-muted font-bold uppercase tracking-widest">{stats.ratingsCount.toLocaleString()} votes</span>
               </div>
 
-              {/* Vertical bars */}
               <div className="flex-1 grid grid-cols-10 gap-1 h-32 pt-2 items-end">
                 {[...ratingBuckets].map((val, i) => {
                   const ratingValue = (i + 1) * 0.5;
@@ -1327,7 +1516,6 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
                           className="w-full bg-amber-400 rounded-t-sm transition-all duration-500 group-hover:bg-amber-300 group-hover:scale-x-110"
                           style={{ height: `${(val / maxBucket) * 100}%` }}
                         />
-                        {/* Custom Tooltip */}
                         <div className="absolute -top-9 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none z-20 translate-y-1 group-hover:translate-y-0 flex flex-col items-center">
                           <div className="bg-surface-elevated border border-line shadow-2xl shadow-black/70 px-2.5 py-1 rounded-md whitespace-nowrap relative z-10">
                             <span className="text-[11px] font-semibold text-ink-primary tracking-wide">
@@ -1354,11 +1542,10 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
           )}
         </div>
 
-        {/* ── PLAY STATUS (MIMICS LIBRARY PROGRESS) ── */}
+        {/* ── PLAY STATUS ── */}
         <div className="bg-surface-card rounded-2xl p-6 flex flex-col justify-between shadow-md shadow-black/30">
           <h4 className="text-ink-primary mb-5 uppercase tracking-wider text-xs font-black">Play Status</h4>
 
-          {/* Completed + Backlog highlights */}
           <div className="grid grid-cols-2 gap-3 mb-4">
             <Link
               to={`/game/${game.slug}/completed`}
@@ -1376,7 +1563,6 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
             </Link>
           </div>
 
-          {/* Secondary stats row */}
           <div className="flex justify-between items-center bg-surface-deep rounded-xl px-4 py-3">
             <Link
               to={`/game/${game.slug}/playing`}

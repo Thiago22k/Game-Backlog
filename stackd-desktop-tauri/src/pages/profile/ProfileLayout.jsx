@@ -22,7 +22,12 @@ import { ASSETS_BASE_URL } from '../../utils/constants';
 import { sanitizeSocialHandle } from '../../utils/sanitize';
 import ConfirmModal from '../../components/common/ConfirmModal';
 import { getAvatarUrl } from '../../utils/avatar';
-import SupporterBadge from '../../components/common/SupporterBadge';
+import SupporterBadge from '../../components/profile/badges/SupporterBadge';
+import FounderBadge from '../../components/profile/badges/FounderBadge';
+import CompletionistBadge from '../../components/profile/badges/CompletionistBadge';
+import CuratorBadge from '../../components/profile/badges/CuratorBadge';
+import CriticBadge from '../../components/profile/badges/CriticBadge';
+import OneYearBadge from '../../components/profile/badges/OneYearBadge';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
@@ -337,7 +342,10 @@ const ProfileLayout = () => {
             <Navbar />
 
             {/* HEADER HERO ────────── */}
-            <div className="relative w-full min-w-0 min-h-[380px] bg-surface-card border-b border-line flex flex-col justify-end pt-32 pb-8 px-4 sm:px-6 lg:px-8 focus:outline-none" tabIndex="-1">
+            <div
+                className="relative w-full min-w-0 min-h-[380px] bg-surface-card border-b border-line flex flex-col justify-end pt-32 pb-8 px-4 sm:px-6 lg:px-8 focus:outline-none"
+                tabIndex="-1"
+            >
                 {/* FONDO BANNER (Absoluto) */}
                 {bannerImage ? (
                     <>
@@ -345,8 +353,7 @@ const ProfileLayout = () => {
                             className="absolute inset-0 bg-cover bg-center pointer-events-none"
                             style={{ backgroundImage: `url(${bannerImage})` }}
                         />
-                        {/* Gradiente oscuro superior (para que se lea la NavBar) e inferior (para que se lean los textos del perfil) */}
-                        <div className="absolute inset-0 bg-gradient-to-b from-surface-canvas/90 via-black/30 to-surface-canvas/95" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-surface-canvas via-surface-canvas/55 to-transparent" />
                         <div className="absolute inset-0 bg-black/40" />
                     </>
                 ) : (
@@ -354,172 +361,147 @@ const ProfileLayout = () => {
                 )}
 
                 {/* CONTENIDO DEL HEADER (Relativo) */}
-                <div className="relative z-10 max-w-7xl mx-auto w-full min-w-0 flex flex-col md:flex-row justify-between items-start md:items-end gap-5 flex-wrap">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4 sm:gap-6 shrink-0 max-w-full min-w-0">
-                        {/* Avatar */}
-                        <div className="relative shrink-0">
-                            <div className="w-24 h-24 sm:w-36 sm:h-36 rounded-full overflow-hidden border-4 border-surface-canvas shadow-2xl shadow-black/70 bg-surface-card flex items-center justify-center">
-                                {isOwner ? (
+                <div className="relative z-10 max-w-7xl mx-auto w-full min-w-0">
+                    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                        {/* Bloque Izquierdo: Avatar + Nombre + Badges + Bio */}
+                        <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4 sm:gap-6 flex-1 min-w-0">
+                            {/* Avatar */}
+                            <div className="relative shrink-0">
+                                <div className="w-24 h-24 sm:w-36 sm:h-36 rounded-full overflow-hidden border-4 border-surface-canvas shadow-2xl shadow-black/70 bg-surface-card flex items-center justify-center">
                                     <img
-                                        src={getAvatarUrl(user, { animated: true })}
+                                        src={
+                                            isOwner
+                                                ? getAvatarUrl(user, { animated: true })
+                                                : getAvatarUrl(
+                                                    {
+                                                        avatar_url: gamesHook.profileAvatarUrl,
+                                                        avatar_static_url: gamesHook.profileAvatarStaticUrl,
+                                                    },
+                                                    { animated: true }
+                                                )
+                                        }
                                         alt="Avatar"
                                         className="w-full h-full object-cover bg-surface-card"
                                     />
-                                ) : (
-                                    <img
-                                        src={getAvatarUrl({
-                                            avatar_url: gamesHook.profileAvatarUrl,
-                                            avatar_static_url: gamesHook.profileAvatarStaticUrl
-                                        }, { animated: true })}
-                                        alt="Avatar"
-                                        className="w-full h-full object-cover bg-surface-card"
-                                    />
+                                </div>
+
+                                {isOwner && (
+                                    <>
+                                        <input
+                                            type="file"
+                                            ref={hiddenFileInputRef}
+                                            className="hidden"
+                                            accept="image/png, image/jpeg, image/jpg, image/webp, image/gif"
+                                            onChange={handleFileChange}
+                                        />
+                                        <input
+                                            type="file"
+                                            ref={hiddenBannerInputRef}
+                                            className="hidden"
+                                            accept="image/png, image/jpeg, image/jpg, image/webp"
+                                            onChange={handleBannerFileChange}
+                                        />
+                                    </>
                                 )}
                             </div>
-                            {/* Hidden inputs keep existing functionality */}
-                            {isOwner && (
-                                <>
-                                    <input
-                                        type="file"
-                                        ref={hiddenFileInputRef}
-                                        className="hidden"
-                                        accept="image/png, image/jpeg, image/jpg, image/webp, image/gif"
-                                        onChange={handleFileChange}
-                                    />
-                                    <input
-                                        type="file"
-                                        ref={hiddenBannerInputRef}
-                                        className="hidden"
-                                        accept="image/png, image/jpeg, image/jpg, image/webp"
-                                        onChange={handleBannerFileChange}
-                                    />
-                                </>
-                            )}
+
+                            {/* Columna de Identidad */}
+                            <div className="flex-1 min-w-0 pb-1">
+                                {/* Fila 1: Username + Insignias */}
+                                <div className="flex items-center gap-3 flex-wrap">
+                                    <h1 className="text-3xl sm:text-4xl font-extrabold text-ink-primary drop-shadow-md truncate max-w-full">
+                                        {isOwner ? user?.username : username}
+                                    </h1>
+
+                                    <div className="inline-flex items-center gap-2 flex-wrap text-3xl sm:text-4xl">
+                                        <SupporterBadge className="shrink-0" />
+                                        <FounderBadge className="shrink-0" />
+                                        <CompletionistBadge className="shrink-0" />
+                                        <CriticBadge className="shrink-0" />
+                                        <CuratorBadge className="shrink-0" />
+                                        <OneYearBadge className="shrink-0" />
+                                    </div>
+                                </div>
+
+                                {/* Fila 2: Bio */}
+                                {profileBio && (
+                                    <p className="mt-2.5 text-sm text-ink-secondary italic max-w-xl drop-shadow-sm line-clamp-2">
+                                        {profileBio}
+                                    </p>
+                                )}
+                            </div>
                         </div>
 
-                        {/* Texto */}
-                        <div className="mb-2 min-w-0">
-                            <div className="flex items-center gap-3 flex-wrap">
-                                <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-primary drop-shadow-md flex items-center gap-3 flex-wrap break-words max-w-full min-w-0">
-                                    <span className="truncate max-w-full min-w-0">{isOwner ? `${user?.username}` : `${username}`}</span>
-                                    {/* Temporarily showing badge to see design */}
-                                    <SupporterBadge className="shrink-0" />
-                                </h2>
+                        {/* Bloque Derecho: Acciones de Perfil (Share / Report + Customize / Settings / Follow) */}
+                        <div className="flex items-center gap-2.5 shrink-0 w-full sm:w-auto pb-1">
+                            <button
+                                type="button"
+                                onClick={handleShareProfile}
+                                aria-label="Copy profile link"
+                                title="Copy profile link"
+                                className={`p-2.5 bg-surface-elevated/90 hover:bg-surface-hover border border-line text-ink-secondary hover:text-ink-primary rounded-full transition-all shadow-lg backdrop-blur-md cursor-pointer ${focusClasses}`}
+                            >
+                                <LinkIcon size={17} strokeWidth={2.2} />
+                            </button>
+
+                            {!isOwner && user && (
                                 <button
                                     type="button"
-                                    onClick={handleShareProfile}
-                                    aria-label="Copy profile link"
-                                    className={`text-ink-secondary hover:text-ink-primary rounded-md p-1 transition-colors mt-2 cursor-pointer ${focusClasses}`}
-                                    title="Copy profile link"
+                                    onClick={handleReportProfile}
+                                    aria-label="Report Profile"
+                                    title="Report Profile"
+                                    className={`p-2.5 bg-surface-elevated/90 hover:bg-surface-hover border border-line text-ink-secondary hover:text-rose-400 rounded-full transition-all shadow-lg backdrop-blur-md cursor-pointer ${focusClasses}`}
                                 >
-                                    <LinkIcon size={20} strokeWidth={2.5} />
+                                    <Flag size={17} strokeWidth={2.2} />
                                 </button>
-                                {(!isOwner && user) && (
-                                    <button
-                                        type="button"
-                                        onClick={handleReportProfile}
-                                        aria-label="Report Profile"
-                                        className={`text-ink-muted hover:text-rose-400 rounded-md p-1 transition-colors mt-2 cursor-pointer ${focusClasses}`}
-                                        title="Report Profile"
-                                    >
-                                        <Flag size={18} strokeWidth={2.5} />
-                                    </button>
-                                )}
-                            </div>
-
-                            {/* Bio */}
-                            {profileBio && (
-                                <p className="mt-2 text-sm text-ink-secondary italic max-w-full sm:max-w-sm drop-shadow-sm line-clamp-2">{profileBio}</p>
                             )}
 
-                            {/* Social Links */}
-                            {(profileSocialTwitch || profileSocialDiscord || profileSocialSteam) && (
-                                <div className="flex items-center gap-2 mt-2 flex-wrap min-w-0">
-                                    {profileSocialTwitch && (
-                                        <a
-                                            href={`https://twitch.tv/${sanitizeSocialHandle(profileSocialTwitch)}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            title={`Twitch: ${sanitizeSocialHandle(profileSocialTwitch)}`}
-                                            className={socialChipClasses}
-                                        >
-                                            <TwitchIcon className="w-4 h-4" />
-                                            {sanitizeSocialHandle(profileSocialTwitch)}
-                                        </a>
+                            {isOwner && (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsCustomizationModalOpen(true)}
+                                        className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2 bg-surface-elevated/90 hover:bg-surface-hover border border-line text-ink-primary rounded-full font-bold text-sm transition-all shadow-lg backdrop-blur-md cursor-pointer ${focusClasses}`}
+                                    >
+                                        <Pencil size={16} />
+                                        Customize
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => navigate('/settings')}
+                                        className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2 bg-action hover:bg-action-hover active:bg-action-active text-action-ink rounded-full font-bold text-sm transition-all shadow-lg cursor-pointer ${focusClasses}`}
+                                    >
+                                        <SettingsIcon size={16} />
+                                        Settings
+                                    </button>
+                                </>
+                            )}
+
+                            {!isOwner && user && profileUserId && (
+                                <button
+                                    type="button"
+                                    onClick={handleToggleFollow}
+                                    disabled={followLoading}
+                                    className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2 rounded-full font-bold text-sm transition-all shadow-lg backdrop-blur-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${focusClasses} ${isFollowing
+                                        ? 'bg-surface-elevated/90 hover:bg-surface-hover text-ink-primary border border-line'
+                                        : 'bg-action hover:bg-action-hover active:bg-action-active text-action-ink'
+                                        }`}
+                                >
+                                    {isFollowing ? (
+                                        <>
+                                            <UserMinus size={16} />
+                                            Unfollow
+                                        </>
+                                    ) : (
+                                        <>
+                                            <UserPlus size={16} />
+                                            Follow
+                                        </>
                                     )}
-                                    {profileSocialDiscord && (
-                                        <span
-                                            title={`Discord: ${sanitizeSocialHandle(profileSocialDiscord)}`}
-                                            className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-surface-deep/75 backdrop-blur-sm border border-line text-ink-primary text-xs font-medium cursor-default select-all"
-                                        >
-                                            <DiscordIcon className="w-4 h-4" />
-                                            {sanitizeSocialHandle(profileSocialDiscord)}
-                                        </span>
-                                    )}
-                                    {profileSocialSteam && (
-                                        <a
-                                            href={`https://steamcommunity.com/id/${sanitizeSocialHandle(profileSocialSteam)}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            title={`Steam: ${sanitizeSocialHandle(profileSocialSteam)}`}
-                                            className={socialChipClasses}
-                                        >
-                                            <SteamIcon className="w-4 h-4" />
-                                            {sanitizeSocialHandle(profileSocialSteam)}
-                                        </a>
-                                    )}
-                                </div>
+                                </button>
                             )}
                         </div>
                     </div>
-
-                    {isOwner && (
-                        <div className="flex flex-wrap gap-3 mb-2 shrink-0 w-full md:w-auto">
-                            <button
-                                type="button"
-                                onClick={() => setIsCustomizationModalOpen(true)}
-                                className={`flex items-center gap-2 px-5 py-2 bg-surface-elevated/90 hover:bg-surface-hover text-ink-primary rounded-full font-bold transition-all shadow-lg backdrop-blur-md cursor-pointer ${focusClasses}`}
-                            >
-                                <Pencil size={18} />
-                                Customize
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => navigate('/settings')}
-                                className={`flex items-center gap-2 px-5 py-2 bg-action hover:bg-action-hover active:bg-action-active text-action-ink rounded-full font-bold transition-all shadow-lg cursor-pointer ${focusClasses}`}
-                            >
-                                <SettingsIcon size={18} />
-                                Settings
-                            </button>
-                        </div>
-                    )}
-
-                    {!isOwner && user && profileUserId && (
-                        <div className="flex flex-wrap gap-3 mb-2 shrink-0 w-full md:w-auto">
-                            <button
-                                type="button"
-                                onClick={handleToggleFollow}
-                                disabled={followLoading}
-                                className={`flex items-center gap-2 px-5 py-2 rounded-full font-bold transition-all shadow-lg backdrop-blur-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${focusClasses}
-                                        ${isFollowing
-                                        ? 'bg-surface-elevated/90 hover:bg-surface-hover text-ink-primary border border-line'
-                                        : 'bg-action hover:bg-action-hover active:bg-action-active text-action-ink'
-                                    }`}
-                            >
-                                {isFollowing ? (
-                                    <>
-                                        <UserMinus size={18} />
-                                        Unfollow
-                                    </>
-                                ) : (
-                                    <>
-                                        <UserPlus size={18} />
-                                        Follow
-                                    </>
-                                )}
-                            </button>
-                        </div>
-                    )}
                 </div>
             </div>
 
@@ -590,7 +572,7 @@ const ProfileLayout = () => {
             {/* Customization Options Modal */}
             {isCustomizationModalOpen && isOwner && (
                 <div className="fixed inset-0 z-[300] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="bg-surface-elevated border border-line rounded-xl max-w-lg w-full p-6 relative shadow-2xl shadow-black/70">
+                    <div className="bg-surface-elevated rounded-xl max-w-lg w-full p-6 relative shadow-2xl shadow-black/70">
                         <button
                             type="button"
                             onClick={() => setIsCustomizationModalOpen(false)}

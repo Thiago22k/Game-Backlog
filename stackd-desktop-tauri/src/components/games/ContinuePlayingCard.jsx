@@ -2,6 +2,8 @@ import { memo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
     Play,
+    Download,
+    FolderSearch,
     Settings,
     Gamepad2,
     HardDrive,
@@ -61,9 +63,11 @@ function getStatusMeta(status) {
 const ContinuePlayingCard = ({
     item,
     isRunning,
+    isSteamInstalled,
     lastPlayedValue,
     linkedExe,
     onPlay,
+    onInstall,
     onOpenSettings,
 }) => {
     const navigate = useNavigate();
@@ -75,6 +79,8 @@ const ContinuePlayingCard = ({
     const isSteam = Boolean(
         item.source === "steam" || item.steam_appid || details.steam_appid
     );
+
+    const isReadyToLaunch = Boolean(linkedExe?.exePath || isSteamInstalled);
 
     const playtimeMins = Number(
         item.playtime_minutes ?? item.playtime_forever ?? 0
@@ -94,8 +100,21 @@ const ContinuePlayingCard = ({
     const { label: statusLabel, Icon: StatusIcon, color: statusColor } =
         getStatusMeta(item.status);
 
+    const handlePrimaryAction = () => {
+        if (isRunning) return;
+        if (isReadyToLaunch) {
+            onPlay?.(item);
+            return;
+        }
+        if (isSteam) {
+            onInstall?.(item);
+            return;
+        }
+        onOpenSettings?.(item);
+    };
+
     return (
-        <div className="flex items-stretch gap-4 rounded-2xl bg-surface-card p-4 shadow-md shadow-black/30 transition-colors hover:bg-surface-elevated">
+        <div className="flex items-stretch gap-4 rounded-2xl bg-surface-card p-4 shadow-md shadow-black/30 transition-colors">
             {/* Carátula vertical con badge limpio de plataforma */}
             <div
                 onClick={() => navigate(`/game/${slug}`)}
@@ -183,22 +202,26 @@ const ContinuePlayingCard = ({
                                     ? `${linkedExe.fileName}${linkedExe.verified ? " · Playtime tracked" : ""
                                     }`
                                     : isSteam
-                                        ? "Steam library · No achievements"
-                                        : "Local game"}
+                                        ? isSteamInstalled
+                                            ? "Installed via Steam"
+                                            : "Not installed on this PC"
+                                        : "No executable linked"}
                             </span>
                         </div>
                     )}
                 </div>
 
-                {/* Fila inferior: Botón principal Continue + Engranaje */}
+                {/* Fila inferior: Botón inteligente + Engranaje */}
                 <div className="flex items-center gap-2 pt-3">
                     <button
                         type="button"
-                        onClick={() => onPlay?.(item)}
+                        onClick={handlePrimaryAction}
                         disabled={isRunning}
                         className={`flex h-10 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:text-sm ${isRunning
-                                ? "cursor-not-allowed bg-status-success/15 text-status-success"
-                                : "cursor-pointer bg-action text-action-ink hover:bg-action-hover active:bg-action-active"
+                            ? "cursor-not-allowed bg-status-success/15 text-status-success"
+                            : isReadyToLaunch
+                                ? "cursor-pointer bg-action text-action-ink hover:bg-action-hover active:bg-action-active"
+                                : "cursor-pointer bg-surface-elevated text-ink-primary hover:bg-surface-hover"
                             }`}
                     >
                         {isRunning ? (
@@ -206,10 +229,20 @@ const ContinuePlayingCard = ({
                                 <Gamepad2 className="h-4 w-4 animate-pulse" />
                                 <span>Running</span>
                             </>
-                        ) : (
+                        ) : isReadyToLaunch ? (
                             <>
                                 <Play className="h-4 w-4 fill-current" />
                                 <span>Continue</span>
+                            </>
+                        ) : isSteam ? (
+                            <>
+                                <Download className="h-4 w-4 text-[#00adee]" />
+                                <span>Install</span>
+                            </>
+                        ) : (
+                            <>
+                                <FolderSearch className="h-4 w-4 text-selection" />
+                                <span>Link executable</span>
                             </>
                         )}
                     </button>

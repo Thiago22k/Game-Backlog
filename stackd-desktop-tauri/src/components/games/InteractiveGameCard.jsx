@@ -11,6 +11,7 @@ import {
   Archive,
   Heart,
   Sparkles,
+  Settings,
 } from 'lucide-react';
 import { getGameCover, formatIGDBImage, PLACEHOLDER_COVER } from '../../utils/formatters';
 import SteamIcon from '../../assets/steam-icon.svg?react';
@@ -27,9 +28,11 @@ const InteractiveGameCard = ({
   interactive = false,
   onStatusChange,
   onRatingChange,
+  onOpenSettings,
   showStatus = true,
   showAddButton = true,
   showMatchBadge = false,
+  showSourceBadge = true,
 }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -43,13 +46,11 @@ const InteractiveGameCard = ({
   const [isCollectionModalOpen, setIsCollectionModalOpen] = useState(false);
   const { liked, likesCount, toggling, toggleLike } = useGameLikes(game.id);
 
-  // Estados locales
   const [localStatus, setLocalStatus] = useState(game.status || null);
   const [localRating, setLocalRating] = useState(
     game.status ? game.user_rating || 0 : 0
   );
 
-  // Sincronizar con los props cuando cambien
   useEffect(() => {
     setLocalStatus(game.status || null);
     setLocalRating(game.status ? game.user_rating || 0 : 0);
@@ -58,14 +59,10 @@ const InteractiveGameCard = ({
   const currentStatus = localStatus;
   const currentRating = localRating;
 
-  // Obtener artwork (banner superior)
   const artwork = game.artworks?.[0]?.url || game.cover?.url;
   const artworkUrl = artwork ? formatIGDBImage(artwork) : getGameCover(game);
-
-  // Cover (círculo)
   const coverUrl = getGameCover(game);
 
-  // Género y año
   const genre = game.genres?.[0]?.name || 'Unknown';
   const genreId = game.genres?.[0]?.id;
   const year = game.first_release_date
@@ -140,14 +137,12 @@ const InteractiveGameCard = ({
 
   return (
     <div className="relative h-full">
-      {/* Card Container - Mismo estilo que AnticipatedGameCard */}
       <div
         onClick={() => navigate(`/game/${game.slug || game.id}`)}
         className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-surface-card shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-1 hover:bg-surface-elevated"
       >
         {/* Header con Status y Rating */}
         <div className="relative flex h-16 w-full items-center justify-center px-4">
-          {/* Status Button (izquierda) */}
           {showStatus && (
             <div className="group/badge absolute left-4 top-4">
               <button
@@ -159,14 +154,12 @@ const InteractiveGameCard = ({
               >
                 <StatusIcon size={16} />
               </button>
-              {/* Tooltip */}
               <div className="pointer-events-none absolute left-0 top-full z-50 mt-1.5 whitespace-nowrap rounded-md bg-surface-deep px-2 py-1 text-xs text-ink-primary opacity-0 shadow-lg shadow-black/60 transition-opacity duration-150 group-hover/badge:opacity-100">
                 {statusTooltip}
               </div>
             </div>
           )}
 
-          {/* Star Rating (centro) - Solo si tiene estado */}
           {currentStatus && (
             <div
               onClick={(e) => e.stopPropagation()}
@@ -243,6 +236,22 @@ const InteractiveGameCard = ({
                     <span>Add to Collection</span>
                   </button>
                 )}
+
+                {onOpenSettings && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      closeOptionsMenu();
+                      onOpenSettings(game);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-sm text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink-primary"
+                  >
+                    <Settings size={16} />
+                    <span>Settings</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -259,7 +268,7 @@ const InteractiveGameCard = ({
               e.target.src = PLACEHOLDER_COVER;
             }}
           />
-          {game.source === 'steam' && (
+          {showSourceBadge && game.source === 'steam' && (
             <span
               title="Imported from Steam"
               className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md border border-[#00adee]/30 bg-[#171a21]/90 px-2 py-0.5 text-[10px] font-semibold text-[#00adee] shadow-md backdrop-blur-sm"
