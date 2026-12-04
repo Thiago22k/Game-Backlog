@@ -117,6 +117,32 @@ fn tokenize(text: &str) -> HashSet<String> {
         .collect()
 }
 
+/// Extrae el título principal antes de subtítulos descriptivos (`:`, ` - `, ` – `, ` — `, `(`, `[`, `|`)
+fn extract_base_title(title: &str) -> String {
+    let mut base = title.trim();
+    for sep in [":", " - ", " – ", " — ", "(", "[", "|"] {
+        if let Some((prefix, _)) = base.split_once(sep) {
+            let trimmed = prefix.trim();
+            if trimmed.len() >= 3 {
+                base = trimmed;
+            }
+        }
+    }
+    base.to_string()
+}
+
+fn compute_token_score(candidate_tokens: &HashSet<String>, exe_tokens: &HashSet<String>) -> u8 {
+    if candidate_tokens.is_empty() {
+        return 0;
+    }
+    let matches = candidate_tokens.intersection(exe_tokens).count();
+    if matches == 0 {
+        return 0;
+    }
+    let ratio = (matches as f32 / candidate_tokens.len() as f32).min(1.0);
+    (ratio * 75.0).round() as u8
+}
+
 fn read_pe_version_info(
     bytes: &[u8],
 ) -> (
@@ -255,11 +281,21 @@ pub fn validate_game_executable(
         }
     }
 
-    // Capa 3: Cálculo de afinidad semántica entre ejecutable y juego
-    let mut expected_game_tokens = tokenize(&game_name);
+    // Capa 3: Cálculo de afinidad semántica (evaluando título completo, título base y alternativos)
+    let mut candidate_sets: Vec<HashSet<String>> = vec![tokenize(&game_name)];
+
+    let base_title = extract_base_title(&game_name);
+    if base_title != game_name.trim() {
+        candidate_sets.push(tokenize(&base_title));
+    }
+
     if let Some(alts) = alternative_names {
         for alt in alts {
-            expected_game_tokens.extend(tokenize(&alt));
+            candidate_sets.push(tokenize(&alt));
+            let alt_base = extract_base_title(&alt);
+            if alt_base != alt.trim() {
+                candidate_sets.push(tokenize(&alt_base));
+            }
         }
     }
 
@@ -279,15 +315,16 @@ pub fn validate_game_executable(
 
     let company_tokens = company_name.as_deref().map(tokenize).unwrap_or_default();
 
-    let game_matches = expected_game_tokens.intersection(&exe_tokens).count();
+    let best_title_score = candidate_sets
+        .iter()
+        .map(|set| compute_token_score(set, &exe_tokens))
+        .max()
+        .unwrap_or(0);
+
     let dev_matches = dev_tokens.intersection(&company_tokens).count()
         + dev_tokens.intersection(&exe_tokens).count();
 
-    let mut score: u8 = 0;
-    if !expected_game_tokens.is_empty() && game_matches > 0 {
-        let ratio = (game_matches as f32 / expected_game_tokens.len() as f32).min(1.0);
-        score = score.saturating_add((ratio * 75.0).round() as u8);
-    }
+    let mut score: u8 = best_title_score;
     if dev_matches > 0 {
         score = score.saturating_add(25);
     }
@@ -361,10 +398,47 @@ pub fn launch_local_executable(exe_path: String) -> Result<(), String> {
         cmd.current_dir(parent);
     }
 
-    cmd.spawn()
-        .map_err(|e| format!("Failed to launch executable: {}", e))?;
+    match cmd.spawn() {
+        Ok(_) => Ok(()),
+        Err(e) if e.raw_os_error() == Some(740) => {
+            #[cfg(target_os = "windows")]
+            {
+                use std::os::windows::process::CommandExt;
+                const CREATE_NO_WINDOW: u32 = 0x08000000;
 
-    Ok(())
+                let escaped_exe = exe_path.replace('\'', "''");
+                let ps_script = if let Some(parent) = path.parent() {
+                    let escaped_dir = parent.to_string_lossy().replace('\'', "''");
+                    format!(
+                        "Start-Process -FilePath '{}' -WorkingDirectory '{}' -Verb RunAs",
+                        escaped_exe, escaped_dir
+                    )
+                } else {
+                    format!("Start-Process -FilePath '{}' -Verb RunAs", escaped_exe)
+                };
+
+                let status = Command::new("powershell.exe")
+                    .args(["-NoProfile", "-NonInteractive", "-Command", &ps_script])
+                    .creation_flags(CREATE_NO_WINDOW)
+                    .status()
+                    .map_err(|ps_err| {
+                        format!("Failed to request elevation for executable: {}", ps_err)
+                    })?;
+
+                if status.success() {
+                    Ok(())
+                } else {
+                    Err("Administrator elevation was canceled or denied.".to_string())
+                }
+            }
+
+            #[cfg(not(target_os = "windows"))]
+            {
+                Err(format!("Failed to launch executable: {}", e))
+            }
+        }
+        Err(e) => Err(format!("Failed to launch executable: {}", e)),
+    }
 }
 
 #[tauri::command]

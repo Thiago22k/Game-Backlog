@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import axios from '../../api/axios';
 import { ENDPOINTS } from '../../utils/constants';
@@ -26,14 +26,12 @@ const ReviewDetails = () => {
         const fetchReviewDetails = async () => {
             setLoading(true);
             try {
-                // Fetch Review
                 const reviewRes = await axios.get(ENDPOINTS.REVIEWS.GET_REVIEW(reviewId));
                 if (!isMounted) return;
 
                 const reviewData = reviewRes.data;
                 setReview(reviewData);
 
-                // Fetch Game Background
                 if (reviewData.igdb_game_id) {
                     const gameRes = await axios.get(`${ENDPOINTS.GAMES.SEARCH.replace('/search', '')}/igdb/${reviewData.igdb_game_id}`);
                     if (isMounted && gameRes.data.game) {
@@ -50,7 +48,7 @@ const ReviewDetails = () => {
 
         if (reviewId) fetchReviewDetails();
         return () => { isMounted = false; };
-    }, [reviewId, isAuthenticated]); // Re-fetch if auth changes to update 'has_liked'
+    }, [reviewId, isAuthenticated]);
 
     const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
 
@@ -73,11 +71,11 @@ const ReviewDetails = () => {
             ? `https://images.igdb.com/igdb/image/upload/t_1080p/${game.artworks[0].image_id}.jpg` : '';
 
     return (
-        <div className="min-h-screen bg-surface-canvas">
+        <div className="min-h-screen bg-surface-canvas flex flex-col">
             <Navbar />
 
             {/* Hero Banner Area */}
-            <div className={`relative w-full overflow-hidden border-b border-line-subtle ${bannerUrl ? 'h-64 md:h-80' : 'h-32'}`}>
+            <div className={`relative w-full overflow-hidden border-b border-line-subtle ${bannerUrl ? 'h-64 md:h-80' : 'h-36'}`}>
                 {bannerUrl ? (
                     <div
                         className="absolute inset-0 bg-cover bg-center"
@@ -88,29 +86,27 @@ const ReviewDetails = () => {
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-surface-canvas via-surface-canvas/80 to-transparent" />
 
-                <div className="absolute bottom-0 left-0 w-full px-4 sm:px-6 lg:px-8 pb-8 max-w-5xl mx-auto flex items-end">
-                    <div>
+                <div className="absolute inset-x-0 bottom-0 pb-6">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <button
                             type="button"
                             onClick={() => navigate(-1)}
-                            className={`flex items-center gap-2 text-ink-secondary hover:text-ink-primary bg-surface-elevated/90 hover:bg-surface-hover transition-colors text-sm w-fit px-3 py-1.5 rounded-lg backdrop-blur-sm cursor-pointer ${focusClasses}`}
+                            className={`inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-ink-secondary hover:text-ink-primary bg-surface-card/90 hover:bg-surface-hover shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-0.5 px-3.5 py-2 rounded-xl backdrop-blur-sm cursor-pointer ${focusClasses}`}
                         >
-                            <ArrowLeft size={16} />
+                            <ArrowLeft size={15} />
                             Go Back
                         </button>
                     </div>
                 </div>
             </div>
 
-            <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 relative z-50">
-                <div className="rounded-xl">
-                    <ReviewCard
-                        review={review}
-                        onReviewDeleted={() => navigate(-1)}
-                        onReviewUpdated={() => setIsReviewModalOpen(true)}
-                        hideFullReviewLink={true}
-                    />
-                </div>
+            <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10 flex-1">
+                <ReviewCard
+                    review={review}
+                    onReviewDeleted={() => navigate(-1)}
+                    onReviewUpdated={() => setIsReviewModalOpen(true)}
+                    hideFullReviewLink={true}
+                />
             </main>
 
             {isReviewModalOpen && (

@@ -95,77 +95,80 @@ const SteamStoreCard = ({ game, userGame }) => {
     const alreadyOwnedOnSteam = userGame?.source === 'steam';
 
     return (
-        <div className="overflow-hidden rounded-2xl shadow-md shadow-black/30 bg-surface-card">
-            <div className="space-y-3 px-4 pb-4 pt-4">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <SteamIcon className="h-4 w-4 fill-[#00adee]" />
-                        <p className="text-xs font-semibold uppercase tracking-widest text-ink-secondary">
-                            Steam Store
-                        </p>
-                    </div>
-                    {hasDiscount && (
-                        <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/20 px-2 py-0.5 text-xs font-extrabold tabular-nums text-emerald-300">
-                            <Tag size={11} />
-                            -{priceInfo.discount_percent}%
-                        </span>
-                    )}
+        <div className="bg-surface-card rounded-2xl p-6 shadow-md shadow-black/30 space-y-4">
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <SteamIcon className="h-4 w-4 fill-[#00adee] shrink-0" />
+                    <h4 className="text-xs font-black uppercase tracking-widest text-ink-muted">
+                        Steam Store
+                    </h4>
                 </div>
-
-                {/* Price display */}
-                <div className="flex items-baseline justify-between rounded-xl bg-surface-deep px-3.5 py-2.5">
-                    {priceInfo.is_free ? (
-                        <span className="text-sm font-bold text-emerald-400">Free to Play</span>
-                    ) : hasPrice ? (
-                        <div className="flex items-baseline gap-2">
-                            {hasDiscount && priceInfo.initial_formatted && (
-                                <span className="text-xs text-ink-muted line-through tabular-nums">
-                                    {priceInfo.initial_formatted}
-                                </span>
-                            )}
-                            <span
-                                className={`text-lg font-black leading-none tabular-nums ${hasDiscount ? 'text-emerald-400' : 'text-ink-primary'
-                                    }`}
-                            >
-                                {priceInfo.final_formatted}
-                            </span>
-                        </div>
-                    ) : priceInfo.coming_soon ? (
-                        <span className="text-xs font-semibold text-ink-secondary">
-                            Coming Soon on Steam
-                        </span>
-                    ) : (
-                        <span className="text-xs font-semibold text-ink-secondary">
-                            Available on Steam
-                        </span>
-                    )}
-
-                    {priceInfo.currency && hasPrice && !priceInfo.is_free && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-                            {priceInfo.currency}
-                        </span>
-                    )}
-                </div>
-
-                {/* Action Button */}
-                <a
-                    href={priceInfo.store_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#00adee]/30 bg-[#171a21] px-4 py-2.5 text-xs font-bold text-ink-primary shadow-sm transition-all hover:border-[#00adee]/60 hover:bg-[#1f242e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                >
-                    <SteamIcon className="h-4 w-4 fill-[#00adee]" />
-                    <span>
-                        {alreadyOwnedOnSteam ||
-                            priceInfo.coming_soon ||
-                            priceInfo.is_free ||
-                            !hasPrice
-                            ? 'View on Steam'
-                            : 'Buy on Steam'}
+                {hasDiscount && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-status-success/15 px-2.5 py-0.5 text-[11px] font-black tabular-nums text-status-success">
+                        <Tag size={11} />
+                        -{priceInfo.discount_percent}%
                     </span>
-                    <ExternalLink size={13} className="text-ink-secondary" />
-                </a>
+                )}
             </div>
+
+            {/* Price display */}
+            <div className="flex items-baseline justify-between rounded-xl bg-surface-deep px-4 py-3">
+                {priceInfo.is_free ? (
+                    <span className="text-sm font-black uppercase tracking-wider text-status-success">
+                        Free to Play
+                    </span>
+                ) : hasPrice ? (
+                    <div className="flex items-baseline gap-2">
+                        {hasDiscount && priceInfo.initial_formatted && (
+                            <span className="text-xs font-semibold text-ink-muted line-through tabular-nums">
+                                {priceInfo.initial_formatted}
+                            </span>
+                        )}
+                        <span
+                            className={`text-xl font-black leading-none tabular-nums ${hasDiscount ? 'text-status-success' : 'text-ink-primary'
+                                }`}
+                        >
+                            {priceInfo.final_formatted}
+                        </span>
+                    </div>
+                ) : priceInfo.coming_soon ? (
+                    <span className="text-xs font-black uppercase tracking-wider text-ink-secondary">
+                        Coming Soon on Steam
+                    </span>
+                ) : (
+                    <span className="text-xs font-black uppercase tracking-wider text-ink-secondary">
+                        Available on Steam
+                    </span>
+                )}
+
+                {priceInfo.currency && hasPrice && !priceInfo.is_free && (
+                    <span className="text-[10px] font-black uppercase tracking-widest text-ink-muted">
+                        {priceInfo.currency}
+                    </span>
+                )}
+            </div>
+
+            {/* Action Button */}
+            <a
+                href={priceInfo.store_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#171a21] hover:bg-[#1f242e] ring-1 ring-[#00adee]/30 hover:ring-[#00adee]/60 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-ink-primary shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-0.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            >
+                <SteamIcon className="h-4 w-4 fill-[#00adee] shrink-0" />
+                <span>
+                    {alreadyOwnedOnSteam ||
+                        priceInfo.coming_soon ||
+                        priceInfo.is_free ||
+                        !hasPrice
+                        ? 'View on Steam'
+                        : 'Buy on Steam'}
+                </span>
+                <ExternalLink
+                    size={13}
+                    className="text-[#00adee]/80 group-hover:text-[#00adee] transition-colors"
+                />
+            </a>
         </div>
     );
 };

@@ -3,6 +3,7 @@ const igdbService = require('../services/igdb.service');
 const User = require('../models/user.model');
 const Activity = require('../models/activity.model');
 const recommendationService = require('../services/recommendation.service');
+const badgeService = require('../services/badge.service');
 const { isValidRating } = require('../utils/validation');
 const SteamAccount = require('../models/steam.model');
 
@@ -110,6 +111,11 @@ const addGameToUser = async (req, res) => {
     // Agregar juego
     const newGame = await Game.addGame(userId, igdb_game_id, status || 'completed', rating);
 
+    // Evaluar badges de biblioteca en segundo plano
+    badgeService.evaluateUserBadges(userId, ['library', 'playtime']).catch((err) =>
+      console.error('Error evaluando badges en addGameToUser:', err)
+    );
+
     // Registrar actividad en el log (Diferido para no bloquear la respuesta HTTP)
     igdbService.getGameById(igdb_game_id).then(gameDetails => {
       Activity.logActivity(userId, 'ADDED_GAME', 'GAME', igdb_game_id, {
@@ -183,7 +189,6 @@ const getUserGames = async (req, res) => {
     } else {
       // Si no hay username, es la ruta /user (protegida por authenticateToken)
       targetUserId = requestingUserId;
-      // For the current user, get their profile details if not already set
       if (req.user) {
         targetUsername = req.user.username;
         targetAvatarUrl = req.user.avatar_url;
@@ -276,6 +281,11 @@ const updateUserGame = async (req, res) => {
 
     // Actualizar
     const updatedGame = await Game.updateGame(userId, igdb_game_id, status, rating);
+
+    // Evaluar badges de biblioteca en segundo plano
+    badgeService.evaluateUserBadges(userId, ['library', 'playtime']).catch((err) =>
+      console.error('Error evaluando badges en updateUserGame:', err)
+    );
 
     // Registrar actividad en el log (Diferido asíncrono)
     if ((status && status !== game.status) || (rating && rating !== game.rating)) {
@@ -405,7 +415,7 @@ const exploreGames = async (req, res) => {
   try {
     const filters = {
       sort: req.query.sort || 'relevance',
-      timeRange: req.query.timeRange || null, // ← Cambio aquí
+      timeRange: req.query.timeRange || null,
       genres: req.query.genres ? req.query.genres.split(',').map(Number) : [],
       platforms: req.query.platforms ? req.query.platforms.split(',').map(Number) : [],
       gameTypes: req.query.gameTypes ? req.query.gameTypes.split(',').map(Number) : [],
@@ -537,12 +547,20 @@ const logGameSession = async (req, res) => {
       });
     }
 
-    const updatedGame = await Game.addSessionMinutes(userId, igdb_game_id, minutes);
+    const updatedGame = await Game.addSessionMinutes(userId, igdb_game_id, minutes, 'desktop');
+
+    const { newlyUnlocked } = await badgeService
+      .evaluateUserBadges(userId, ['library', 'playtime', 'desktop'])
+      .catch((err) => {
+        console.error('Error evaluando badges en logGameSession:', err);
+        return { newlyUnlocked: [] };
+      });
 
     res.json({
       message: 'Sesión registrada correctamente',
       added_minutes: minutes,
-      game: updatedGame
+      game: updatedGame,
+      newly_unlocked: newlyUnlocked,
     });
   } catch (error) {
     console.error('Error en logGameSession:', error);

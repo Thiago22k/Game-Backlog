@@ -41,7 +41,6 @@ fn is_port_in_use(port: u16) -> bool {
 }
 
 fn start_local_backend_if_needed() -> Option<Child> {
-    // Si el puerto 3000 ya responde (ej. lo iniciaste manualmente en VS Code), no duplicarlo
     if is_port_in_use(LOCAL_BACKEND_PORT) {
         return None;
     }
@@ -57,7 +56,6 @@ fn start_local_backend_if_needed() -> Option<Child> {
         .stdout(Stdio::null())
         .stderr(Stdio::null());
 
-    // Evita que se abra una ventana negra de consola en Windows
     #[cfg(target_os = "windows")]
     {
         const CREATE_NO_WINDOW: u32 = 0x08000000;
@@ -76,6 +74,24 @@ fn stop_local_backend(app: &tauri::AppHandle) {
             }
         }
     }
+}
+
+#[tauri::command]
+fn load_linked_executables(app: tauri::AppHandle) -> Result<String, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let file_path = dir.join("linked_executables.json");
+    if !file_path.exists() {
+        return Ok("{}".to_string());
+    }
+    std::fs::read_to_string(file_path).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn save_linked_executables(app: tauri::AppHandle, payload: String) -> Result<(), String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let file_path = dir.join("linked_executables.json");
+    std::fs::write(file_path, payload).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -184,6 +200,8 @@ pub fn run() {
             get_running_processes,
             set_minimize_to_tray,
             update_tray_status,
+            load_linked_executables,
+            save_linked_executables,
             executable_validator::validate_game_executable,
             executable_validator::launch_local_executable,
             executable_validator::reveal_executable_in_explorer,

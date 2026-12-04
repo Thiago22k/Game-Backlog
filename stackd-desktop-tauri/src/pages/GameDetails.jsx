@@ -554,9 +554,9 @@ const GameDetails = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className={`flex items-center gap-2 text-ink-secondary hover:text-ink-primary transition-colors mb-8 text-sm rounded-md px-1.5 py-1 cursor-pointer ${focusClasses}`}
+            className={`inline-flex items-center gap-2 text-ink-secondary hover:text-ink-primary transition-colors mb-8 text-xs font-black uppercase tracking-widest rounded-lg px-2 py-1 cursor-pointer ${focusClasses}`}
           >
-            <ArrowLeft size={16} />
+            <ArrowLeft size={15} />
             Back
           </button>
 
@@ -567,33 +567,33 @@ const GameDetails = () => {
                 <img
                   src={cover}
                   alt={game.name}
-                  className="w-44 h-64 object-cover rounded-xl shadow-2xl shadow-black/70 ring-1 ring-line group-hover:ring-line-strong transition-all duration-300"
+                  className="w-44 h-64 object-cover rounded-2xl shadow-2xl shadow-black/70 ring-1 ring-line-subtle group-hover:ring-line-strong transition-all duration-300"
                   onError={(e) => { e.target.src = 'https://via.placeholder.com/264x374?text=No+Cover'; }}
                 />
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
               </div>
 
               <button
                 type="button"
                 onClick={handleShare}
-                className={`w-44 py-2.5 flex items-center justify-center gap-2 bg-surface-elevated/90 hover:bg-surface-hover text-ink-secondary hover:text-ink-primary border border-line hover:border-line-strong rounded-xl transition-all duration-300 group shadow-lg shadow-black/40 cursor-pointer ${focusClasses}`}
+                className={`w-44 py-2.5 flex items-center justify-center gap-2 bg-surface-card hover:bg-surface-hover text-ink-secondary hover:text-ink-primary rounded-xl transition-all duration-200 hover:-translate-y-0.5 group shadow-md shadow-black/30 cursor-pointer ${focusClasses}`}
               >
-                <Share2 size={16} className="group-hover:scale-110 transition-transform" />
-                <span className="text-sm font-semibold">Share Game</span>
+                <Share2 size={15} className="group-hover:scale-110 transition-transform" />
+                <span className="text-xs font-black uppercase tracking-wider">Share Game</span>
               </button>
             </div>
 
             {/* Title & meta */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center flex-wrap gap-3 mb-3">
-                <h1 className="text-4xl md:text-5xl font-bold text-ink-primary leading-tight break-words max-w-full min-w-0">
+                <h1 className="text-4xl md:text-5xl font-black tracking-tight text-ink-primary leading-tight break-words max-w-full min-w-0">
                   {game.name}
                 </h1>
                 {(categoryName && (categoryName !== 'Main Game' || parentGame)) && (
                   parentGame ? (
                     <Link
                       to={`/game/${parentGame.slug || parentGame.id}`}
-                      className={`px-2 py-0.5 bg-surface-elevated text-ink-secondary hover:text-ink-primary hover:bg-surface-hover transition-colors text-sm rounded border border-line hover:border-line-strong self-center mt-1 ${focusClasses}`}
+                      className={`px-3 py-1 bg-surface-card text-ink-secondary hover:text-ink-primary hover:bg-surface-hover transition-colors text-xs font-black uppercase tracking-wider rounded-full shadow-sm self-center mt-1 ${focusClasses}`}
                       title={categoryName === 'Main Game'
                         ? `This is a version of ${parentGame.name}`
                         : `A ${categoryName.toLowerCase()} of ${parentGame.name} (${parentGame.first_release_date ? new Date(parentGame.first_release_date * 1000).getFullYear() : 'Unknown'})`
@@ -602,7 +602,7 @@ const GameDetails = () => {
                       {categoryName === 'Main Game' ? 'Edition' : categoryName}
                     </Link>
                   ) : (
-                    <span className="px-2 py-0.5 bg-surface-elevated text-ink-secondary text-sm rounded border border-line self-center mt-1">
+                    <span className="px-3 py-1 bg-surface-card text-ink-secondary text-xs font-black uppercase tracking-wider rounded-full shadow-sm self-center mt-1">
                       {categoryName}
                     </span>
                   )
@@ -615,7 +615,7 @@ const GameDetails = () => {
                   <button
                     type="button"
                     onClick={() => navigate('/explore?anticipated=true')}
-                    className={`px-3 py-1 bg-selection text-selection-ink text-xs font-bold rounded-full flex items-center gap-1 hover:opacity-90 transition-opacity cursor-pointer ${focusClasses}`}
+                    className={`px-3 py-1 bg-selection text-selection-ink text-xs font-black uppercase tracking-wider rounded-full flex items-center gap-1 hover:opacity-90 transition-opacity shadow-sm cursor-pointer ${focusClasses}`}
                   >
                     <Clock size={11} />
                     Upcoming
@@ -626,7 +626,7 @@ const GameDetails = () => {
                     key={g.id}
                     type="button"
                     onClick={() => navigate(`/explore?genres=${g.id}`)}
-                    className={`px-3 py-1 bg-surface-elevated hover:bg-surface-hover text-ink-secondary hover:text-ink-primary text-xs font-semibold rounded-full border border-line hover:border-line-strong transition-colors cursor-pointer ${focusClasses}`}
+                    className={`px-3 py-1 bg-surface-card hover:bg-surface-hover text-ink-secondary hover:text-ink-primary text-xs font-bold rounded-full shadow-sm transition-colors cursor-pointer ${focusClasses}`}
                   >
                     {g.name}
                   </button>
@@ -634,7 +634,7 @@ const GameDetails = () => {
               </div>
 
               {/* Compact meta line: dev · publisher · date */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-secondary mb-4">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-ink-secondary mb-4">
                 {developer && (
                   <>
                     <span className="flex items-center gap-1.5">
@@ -666,14 +666,14 @@ const GameDetails = () => {
                       key={p.id}
                       type="button"
                       onClick={() => navigate(`/explore?platforms=${p.id}`)}
-                      className={`px-2 py-0.5 bg-surface-elevated hover:bg-surface-hover text-ink-secondary hover:text-ink-primary transition-colors text-xs rounded border border-line hover:border-line-strong cursor-pointer ${focusClasses}`}
+                      className={`px-2.5 py-1 bg-surface-deep/90 hover:bg-surface-hover text-ink-secondary hover:text-ink-primary transition-colors text-xs font-semibold rounded-lg cursor-pointer ${focusClasses}`}
                       title={`Explore games on ${p.name}`}
                     >
                       {p.name}
                     </button>
                   ))}
                   {game.platforms.length > 8 && (
-                    <span className="text-xs text-ink-muted self-center">+{game.platforms.length - 8} more</span>
+                    <span className="text-xs font-semibold text-ink-muted self-center">+{game.platforms.length - 8} more</span>
                   )}
                 </div>
               )}
@@ -692,7 +692,7 @@ const GameDetails = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
           {/* ── LEFT COLUMN ───────────────────────────────────────────── */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="lg:col-span-2 space-y-6">
 
             {/* Tab Navigation */}
             <div className="border-b border-line-subtle overflow-x-auto lg:overflow-x-visible custom-scrollbar mb-6">
@@ -750,7 +750,7 @@ const GameDetails = () => {
                           key={s.id}
                           type="button"
                           onClick={() => setLightboxState({ isOpen: true, index })}
-                          className={`aspect-video overflow-hidden rounded-xl bg-surface-card border border-line-subtle block w-full cursor-pointer ${focusClasses}`}
+                          className={`aspect-video overflow-hidden rounded-2xl bg-surface-card shadow-md shadow-black/30 hover:-translate-y-1 transition-all duration-200 block w-full cursor-pointer ${focusClasses}`}
                         >
                           <img
                             src={formatIGDBImage(s.url, 't_screenshot_med')}
@@ -762,9 +762,13 @@ const GameDetails = () => {
                       ))}
                     </div>
                   ) : (
-                    <div className="bg-surface-card rounded-2xl p-12 text-center border border-dashed border-line">
-                      <ImageIcon size={48} className="mx-auto text-ink-muted mb-4" />
-                      <p className="text-ink-secondary">No screenshots available for this game.</p>
+                    <div className="bg-surface-card rounded-2xl p-6 shadow-md shadow-black/30">
+                      <div className="flex flex-col items-center justify-center py-12 px-4 border-2 border-dashed border-line-subtle rounded-xl text-center">
+                        <ImageIcon size={36} className="text-ink-muted/40 mb-3" />
+                        <p className="text-ink-muted text-xs font-black italic uppercase tracking-widest">
+                          No screenshots available
+                        </p>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -773,23 +777,23 @@ const GameDetails = () => {
               {activeTab === 'details' && (
                 <div className="animate-in fade-in duration-300 space-y-6">
                   {/* ── Game Info Card ── */}
-                  <div className="bg-surface-card shadow-md shadow-black/30 rounded-2xl p-8">
-                    <div className="flex items-center gap-3 mb-6">
-                      <div className="p-2 bg-selection-bg rounded-lg">
-                        <Info size={20} className="text-selection" />
+                  <div className="bg-surface-card shadow-md shadow-black/30 rounded-2xl p-6">
+                    <div className="flex items-center gap-3 mb-5">
+                      <div className="p-2 bg-selection/15 rounded-xl">
+                        <Info size={18} className="text-selection" />
                       </div>
-                      <h3 className="text-xl font-bold text-ink-primary">Game Details</h3>
+                      <h3 className="text-base font-bold text-ink-primary">Game Details</h3>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {/* Left Column */}
-                      <div className="space-y-6">
+                      <div className="space-y-5">
                         {game.game_modes?.length > 0 && (
                           <div className="flex flex-col gap-2">
-                            <span className="text-xs text-ink-muted font-semibold uppercase tracking-widest">Game Modes</span>
+                            <span className="text-[11px] text-ink-muted font-black uppercase tracking-widest">Game Modes</span>
                             <div className="flex flex-wrap gap-2">
                               {game.game_modes.map((m) => (
-                                <span key={m.id} className="px-3 py-1 bg-surface-elevated text-ink-primary text-sm rounded-lg">
+                                <span key={m.id} className="px-3 py-1.5 bg-surface-deep text-ink-primary text-xs font-bold rounded-xl">
                                   {m.name}
                                 </span>
                               ))}
@@ -799,10 +803,10 @@ const GameDetails = () => {
 
                         {game.player_perspectives?.length > 0 && (
                           <div className="flex flex-col gap-2">
-                            <span className="text-xs text-ink-muted font-semibold uppercase tracking-widest">Player Perspectives</span>
+                            <span className="text-[11px] text-ink-muted font-black uppercase tracking-widest">Player Perspectives</span>
                             <div className="flex flex-wrap gap-2">
                               {game.player_perspectives.map((p) => (
-                                <span key={p.id} className="px-3 py-1 bg-surface-elevated text-ink-primary text-sm rounded-lg">
+                                <span key={p.id} className="px-3 py-1.5 bg-surface-deep text-ink-primary text-xs font-bold rounded-xl">
                                   {p.name}
                                 </span>
                               ))}
@@ -822,13 +826,13 @@ const GameDetails = () => {
 
                           return (
                             <div className="flex flex-col gap-2">
-                              <span className="text-xs text-ink-muted font-semibold uppercase tracking-widest">Age Ratings</span>
+                              <span className="text-[11px] text-ink-muted font-black uppercase tracking-widest">Age Ratings</span>
                               <div className="flex flex-wrap gap-3">
                                 {sortedRatings.map((ar) => {
                                   const { src, alt, org, label } = getAgeRatingImage(ar);
                                   return (
-                                    <div key={ar.id} className="flex flex-col items-center justify-between bg-surface-deep rounded-xl p-2 min-w-[64px] transition-transform hover:scale-105 hover:bg-surface-hover shadow-sm">
-                                      <span className="text-[10px] text-ink-secondary font-bold uppercase tracking-widest mb-2 text-center">{org}</span>
+                                    <div key={ar.id} className="flex flex-col items-center justify-between bg-surface-deep rounded-xl p-2.5 min-w-[64px] transition-all duration-200 hover:-translate-y-1 hover:bg-surface-hover">
+                                      <span className="text-[10px] text-ink-secondary font-black uppercase tracking-widest mb-2 text-center">{org}</span>
                                       {src ? (
                                         <img
                                           src={src}
@@ -837,7 +841,7 @@ const GameDetails = () => {
                                           className="h-11 w-auto object-contain drop-shadow-md pb-0.5"
                                         />
                                       ) : (
-                                        <span className="text-sm font-bold text-ink-primary pb-1" title={alt}>
+                                        <span className="text-sm font-black text-ink-primary pb-1" title={alt}>
                                           {label}
                                         </span>
                                       )}
@@ -851,11 +855,11 @@ const GameDetails = () => {
                       </div>
 
                       {/* Right Column */}
-                      <div className="space-y-6">
+                      <div className="space-y-5">
                         {game.websites?.length > 0 && (
                           <div className="flex flex-col gap-2">
-                            <span className="text-xs text-ink-muted font-semibold uppercase tracking-widest">External Links</span>
-                            <div className="flex flex-wrap gap-4">
+                            <span className="text-[11px] text-ink-muted font-black uppercase tracking-widest">External Links</span>
+                            <div className="flex flex-wrap gap-3">
                               {game.websites.map((w) => {
                                 const { Icon, label, color } = getWebsiteInfo(w);
                                 return (
@@ -866,7 +870,7 @@ const GameDetails = () => {
                                     rel="noopener noreferrer"
                                     title={label}
                                     aria-label={label}
-                                    className={`flex items-center justify-center p-2.5 rounded-xl bg-surface-deep hover:bg-surface-hover hover:scale-110 transition-all shadow-sm cursor-pointer ${focusClasses} ${color}`}
+                                    className={`flex items-center justify-center p-2.5 rounded-xl bg-surface-deep hover:bg-surface-hover hover:-translate-y-1 transition-all duration-200 cursor-pointer ${focusClasses} ${color}`}
                                   >
                                     <Icon size={20} />
                                   </a>
@@ -877,7 +881,7 @@ const GameDetails = () => {
                         )}
 
                         {!game.game_modes?.length && !game.player_perspectives?.length && !game.age_ratings?.length && !game.websites?.length && (
-                          <p className="text-sm italic text-ink-muted">More detailed information coming soon...</p>
+                          <p className="text-xs font-black italic uppercase tracking-widest text-ink-muted">More detailed information coming soon</p>
                         )}
                       </div>
                     </div>
@@ -897,27 +901,27 @@ const GameDetails = () => {
                     const allTypes = [...new Set(game.language_supports.map(ls => ls.language_support_type?.name).filter(Boolean))].sort();
                     if (languages.length === 0) return null;
                     return (
-                      <div className="bg-surface-card shadow-md shadow-black/30 rounded-2xl p-8">
-                        <div className="flex items-center gap-3 mb-6">
-                          <div className="p-2 bg-selection-bg rounded-lg">
-                            <Globe size={20} className="text-selection" />
+                      <div className="bg-surface-card shadow-md shadow-black/30 rounded-2xl p-6">
+                        <div className="flex items-center gap-3 mb-5">
+                          <div className="p-2 bg-selection/15 rounded-xl">
+                            <Globe size={18} className="text-selection" />
                           </div>
-                          <h3 className="text-xl font-bold text-ink-primary">Language Support</h3>
+                          <h3 className="text-base font-bold text-ink-primary">Language Support</h3>
                         </div>
                         <div className="overflow-x-auto">
                           <table className="w-full text-sm">
                             <thead>
-                              <tr className="border-b border-line">
-                                <th className="text-left text-xs text-ink-muted font-semibold uppercase tracking-widest py-3 pr-4">Language</th>
+                              <tr className="border-b border-line-subtle">
+                                <th className="text-left text-[11px] text-ink-muted font-black uppercase tracking-widest py-3 pr-4">Language</th>
                                 {allTypes.map((t) => (
-                                  <th key={t} className="text-center text-xs text-ink-muted font-semibold uppercase tracking-widest py-3 px-4">{t}</th>
+                                  <th key={t} className="text-center text-[11px] text-ink-muted font-black uppercase tracking-widest py-3 px-4">{t}</th>
                                 ))}
                               </tr>
                             </thead>
                             <tbody>
                               {languages.map((lang) => (
-                                <tr key={lang} className="border-b border-line-subtle hover:bg-surface-hover/50 transition-colors">
-                                  <td className="py-2.5 pr-4 text-ink-secondary font-medium">{lang}</td>
+                                <tr key={lang} className="border-b border-line-subtle/60 hover:bg-surface-hover/40 transition-colors">
+                                  <td className="py-2.5 pr-4 text-ink-secondary font-semibold">{lang}</td>
                                   {allTypes.map((t) => (
                                     <td key={t} className="text-center py-2.5 px-4">
                                       {langMap[lang][t]
@@ -943,15 +947,15 @@ const GameDetails = () => {
                     <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4">
                       {Array.from({ length: 10 }).map((_, idx) => (
                         <div key={`sim-skel-${idx}`} className="animate-pulse">
-                          <div className="aspect-[3/4] rounded-xl bg-surface-card" />
+                          <div className="aspect-[3/4] rounded-2xl bg-surface-card shadow-md shadow-black/30" />
                           <div className="h-3 bg-surface-card rounded mt-2 w-3/4" />
                         </div>
                       ))}
                     </div>
                   ) : smartSimilarGames.length > 0 ? (
                     <>
-                      <div className="flex items-center justify-between mb-4">
-                        <span className="text-xs text-ink-secondary">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <span className="text-xs font-semibold text-ink-secondary">
                           {isAuthenticated
                             ? 'Ranked by your library tastes & game similarity (excluding owned games)'
                             : 'Ranked by gameplay, themes & community similarity'}
@@ -959,7 +963,7 @@ const GameDetails = () => {
                         {isAuthenticated && (
                           <Link
                             to={`/recommendations?mode=because_you_played&seedGameId=${game.id}`}
-                            className={`text-xs text-action hover:text-action-hover hover:underline font-medium rounded-sm transition-colors ${focusClasses}`}
+                            className={`text-xs text-action hover:text-action-hover font-black uppercase tracking-wider rounded-sm transition-colors ${focusClasses}`}
                           >
                             Filter similar games →
                           </Link>
@@ -971,9 +975,9 @@ const GameDetails = () => {
                           <Link
                             key={sg.id}
                             to={`/game/${sg.slug || sg.id}`}
-                            className={`cursor-pointer group rounded-xl ${focusClasses}`}
+                            className={`cursor-pointer group rounded-2xl hover:-translate-y-1 transition-all duration-200 ${focusClasses}`}
                           >
-                            <div className="relative aspect-[3/4] overflow-hidden rounded-xl ring-1 ring-line group-hover:ring-line-strong transition-all duration-300">
+                            <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-surface-card shadow-md shadow-black/30">
                               <img
                                 src={getGameCover(sg)}
                                 alt={sg.name}
@@ -982,16 +986,16 @@ const GameDetails = () => {
                                 onError={(e) => { e.target.src = 'https://via.placeholder.com/264x374?text=No+Cover'; }}
                               />
                               {isAuthenticated && sg.match_percent && (
-                                <span className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-surface-deep/90 border border-selection-border text-selection text-[10px] font-extrabold">
+                                <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-surface-deep/95 text-selection text-[10px] font-black shadow-md">
                                   {sg.match_percent}%
                                 </span>
                               )}
                             </div>
-                            <p className="mt-2 text-xs font-medium text-ink-secondary group-hover:text-ink-primary truncate transition-colors" title={sg.name}>
+                            <p className="mt-2 text-xs font-bold text-ink-primary group-hover:text-action truncate transition-colors" title={sg.name}>
                               {sg.name}
                             </p>
                             {sg.reasons?.[0] && (
-                              <p className="text-[10px] text-ink-muted truncate" title={sg.reasons[0]}>
+                              <p className="text-[10px] font-semibold text-ink-muted truncate" title={sg.reasons[0]}>
                                 {sg.reasons[0]}
                               </p>
                             )}
@@ -1000,9 +1004,13 @@ const GameDetails = () => {
                       </div>
                     </>
                   ) : (
-                    <div className="bg-surface-card rounded-2xl p-12 text-center border border-dashed border-line">
-                      <Layers size={48} className="mx-auto text-ink-muted mb-4" />
-                      <p className="text-ink-secondary">No similar games found.</p>
+                    <div className="bg-surface-card rounded-2xl p-6 shadow-md shadow-black/30">
+                      <div className="flex flex-col items-center justify-center py-12 px-4 border-2 border-dashed border-line-subtle rounded-xl text-center">
+                        <Layers size={36} className="text-ink-muted/40 mb-3" />
+                        <p className="text-ink-muted text-xs font-black italic uppercase tracking-widest">
+                          No similar games found
+                        </p>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1014,153 +1022,153 @@ const GameDetails = () => {
           <div className="space-y-5 lg:mt-[86px]">
 
             {/* My Library & Launch — Sidebar Module */}
-            <div className="bg-surface-card rounded-2xl shadow-md shadow-black/30 overflow-hidden">
-              <div className="px-4 pt-4 pb-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <p className="text-xs uppercase tracking-widest text-ink-muted font-semibold">
-                      {userGame ? 'My Library' : 'Add to Library'}
-                    </p>
-                    {userGame?.source === 'steam' && (
-                      <span
-                        title="Imported from your Steam library"
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#00adee]/15 border border-[#00adee]/30 text-[10px] font-semibold text-[#00adee]"
-                      >
-                        <SteamIcon className="w-2.5 h-2.5 fill-[#00adee]" />
-                        Steam
-                      </span>
-                    )}
-                  </div>
-
-                  {isAuthenticated && userGame && inDesktopApp && (
-                    <button
-                      type="button"
-                      onClick={() => setIsSettingsModalOpen(true)}
-                      title="Executable & game settings"
-                      aria-label="Game settings"
-                      className={`p-1.5 rounded-lg bg-surface-elevated hover:bg-surface-hover text-ink-secondary hover:text-ink-primary transition-colors cursor-pointer ${focusClasses}`}
+            <div className="bg-surface-card rounded-2xl p-6 shadow-md shadow-black/30">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <h4 className="text-xs font-black uppercase tracking-widest text-ink-muted">
+                    {userGame ? 'My Library' : 'Add to Library'}
+                  </h4>
+                  {userGame?.source === 'steam' && (
+                    <span
+                      title="Imported from your Steam library"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#00adee]/15 text-[10px] font-black uppercase tracking-wider text-[#00adee]"
                     >
-                      <Settings size={14} />
-                    </button>
+                      <SteamIcon className="w-2.5 h-2.5 fill-[#00adee]" />
+                      Steam
+                    </span>
                   )}
                 </div>
 
-                {isAuthenticated ? (
-                  <div className={saving ? 'opacity-60 pointer-events-none' : ''}>
-                    {/* Desktop Launch / Executable CTA (cuando ya está en biblioteca) */}
-                    {userGame && inDesktopApp && !isUnreleased && (
-                      <div className="mb-3.5">
-                        {canLaunchDirectly ? (
-                          <div className="space-y-1.5">
-                            <button
-                              type="button"
-                              onClick={handleLaunchGame}
-                              className={`w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-action hover:bg-action-hover active:bg-action-active text-action-ink text-xs font-bold transition-colors cursor-pointer ${focusClasses}`}
-                            >
-                              <Play size={14} className="fill-current" />
-                              {linkedExe?.exePath ? 'Play Local Game' : 'Play on Steam'}
-                            </button>
-                            {linkedExe?.fileName && (
-                              <button
-                                type="button"
-                                onClick={() => setIsSettingsModalOpen(true)}
-                                className="w-full flex items-center justify-center gap-1.5 text-[11px] text-ink-secondary hover:text-ink-primary transition-colors cursor-pointer"
-                              >
-                                <CheckCircle2 size={12} className="text-status-success shrink-0" />
-                                <span className="truncate font-mono">{linkedExe.fileName}</span>
-                              </button>
-                            )}
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setIsSettingsModalOpen(true)}
-                            className={`w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-surface-elevated hover:bg-surface-hover text-ink-primary border border-dashed border-line-strong text-xs font-semibold transition-colors cursor-pointer ${focusClasses}`}
-                          >
-                            <FolderSearch size={14} className="text-selection" />
-                            Link local .exe to play
-                          </button>
-                        )}
-                      </div>
-                    )}
+                {isAuthenticated && userGame && inDesktopApp && !isUnreleased && (
+                  <button
+                    type="button"
+                    onClick={() => setIsSettingsModalOpen(true)}
+                    title="Executable & game settings"
+                    aria-label="Game settings"
+                    className={`p-2 rounded-xl bg-surface-deep hover:bg-surface-hover text-ink-secondary hover:text-ink-primary transition-colors cursor-pointer ${focusClasses}`}
+                  >
+                    <Settings size={14} />
+                  </button>
+                )}
+              </div>
 
-                    {isUnreleased ? (
-                      <div className="space-y-3">
-                        <p className="text-xs text-ink-secondary text-center">
-                          Not released yet — add it to your wishlist.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => handleStatusSelect(userGame?.status === 'wishlist' ? null : 'wishlist')}
-                          className={`w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs font-semibold text-white transition-all cursor-pointer ${focusClasses} ${userGame?.status === 'wishlist'
-                            ? 'bg-cyan-600 ring-2 ring-cyan-400'
-                            : 'bg-surface-elevated hover:bg-cyan-600 border border-line'
-                            }`}
-                        >
-                          <ShoppingCart size={13} />
-                          {userGame?.status === 'wishlist' ? 'In Wishlist' : 'Add to Wishlist'}
-                        </button>
-                        {userGame?.status === 'wishlist' && (
-                          <button
-                            type="button"
-                            onClick={() => handleStatusSelect(null)}
-                            className={`w-full text-xs text-ink-muted hover:text-rose-400 transition-colors text-center rounded-sm cursor-pointer ${focusClasses}`}
-                          >
-                            Remove from my list
-                          </button>
-                        )}
-                      </div>
-                    ) : !userGame ? (
-                      /* Estado cuando NO está en la biblioteca */
-                      <div className="space-y-3">
+              {isAuthenticated ? (
+                <div className={saving ? 'opacity-60 pointer-events-none' : ''}>
+                  {/* Desktop Launch / Executable CTA (cuando ya está en biblioteca) */}
+                  {userGame && inDesktopApp && !isUnreleased && (
+                    <div className="mb-4">
+                      {canLaunchDirectly ? (
                         <div className="space-y-2">
                           <button
                             type="button"
-                            onClick={() => handleStatusSelect('backlog')}
-                            className={`w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-action hover:bg-action-hover active:bg-action-active text-action-ink text-xs font-bold transition-colors cursor-pointer ${focusClasses}`}
+                            onClick={handleLaunchGame}
+                            className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-action hover:bg-action-hover active:bg-action-active text-action-ink text-xs font-black uppercase tracking-wider transition-all duration-200 hover:-translate-y-0.5 shadow-md shadow-black/30 cursor-pointer ${focusClasses}`}
                           >
-                            <Plus size={15} />
-                            Add to Library
+                            <Play size={14} className="fill-current" />
+                            {linkedExe?.exePath ? 'Play Local Game' : 'Play on Steam'}
                           </button>
-
-                          {inDesktopApp && (
+                          {linkedExe?.fileName && (
                             <button
                               type="button"
-                              onClick={() => handleStatusSelect('backlog', { openSettingsAfter: true })}
-                              className={`w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-surface-elevated hover:bg-surface-hover text-ink-primary text-xs font-semibold transition-colors cursor-pointer ${focusClasses}`}
+                              onClick={() => setIsSettingsModalOpen(true)}
+                              className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl bg-surface-deep hover:bg-surface-hover text-[11px] font-semibold text-ink-secondary hover:text-ink-primary transition-colors cursor-pointer"
                             >
-                              <FolderSearch size={14} className="text-selection" />
-                              Add & Link local .exe
+                              <CheckCircle2 size={12} className="text-status-success shrink-0" />
+                              <span className="truncate font-mono">{linkedExe.fileName}</span>
                             </button>
                           )}
                         </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setIsSettingsModalOpen(true)}
+                          className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-surface-deep hover:bg-surface-hover text-ink-primary border-2 border-dashed border-line-subtle text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${focusClasses}`}
+                        >
+                          <FolderSearch size={14} className="text-selection" />
+                          Link local .exe to play
+                        </button>
+                      )}
+                    </div>
+                  )}
 
-                        <div>
-                          <p className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold mb-1.5 text-center">
-                            Or add directly as
-                          </p>
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {STATUSES.map(({ id: sid, label, Icon, color }) => (
-                              <button
-                                key={sid}
-                                type="button"
-                                onClick={() => handleStatusSelect(sid)}
-                                className={`flex flex-col items-center gap-1 px-1 py-2 rounded-lg text-[11px] font-semibold text-white transition-all opacity-75 hover:opacity-100 cursor-pointer ${focusClasses} ${color}`}
-                              >
-                                <Icon size={13} />
-                                {label}
-                              </button>
-                            ))}
-                          </div>
+                  {isUnreleased ? (
+                    <div className="space-y-3">
+                      <p className="text-xs text-ink-secondary text-center">
+                        Not released yet — add it to your wishlist.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleStatusSelect(userGame?.status === 'wishlist' ? null : 'wishlist')}
+                        className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-white transition-all duration-200 cursor-pointer ${focusClasses} ${userGame?.status === 'wishlist'
+                          ? 'bg-cyan-600 ring-2 ring-cyan-400 shadow-md shadow-black/30'
+                          : 'bg-surface-deep hover:bg-cyan-600'
+                          }`}
+                      >
+                        <ShoppingCart size={13} />
+                        {userGame?.status === 'wishlist' ? 'In Wishlist' : 'Add to Wishlist'}
+                      </button>
+                      {userGame?.status === 'wishlist' && (
+                        <button
+                          type="button"
+                          onClick={() => handleStatusSelect(null)}
+                          className={`w-full text-[11px] font-black uppercase tracking-wider text-ink-muted hover:text-rose-400 transition-colors text-center rounded-sm cursor-pointer ${focusClasses}`}
+                        >
+                          Remove from my list
+                        </button>
+                      )}
+                    </div>
+                  ) : !userGame ? (
+                    /* Estado cuando NO está en la biblioteca */
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <button
+                          type="button"
+                          onClick={() => handleStatusSelect('backlog')}
+                          className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-action hover:bg-action-hover active:bg-action-active text-action-ink text-xs font-black uppercase tracking-wider transition-all duration-200 hover:-translate-y-0.5 shadow-md shadow-black/30 cursor-pointer ${focusClasses}`}
+                        >
+                          <Plus size={15} />
+                          Add to Library
+                        </button>
+
+                        {inDesktopApp && (
+                          <button
+                            type="button"
+                            onClick={() => handleStatusSelect('backlog', { openSettingsAfter: true })}
+                            className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-surface-deep hover:bg-surface-hover text-ink-primary text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${focusClasses}`}
+                          >
+                            <FolderSearch size={14} className="text-selection" />
+                            Add & Link local .exe
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="bg-surface-deep rounded-xl p-3">
+                        <p className="text-[10px] uppercase tracking-widest text-ink-muted font-black mb-2 text-center">
+                          Or add directly as
+                        </p>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {STATUSES.map(({ id: sid, label, Icon, color }) => (
+                            <button
+                              key={sid}
+                              type="button"
+                              onClick={() => handleStatusSelect(sid)}
+                              className={`flex flex-col items-center gap-1 px-1 py-2 rounded-xl text-[11px] font-bold text-white transition-all opacity-80 hover:opacity-100 cursor-pointer ${focusClasses} ${color}`}
+                            >
+                              <Icon size={13} />
+                              {label}
+                            </button>
+                          ))}
                         </div>
                       </div>
-                    ) : (
-                      /* Estado cuando YA está en la biblioteca */
-                      <>
-                        <p className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold mb-2">
+                    </div>
+                  ) : (
+                    /* Estado cuando YA está en la biblioteca */
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-widest text-ink-muted font-black mb-2">
                           Status
                         </p>
-                        <div className="grid grid-cols-3 gap-1.5 mb-3">
+                        <div className="grid grid-cols-3 gap-1.5">
                           {STATUSES.map(({ id: sid, label, Icon, color, activeRing }) => {
                             const isActive = userGame?.status === sid;
                             return (
@@ -1168,7 +1176,7 @@ const GameDetails = () => {
                                 key={sid}
                                 type="button"
                                 onClick={() => handleStatusSelect(isActive ? null : sid)}
-                                className={`flex flex-col items-center gap-1 px-1 py-2.5 rounded-lg text-[11px] font-semibold text-white transition-all cursor-pointer ${focusClasses} ${color} ${isActive ? `ring-2 ${activeRing} scale-[1.03]` : 'opacity-60 hover:opacity-100'}`}
+                                className={`flex flex-col items-center gap-1 px-1 py-2.5 rounded-xl text-[11px] font-bold text-white transition-all cursor-pointer ${focusClasses} ${color} ${isActive ? `ring-2 ${activeRing} scale-[1.03] shadow-md shadow-black/30` : 'opacity-65 hover:opacity-100'}`}
                               >
                                 <Icon size={14} />
                                 {label}
@@ -1176,50 +1184,50 @@ const GameDetails = () => {
                             );
                           })}
                         </div>
+                      </div>
 
-                        {/* Rating */}
-                        <div className="pt-2 border-t border-line-subtle">
-                          <p className="text-xs uppercase tracking-wider text-ink-muted font-semibold mb-2">My Rating</p>
-                          <div className="flex items-center gap-3">
-                            <StarRating
-                              rating={userGame.rating || 0}
-                              onRate={handleRatingChange}
-                              interactive={true}
-                              size={28}
-                              gap={4}
-                            />
-                            {userGame.rating > 0 && (
-                              <span className="text-[10px] font-black text-ink-primary bg-surface-elevated px-2 py-0.5 rounded">
-                                {Number(userGame.rating).toFixed(1)}/5
-                              </span>
-                            )}
-                          </div>
+                      {/* Rating */}
+                      <div className="bg-surface-deep rounded-xl p-3.5">
+                        <div className="flex items-center justify-between mb-2">
+                          <p className="text-[10px] uppercase tracking-widest text-ink-muted font-black">My Rating</p>
+                          {userGame.rating > 0 && (
+                            <span className="text-[11px] font-black text-amber-400 bg-surface-card px-2 py-0.5 rounded-full">
+                              {Number(userGame.rating).toFixed(1)} / 5
+                            </span>
+                          )}
                         </div>
+                        <StarRating
+                          rating={userGame.rating || 0}
+                          onRate={handleRatingChange}
+                          interactive={true}
+                          size={28}
+                          gap={4}
+                        />
+                      </div>
 
-                        {/* Remove */}
-                        <button
-                          type="button"
-                          onClick={() => handleStatusSelect(null)}
-                          className={`w-full mt-3 pt-2.5 border-t border-line-subtle text-xs text-ink-muted hover:text-rose-400 transition-colors text-center rounded-sm cursor-pointer ${focusClasses}`}
-                        >
-                          Remove from library
-                        </button>
-                      </>
-                    )}
-                  </div>
-                ) : (
-                  <div className="text-center py-3">
-                    <p className="text-ink-secondary text-sm mb-3">Sign in to track this game</p>
-                    <button
-                      type="button"
-                      onClick={() => navigate('/login')}
-                      className={`w-full bg-action hover:bg-action-hover active:bg-action-active text-action-ink py-2 rounded-lg font-bold text-sm transition-colors cursor-pointer ${focusClasses}`}
-                    >
-                      Sign In
-                    </button>
-                  </div>
-                )}
-              </div>
+                      {/* Remove */}
+                      <button
+                        type="button"
+                        onClick={() => handleStatusSelect(null)}
+                        className={`w-full py-1.5 text-[11px] font-black uppercase tracking-wider text-ink-muted hover:text-rose-400 transition-colors text-center rounded-lg cursor-pointer ${focusClasses}`}
+                      >
+                        Remove from library
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="bg-surface-deep rounded-xl p-4 text-center">
+                  <p className="text-ink-secondary text-xs font-semibold mb-3">Sign in to track this game</p>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/login')}
+                    className={`w-full bg-action hover:bg-action-hover active:bg-action-active text-action-ink py-2.5 rounded-xl font-black uppercase tracking-wider text-xs transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${focusClasses}`}
+                  >
+                    Sign In
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* ── STEAM STORE ── */}
@@ -1241,26 +1249,28 @@ const GameDetails = () => {
               ].filter(r => r.val);
               if (!rows.length) return null;
               return (
-                <div className="bg-surface-card shadow-md shadow-black/30 rounded-2xl overflow-hidden">
-                  <div className="px-4 pt-4 pb-5">
-                    <div className="flex items-center justify-between mb-4">
-                      <p className="text-xs uppercase tracking-widest text-ink-muted font-semibold">How Long to Beat</p>
-                      <p className="text-[10px] text-ink-muted">Source: IGDB</p>
-                    </div>
-                    <div className={`grid gap-3 ${rows.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
-                      {rows.map(({ label, val, Icon, color, bg }) => (
-                        <div key={label} className="flex flex-col items-center gap-2">
-                          <div className={`p-2.5 rounded-full ${bg}`}>
-                            <Icon size={20} className={color} />
-                          </div>
-                          <div className="flex items-baseline gap-0.5">
-                            <span className="text-xl font-black text-ink-primary leading-none">{val}</span>
-                            <span className="text-xs font-bold text-ink-secondary">h</span>
-                          </div>
-                          <span className="text-[10px] text-ink-muted font-semibold text-center leading-tight">{label}</span>
+                <div className="bg-surface-card shadow-md shadow-black/30 rounded-2xl p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-xs font-black uppercase tracking-widest text-ink-muted">How Long to Beat</h4>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted bg-surface-deep px-2.5 py-0.5 rounded-full">
+                      IGDB
+                    </span>
+                  </div>
+                  <div className={`grid gap-2.5 ${rows.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+                    {rows.map(({ label, val, Icon, color, bg }) => (
+                      <div key={label} className="bg-surface-deep rounded-xl p-3 flex flex-col items-center gap-2">
+                        <div className={`p-2 rounded-full ${bg}`}>
+                          <Icon size={18} className={color} />
                         </div>
-                      ))}
-                    </div>
+                        <div className="flex items-baseline gap-0.5">
+                          <span className="text-xl font-black text-ink-primary leading-none">{val}</span>
+                          <span className="text-xs font-bold text-ink-secondary">h</span>
+                        </div>
+                        <span className="text-[10px] text-ink-muted font-black uppercase tracking-wider text-center leading-tight">
+                          {label}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 </div>
               );
@@ -1270,14 +1280,14 @@ const GameDetails = () => {
         </div>
 
         {/* ── REVIEWS SECTION ─────────────────────────────────────────────── */}
-        <div className="mt-12 pt-10 border-t border-line-subtle">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="p-2.5 bg-selection-bg rounded-xl">
-              <MessageSquare size={24} className="text-selection" />
+        <div className="mt-12 space-y-6">
+          <div className="flex items-center gap-3.5">
+            <div className="p-2.5 bg-selection/15 rounded-xl shrink-0">
+              <MessageSquare size={22} className="text-selection" />
             </div>
             <div>
-              <h2 className="text-2xl font-black text-ink-primary uppercase tracking-tight">Community Reviews</h2>
-              <p className="text-xs text-ink-muted font-bold uppercase tracking-widest mt-0.5">Player feedback & ratings</p>
+              <h2 className="text-3xl font-black text-ink-primary tracking-tight">Community Reviews</h2>
+              <p className="text-sm text-ink-secondary mt-0.5">Player feedback & ratings</p>
             </div>
           </div>
 
@@ -1308,7 +1318,7 @@ const GameDetails = () => {
         />
       )}
 
-      {inDesktopApp && (
+      {inDesktopApp && !isUnreleased && (
         <GameSettingsModal
           isOpen={isSettingsModalOpen}
           onClose={() => setIsSettingsModalOpen(false)}
@@ -1376,10 +1386,10 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
 
   if (stats === null) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 animate-pulse">
-        <div className="bg-surface-card rounded-2xl h-64" />
-        <div className="bg-surface-card rounded-2xl h-64" />
-        <div className="bg-surface-card rounded-2xl h-64" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 animate-pulse">
+        <div className="bg-surface-card rounded-2xl h-56 shadow-md shadow-black/30" />
+        <div className="bg-surface-card rounded-2xl h-56 shadow-md shadow-black/30" />
+        <div className="bg-surface-card rounded-2xl h-56 shadow-md shadow-black/30" />
       </div>
     );
   }
@@ -1387,8 +1397,8 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
   const ratingBuckets = stats?.ratingDistribution || Array.from({ length: 10 }).fill(0);
   const maxBucket = ratingBuckets.length > 0 ? Math.max(...ratingBuckets, 1) : 1;
 
-  const statCardClasses = `bg-surface-card rounded-2xl p-5 flex flex-col items-center justify-center cursor-pointer shadow-md shadow-black/30 ring-1 ring-transparent hover:ring-line-strong hover:bg-surface-hover/40 transition-all group ${focusClasses}`;
-  const secondaryActionBtnClasses = `w-[85%] flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-bold transition-all border bg-surface-elevated border-line hover:border-line-strong text-ink-secondary hover:text-ink-primary hover:bg-surface-hover cursor-pointer ${focusClasses}`;
+  const statCardClasses = `bg-surface-card rounded-2xl p-5 flex flex-col items-center justify-center cursor-pointer shadow-md shadow-black/30 hover:-translate-y-1 hover:bg-surface-hover transition-all duration-200 group ${focusClasses}`;
+  const secondaryActionBtnClasses = `w-[88%] flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 bg-surface-deep hover:bg-surface-elevated text-ink-secondary hover:text-ink-primary cursor-pointer ${focusClasses}`;
 
   return (
     <div className="space-y-6">
@@ -1409,9 +1419,9 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
             type="button"
             onClick={(e) => { e.stopPropagation(); handleLikeClick(e); }}
             disabled={toggling}
-            className={`mt-4 w-[85%] flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-bold transition-all border disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${focusClasses} ${liked
-              ? 'bg-rose-500/15 border-rose-500/40 text-rose-400'
-              : 'bg-surface-elevated border-line hover:border-line-strong text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
+            className={`mt-4 w-[88%] flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${focusClasses} ${liked
+              ? 'bg-rose-500/15 text-rose-400 ring-1 ring-rose-500/40'
+              : 'bg-surface-deep hover:bg-surface-elevated text-ink-secondary hover:text-ink-primary'
               }`}
           >
             <Heart size={14} className={liked ? 'fill-current' : ''} />
@@ -1433,7 +1443,7 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onAddCollection(e); }}
-            className={`${secondaryActionBtnClasses} ${(stats.collectionsPrivate > 0 || stats.collectionsPublic > 0) ? 'mt-2' : 'mt-4'}`}
+            className={`${secondaryActionBtnClasses} mt-4`}
           >
             <FolderPlus size={14} />
             Add to Collection
@@ -1471,19 +1481,19 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5">
         {/* ── COMMUNITY RATING ── */}
         <div className="bg-surface-card rounded-2xl p-6 shadow-md shadow-black/30">
           <div className="flex justify-between items-center mb-5">
-            <h4 className="text-xs font-black text-ink-primary uppercase tracking-wider">Community Rating</h4>
+            <h4 className="text-base font-bold text-ink-primary">Community Rating</h4>
             {igdbScore && (
-              <div className="text-xs font-bold">
+              <div className="text-xs font-bold bg-surface-deep px-2.5 py-1 rounded-full">
                 <span className="text-amber-400">{igdbScore}</span>
                 <a
                   href={game.url || `https://www.igdb.com/games/${game.slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`text-ink-muted ml-1 hover:text-ink-primary hover:underline rounded-sm transition-colors cursor-pointer relative z-10 ${focusClasses}`}
+                  className={`text-ink-secondary ml-1 hover:text-ink-primary hover:underline rounded-sm transition-colors cursor-pointer relative z-10 ${focusClasses}`}
                 >
                   on IGDB
                 </a>
@@ -1492,14 +1502,14 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
           </div>
 
           {stats.ratingsCount > 0 ? (
-            <div className="flex gap-6 items-center">
+            <div className="flex gap-4 sm:gap-6 items-center">
               <div className="flex flex-col items-center shrink-0">
                 <span className="text-5xl font-black text-ink-primary leading-none">{stats.avgRating?.toFixed(1) || '0.0'}</span>
                 <span className="text-amber-400 text-xl tracking-widest my-2">{renderStars(stats.avgRating || 0)}</span>
-                <span className="text-[10px] text-ink-muted font-bold uppercase tracking-widest">{stats.ratingsCount.toLocaleString()} votes</span>
+                <span className="text-xs text-ink-secondary font-semibold">{stats.ratingsCount.toLocaleString()} votes</span>
               </div>
 
-              <div className="flex-1 grid grid-cols-10 gap-1 h-32 pt-2 items-end">
+              <div className="flex-1 grid grid-cols-10 gap-1 sm:gap-1.5 h-32 pt-2 items-end min-w-0">
                 {[...ratingBuckets].map((val, i) => {
                   const ratingValue = (i + 1) * 0.5;
                   const percentage = stats.ratingsCount > 0 ? ((val / stats.ratingsCount) * 100).toFixed(1) : 0;
@@ -1536,7 +1546,7 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-center h-44 border-2 border-dashed border-line-subtle rounded-xl">
+            <div className="flex items-center justify-center h-36 border-2 border-dashed border-line-subtle rounded-xl">
               <p className="text-ink-muted text-xs font-black italic uppercase tracking-widest">No ratings yet</p>
             </div>
           )}
@@ -1544,7 +1554,7 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
 
         {/* ── PLAY STATUS ── */}
         <div className="bg-surface-card rounded-2xl p-6 flex flex-col justify-between shadow-md shadow-black/30">
-          <h4 className="text-ink-primary mb-5 uppercase tracking-wider text-xs font-black">Play Status</h4>
+          <h4 className="text-base font-bold text-ink-primary mb-5">Play Status</h4>
 
           <div className="grid grid-cols-2 gap-3 mb-4">
             <Link
@@ -1552,35 +1562,35 @@ const GameStatsPanel = ({ stats, game, igdbScore, myReview, onAddCollection, onS
               className={`bg-surface-deep rounded-xl p-4 flex flex-col hover:-translate-y-1 hover:bg-surface-hover transition-all duration-200 group cursor-pointer ${focusClasses}`}
             >
               <span className="text-3xl font-black text-status-success leading-none">{stats.completed || 0}</span>
-              <span className="text-[10px] font-black text-ink-secondary uppercase tracking-widest mt-1 group-hover:text-status-success transition-colors">Completed</span>
+              <span className="text-xs font-black text-ink-secondary uppercase tracking-widest mt-1 group-hover:text-status-success transition-colors">Completed</span>
             </Link>
             <Link
               to={`/game/${game.slug}/backlog`}
               className={`bg-surface-deep rounded-xl p-4 flex flex-col hover:-translate-y-1 hover:bg-surface-hover transition-all duration-200 group cursor-pointer ${focusClasses}`}
             >
               <span className="text-3xl font-black text-purple-400 leading-none">{stats.backlog || 0}</span>
-              <span className="text-[10px] font-black text-ink-secondary uppercase tracking-widest mt-1 group-hover:text-purple-400 transition-colors">Backlog</span>
+              <span className="text-xs font-black text-ink-secondary uppercase tracking-widest mt-1 group-hover:text-purple-400 transition-colors">Backlog</span>
             </Link>
           </div>
 
-          <div className="flex justify-between items-center bg-surface-deep rounded-xl px-4 py-3">
+          <div className="flex flex-wrap justify-between items-center bg-surface-deep rounded-xl px-4 py-3 gap-2">
             <Link
               to={`/game/${game.slug}/playing`}
-              className={`flex items-center gap-2 text-[11px] font-semibold text-ink-secondary group cursor-pointer hover:text-blue-400 rounded-sm transition-colors ${focusClasses}`}
+              className={`flex items-center gap-1.5 text-sm font-semibold text-ink-secondary group cursor-pointer hover:text-blue-400 rounded-sm transition-colors ${focusClasses}`}
             >
               <span className="w-2 h-2 rounded-full bg-blue-400 shrink-0 group-hover:scale-125 transition-transform" />
               Playing: <span className="text-ink-primary font-black">{stats.playing || 0}</span>
             </Link>
             <Link
               to={`/game/${game.slug}/wishlist`}
-              className={`flex items-center gap-2 text-[11px] font-semibold text-ink-secondary group cursor-pointer hover:text-cyan-400 rounded-sm transition-colors ${focusClasses}`}
+              className={`flex items-center gap-1.5 text-sm font-semibold text-ink-secondary group cursor-pointer hover:text-cyan-400 rounded-sm transition-colors ${focusClasses}`}
             >
               <span className="w-2 h-2 rounded-full bg-cyan-400 shrink-0 group-hover:scale-125 transition-transform" />
               Wishlist: <span className="text-ink-primary font-black">{stats.wishlist || 0}</span>
             </Link>
             <Link
               to={`/game/${game.slug}/dropped`}
-              className={`flex items-center gap-2 text-[11px] font-semibold text-ink-secondary group cursor-pointer hover:text-rose-400 rounded-sm transition-colors ${focusClasses}`}
+              className={`flex items-center gap-1.5 text-sm font-semibold text-ink-secondary group cursor-pointer hover:text-rose-400 rounded-sm transition-colors ${focusClasses}`}
             >
               <span className="w-2 h-2 rounded-full bg-rose-400 shrink-0 group-hover:scale-125 transition-transform" />
               Dropped: <span className="text-ink-primary font-black">{stats.dropped || 0}</span>

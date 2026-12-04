@@ -92,6 +92,7 @@ const reviewRoutes = require('./src/routes/review.routes');
 const followRoutes = require('./src/routes/follow.routes');
 const moderationRoutes = require('./src/routes/moderation.routes');
 const steamRoutes = require('./src/routes/steam.routes');
+const badgeRoutes = require('./src/routes/badge.routes');
 
 // Usar rutas
 app.use('/api/auth', authLimiter, authRoutes); // Rate limit más estricto para auth
@@ -105,6 +106,7 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api', followRoutes); // Montado en /api porque tiene rutas tanto para /follows como para /users
 app.use('/api/moderation', moderationRoutes);
 app.use('/api/steam', steamLimiter, steamRoutes);
+app.use('/api/badges', badgeRoutes);
 
 // Debug: Ver rutas registradas
 console.log('📋 Rutas registradas:');

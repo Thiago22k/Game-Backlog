@@ -26,6 +26,8 @@ const SteamAchievementsTab = ({ gameId, onLoaded }) => {
     const [search, setSearch] = useState('');
     const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
+    const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+
     const fetchAchievements = useCallback(
         async (forceRefresh = false) => {
             if (!gameId) return;
@@ -77,11 +79,11 @@ const SteamAchievementsTab = ({ gameId, onLoaded }) => {
 
     if (loading) {
         return (
-            <div className="animate-pulse space-y-4">
-                <div className="h-28 rounded-2xl bg-surface-card" />
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="animate-pulse space-y-5">
+                <div className="h-32 rounded-2xl bg-surface-card shadow-md shadow-black/30" />
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {Array.from({ length: 6 }).map((_, idx) => (
-                        <div key={idx} className="h-20 rounded-xl bg-surface-card" />
+                        <div key={idx} className="h-20 rounded-2xl bg-surface-card shadow-md shadow-black/30" />
                     ))}
                 </div>
             </div>
@@ -90,14 +92,16 @@ const SteamAchievementsTab = ({ gameId, onLoaded }) => {
 
     if (!data?.supported) {
         return (
-            <div className="rounded-2xl border border-dashed border-line bg-surface-card p-12 text-center">
-                <Trophy size={44} className="mx-auto mb-3 text-ink-muted" />
-                <p className="mb-1 font-medium text-ink-primary">
-                    No Steam achievements available
-                </p>
-                <p className="text-xs text-ink-secondary">
-                    This game does not have Steam achievement data mapped yet.
-                </p>
+            <div className="rounded-2xl bg-surface-card p-6 shadow-md shadow-black/30">
+                <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-line-subtle py-12 px-4 text-center">
+                    <Trophy size={36} className="mb-3 text-ink-muted/50" />
+                    <p className="text-xs font-black italic uppercase tracking-widest text-ink-muted">
+                        No Steam achievements available
+                    </p>
+                    <p className="mt-1.5 text-xs text-ink-secondary">
+                        This game does not have Steam achievement data mapped yet.
+                    </p>
+                </div>
             </div>
         );
     }
@@ -107,20 +111,20 @@ const SteamAchievementsTab = ({ gameId, onLoaded }) => {
     return (
         <div className="animate-in fade-in space-y-6 duration-300">
             {/* Header & Progress Summary */}
-            <div className="rounded-2xl border border-line-subtle bg-surface-card p-6">
+            <div className="rounded-2xl bg-surface-card p-6 shadow-md shadow-black/30">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-3">
-                        <div className="rounded-xl bg-[#00adee]/15 p-2.5">
+                    <div className="flex items-center gap-3.5">
+                        <div className="rounded-xl bg-[#00adee]/15 p-2.5 shrink-0">
                             <SteamIcon className="h-6 w-6 fill-[#00adee]" />
                         </div>
                         <div>
-                            <h3 className="flex items-center gap-2 text-lg font-bold text-ink-primary">
+                            <h3 className="flex items-center gap-2.5 text-base font-bold text-ink-primary">
                                 Steam Achievements
-                                <span className="rounded-full bg-surface-elevated px-2 py-0.5 text-xs font-semibold tabular-nums text-ink-secondary">
+                                <span className="rounded-full bg-surface-deep px-2.5 py-0.5 text-xs font-black tabular-nums text-ink-secondary">
                                     {summary.total}
                                 </span>
                             </h3>
-                            <p className="text-xs text-ink-secondary">
+                            <p className="mt-0.5 text-xs text-ink-secondary">
                                 {user_synced
                                     ? `You have unlocked ${summary.unlocked} of ${summary.total} achievements (${summary.percent}%)`
                                     : user_linked
@@ -135,26 +139,28 @@ const SteamAchievementsTab = ({ gameId, onLoaded }) => {
                             type="button"
                             onClick={() => fetchAchievements(true)}
                             disabled={refreshing}
-                            className="inline-flex cursor-pointer items-center gap-2 self-start rounded-lg border border-line bg-surface-elevated px-3.5 py-2 text-xs font-semibold text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+                            className={`inline-flex cursor-pointer items-center gap-2 self-start rounded-xl bg-surface-deep px-4 py-2.5 text-xs font-black uppercase tracking-wider text-ink-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto ${focusClasses}`}
                         >
-                            <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
+                            <RefreshCw size={13} className={refreshing ? 'animate-spin' : ''} />
                             {refreshing ? 'Refreshing...' : 'Refresh'}
                         </button>
                     )}
                 </div>
 
                 {user_synced && (
-                    <div className="mt-5 space-y-2">
-                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-deep">
+                    <div className="mt-5 rounded-xl bg-surface-deep p-4 space-y-2.5">
+                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-card">
                             <div
                                 className="h-full rounded-full bg-gradient-to-r from-[#00adee] to-status-success transition-all duration-500"
                                 style={{ width: `${summary.percent}%` }}
                             />
                         </div>
-                        <div className="flex items-center justify-between text-xs text-ink-secondary">
-                            <span className="tabular-nums">{summary.percent}% Completed</span>
+                        <div className="flex items-center justify-between text-xs">
+                            <span className="font-black uppercase tracking-widest text-ink-secondary tabular-nums">
+                                {summary.percent}% Completed
+                            </span>
                             {summary.rare_total > 0 && (
-                                <span className="inline-flex items-center gap-1 font-medium text-amber-400 tabular-nums">
+                                <span className="inline-flex items-center gap-1 font-bold text-amber-400 tabular-nums">
                                     <Sparkles size={12} />
                                     {summary.rare_unlocked}/{summary.rare_total} Rare (≤10%)
                                 </span>
@@ -186,9 +192,9 @@ const SteamAchievementsTab = ({ gameId, onLoaded }) => {
                             key={btn.id}
                             type="button"
                             onClick={() => setFilter(btn.id)}
-                            className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${filter === btn.id
-                                    ? 'bg-selection text-selection-ink'
-                                    : 'bg-surface-card text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
+                            className={`cursor-pointer rounded-xl px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all duration-200 ${focusClasses} ${filter === btn.id
+                                    ? 'bg-selection text-selection-ink shadow-md shadow-black/30'
+                                    : 'bg-surface-card text-ink-secondary shadow-sm shadow-black/20 hover:bg-surface-hover hover:text-ink-primary'
                                 }`}
                         >
                             {btn.label}
@@ -198,26 +204,30 @@ const SteamAchievementsTab = ({ gameId, onLoaded }) => {
 
                 <div className="relative sm:w-64">
                     <Search
-                        size={15}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
+                        size={14}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted"
                     />
                     <input
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search achievements..."
-                        className="w-full rounded-lg border border-line bg-surface-card py-1.5 pl-9 pr-3 text-xs text-ink-primary placeholder:text-ink-muted transition-colors hover:border-line-strong focus:border-selection focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                        className={`w-full rounded-xl bg-surface-card py-2 pl-9 pr-3.5 text-xs font-medium text-ink-primary placeholder:text-ink-muted shadow-md shadow-black/30 transition-colors hover:bg-surface-hover/60 focus:bg-surface-elevated focus:outline-none focus-visible:ring-2 focus-visible:ring-selection`}
                     />
                 </div>
             </div>
 
             {/* Achievements Grid */}
             {filteredAchievements.length === 0 ? (
-                <div className="rounded-xl bg-surface-card p-8 text-center text-sm text-ink-secondary">
-                    No achievements match your current filter.
+                <div className="rounded-2xl bg-surface-card p-6 shadow-md shadow-black/30">
+                    <div className="flex items-center justify-center rounded-xl border-2 border-dashed border-line-subtle py-10 px-4">
+                        <p className="text-xs font-black italic uppercase tracking-widest text-ink-muted">
+                            No achievements match your current filter
+                        </p>
+                    </div>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {filteredAchievements.map((ach) => {
                         const isHiddenLocked =
                             ach.hidden && !ach.unlocked && !revealedSpoilers[ach.api_name];
@@ -229,23 +239,25 @@ const SteamAchievementsTab = ({ gameId, onLoaded }) => {
                         return (
                             <div
                                 key={ach.api_name}
-                                className={`flex items-center gap-3.5 rounded-xl border p-3.5 transition-all ${ach.unlocked
-                                        ? ach.is_rare
-                                            ? 'border-amber-400/40 bg-surface-card shadow-sm shadow-amber-500/5'
-                                            : 'border-status-success/25 bg-surface-card'
-                                        : 'border-line-subtle bg-surface-card/70 opacity-80 hover:opacity-100'
+                                className={`flex items-center gap-3.5 rounded-2xl p-4 shadow-md shadow-black/30 transition-all duration-200 group ${ach.unlocked
+                                        ? 'bg-surface-card hover:bg-surface-hover hover:-translate-y-1'
+                                        : 'bg-surface-card/60 opacity-75 hover:opacity-100'
                                     }`}
                             >
                                 {/* Icon */}
                                 <div
-                                    className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-surface-deep ${ach.is_rare && ach.unlocked ? 'ring-2 ring-amber-400/70' : ''
+                                    className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-surface-deep ${ach.is_rare && ach.unlocked
+                                            ? 'ring-2 ring-amber-400/70'
+                                            : ach.unlocked
+                                                ? 'ring-1 ring-status-success/40'
+                                                : ''
                                         }`}
                                 >
                                     {iconSrc ? (
                                         <img
                                             src={iconSrc}
                                             alt={ach.display_name}
-                                            className={`h-full w-full object-cover ${!ach.unlocked ? 'opacity-75 grayscale' : ''
+                                            className={`h-full w-full object-cover ${!ach.unlocked ? 'opacity-70 grayscale' : ''
                                                 }`}
                                             loading="lazy"
                                         />
@@ -260,16 +272,19 @@ const SteamAchievementsTab = ({ gameId, onLoaded }) => {
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-start justify-between gap-2">
                                         <p
-                                            className="truncate text-sm font-bold text-ink-primary"
+                                            className={`truncate text-sm font-bold transition-colors ${ach.unlocked
+                                                    ? 'text-ink-primary group-hover:text-action'
+                                                    : 'text-ink-secondary'
+                                                }`}
                                             title={ach.display_name}
                                         >
                                             {ach.display_name}
                                         </p>
                                         {ach.global_percent !== null && (
                                             <span
-                                                className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${ach.is_rare
-                                                        ? 'bg-amber-400/15 text-amber-300'
-                                                        : 'bg-surface-elevated text-ink-secondary'
+                                                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black tabular-nums ${ach.is_rare
+                                                        ? 'bg-amber-400/15 text-amber-400'
+                                                        : 'bg-surface-deep text-ink-secondary'
                                                     }`}
                                                 title="Percentage of Steam players who unlocked this"
                                             >
@@ -291,20 +306,20 @@ const SteamAchievementsTab = ({ gameId, onLoaded }) => {
                                                         [ach.api_name]: true,
                                                     }))
                                                 }
-                                                className="inline-flex cursor-pointer items-center gap-1 rounded-sm text-[11px] font-medium text-action transition-colors hover:text-action-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                                                className={`inline-flex cursor-pointer items-center gap-1 rounded-sm text-[11px] font-bold text-action transition-colors hover:text-action-hover hover:underline ${focusClasses}`}
                                             >
                                                 <Eye size={11} /> Reveal
                                             </button>
                                         </div>
                                     ) : (
-                                        <p className="mt-0.5 line-clamp-2 text-xs text-ink-secondary">
+                                        <p className="mt-0.5 line-clamp-2 text-xs text-ink-secondary leading-relaxed">
                                             {ach.description || 'No description provided.'}
                                         </p>
                                     )}
 
                                     {ach.unlocked && unlockDate && (
-                                        <p className="mt-1 text-[11px] text-status-success/90">
-                                            Unlocked on {unlockDate}
+                                        <p className="mt-1.5 text-[10px] font-black uppercase tracking-wider text-status-success">
+                                            Unlocked {unlockDate}
                                         </p>
                                     )}
                                 </div>

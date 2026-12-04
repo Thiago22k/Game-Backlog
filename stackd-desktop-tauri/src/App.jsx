@@ -33,6 +33,7 @@ import ProfileLikedCollections from "./pages/profile/ProfileLikedCollections";
 import ProfileReviews from "./pages/profile/ProfileReviews";
 import ProfileSocial from "./pages/profile/ProfileSocial";
 import ProfileStats from "./pages/profile/ProfileStats";
+import ProfileBadges from "./pages/profile/ProfileBadges";
 
 export default function App() {
   return (
@@ -96,6 +97,7 @@ export default function App() {
 
             {/* Perfil con Layout Anidado */}
             <Route path="/profile/:username" element={<ProfileLayout />}>
+              <Route path="badges" element={<ProfileBadges />} />
               <Route index element={<ProfileStats />} />
               <Route path="stats" element={<ProfileStats />} />
               <Route path="games" element={<ProfileGames />} />

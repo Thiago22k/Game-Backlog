@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { invoke } from "@tauri-apps/api/core";
-import { getAllLinkedExecutables } from "../../utils/localExecutables";
+import {
+    getAllLinkedExecutables,
+    hydrateLinkedExecutables,
+} from "../../utils/localExecutables";
 import {
     syncDesktopPreferencesToRust,
     updateTrayStatus,
@@ -75,7 +78,8 @@ export default function DesktopShell() {
     const [, setTick] = useState(0);
 
     const userMenuRef = useRef(null);
-    const activeSessionRef = useRef(null); // { game, startMs }
+    const activeSessionRef = useRef(null); // { game, startMs, lastSavedMs }
+    const missedScansRef = useRef(0);
 
     // Cargar y mantener sincronizada la biblioteca en DesktopShell
     const fetchShellLibrary = () => {
@@ -100,6 +104,7 @@ export default function DesktopShell() {
 
     useEffect(() => {
         syncDesktopPreferencesToRust();
+        hydrateLinkedExecutables();
     }, []);
 
     useEffect(() => {
@@ -147,6 +152,7 @@ export default function DesktopShell() {
         if (!libraryGames.length) return;
 
         const AUTO_PLAYING_STATUSES = new Set(["backlog", "wishlist"]);
+        const CHECKPOINT_MINUTES = 5;
 
         const promoteDetectedGameToPlaying = (game) => {
             if (!game || !AUTO_PLAYING_STATUSES.has(game.status)) return;
@@ -180,40 +186,72 @@ export default function DesktopShell() {
                 .catch(() => { });
         };
 
-        const handleSessionEnded = async (game, startedAtMs) => {
-            if (!game || !startedAtMs) return;
-            const elapsedMinutes = Math.floor((Date.now() - startedAtMs) / 60000);
+        const persistSessionMinutes = async (game, minutesToSave, { isFinal = false } = {}) => {
+            if (!game || minutesToSave < 1) return false;
+            const gameId = game.igdb_game_id;
+            const linked = getAllLinkedExecutables()[String(gameId)];
 
-            recordLocalLastPlayed(game.igdb_game_id);
+            // Permitir guardar si está verificado localmente O si es un juego de la biblioteca del usuario
+            const canLog = linked?.verified !== false;
+            if (!canLog) return false;
+
+            try {
+                const res = await axios.post(ENDPOINTS.GAMES.LOG_SESSION(gameId), {
+                    minutes: minutesToSave,
+                });
+
+                const nowIso = new Date().toISOString();
+                setLibraryGames((prev) =>
+                    prev.map((item) =>
+                        item.igdb_game_id === gameId
+                            ? {
+                                ...item,
+                                playtime_minutes:
+                                    Number(item.playtime_minutes || 0) + minutesToSave,
+                                last_played_at: nowIso,
+                            }
+                            : item
+                    )
+                );
+                window.dispatchEvent(new Event("stackd:library-updated"));
+
+                if (isFinal) {
+                    toast.success(
+                        `Saved ${minutesToSave}m of playtime for ${game.name || game.game_details?.name || "game"}`,
+                        { id: `session-saved-${gameId}` }
+                    );
+                }
+
+                const unlocked = res.data?.newly_unlocked || [];
+                unlocked.forEach((badge) => {
+                    toast.success(`Badge unlocked: ${badge.name}!`, {
+                        id: `badge-unlocked-${badge.slug}`,
+                        duration: 5000,
+                    });
+                });
+
+                return true;
+            } catch (err) {
+                console.error("Error logging session:", err?.response?.data || err);
+                toast.error(
+                    `Session sync failed: ${err?.response?.data?.error || err.message || "Network error"}`,
+                    { id: `session-err-${gameId}` }
+                );
+                return false;
+            }
+        };
+
+        const handleSessionEnded = async (sessionSnapshot) => {
+            if (!sessionSnapshot?.game || !sessionSnapshot?.lastSavedMs) return;
+            const remainingMinutes = Math.floor((Date.now() - sessionSnapshot.lastSavedMs) / 60000);
+
+            recordLocalLastPlayed(sessionSnapshot.game.igdb_game_id);
             window.dispatchEvent(new Event("stackd:library-updated"));
 
-            // Guardar minutos en backend solo si el .exe está verificado
-            const linked = getAllLinkedExecutables()[String(game.igdb_game_id)];
-            if (linked?.verified === true && elapsedMinutes >= 1) {
-                try {
-                    await axios.post(ENDPOINTS.GAMES.LOG_SESSION(game.igdb_game_id), {
-                        minutes: elapsedMinutes,
-                    });
-                    setLibraryGames((prev) =>
-                        prev.map((item) =>
-                            item.igdb_game_id === game.igdb_game_id
-                                ? {
-                                    ...item,
-                                    playtime_minutes:
-                                        Number(item.playtime_minutes || 0) + elapsedMinutes,
-                                }
-                                : item
-                        )
-                    );
-                    window.dispatchEvent(new Event("stackd:library-updated"));
-                    toast.success(
-                        `Saved ${elapsedMinutes}m of playtime for ${game.name || game.game_details?.name || "game"
-                        }`,
-                        { id: `session-saved-${game.igdb_game_id}` }
-                    );
-                } catch {
-                    // Silencioso si está offline
-                }
+            if (remainingMinutes >= 1) {
+                await persistSessionMinutes(sessionSnapshot.game, remainingMinutes, {
+                    isFinal: true,
+                });
             }
         };
 
@@ -250,11 +288,16 @@ export default function DesktopShell() {
                 const current = activeSessionRef.current;
 
                 if (match && (!current || current.game.igdb_game_id !== match.igdb_game_id)) {
+                    missedScansRef.current = 0;
                     if (current) {
-                        handleSessionEnded(current.game, current.startMs);
+                        handleSessionEnded(current);
                     }
                     const now = Date.now();
-                    activeSessionRef.current = { game: match, startMs: now };
+                    activeSessionRef.current = {
+                        game: match,
+                        startMs: now,
+                        lastSavedMs: now,
+                    };
                     setDetectedGame(match);
                     setSessionStart(now);
                     recordLocalLastPlayed(match.igdb_game_id);
@@ -262,12 +305,24 @@ export default function DesktopShell() {
                     window.dispatchEvent(new Event("stackd:library-updated"));
                     const title = match.name || match.game_details?.name || "a game";
                     updateTrayStatus(`Playing ${title}`);
+                } else if (match && current && current.game.igdb_game_id === match.igdb_game_id) {
+                    missedScansRef.current = 0;
+                    // Checkpoint periódico cada 5 minutos para no perder sesiones largas
+                    const unsavedMins = Math.floor((Date.now() - current.lastSavedMs) / 60000);
+                    if (unsavedMins >= CHECKPOINT_MINUTES) {
+                        current.lastSavedMs += unsavedMins * 60000;
+                        persistSessionMinutes(current.game, unsavedMins, { isFinal: false });
+                    }
                 } else if (!match && current) {
-                    activeSessionRef.current = null;
-                    setDetectedGame(null);
-                    setSessionStart(null);
-                    handleSessionEnded(current.game, current.startMs);
-                    updateTrayStatus("Session tracker active");
+                    missedScansRef.current += 1;
+                    if (missedScansRef.current >= 2) {
+                        missedScansRef.current = 0;
+                        activeSessionRef.current = null;
+                        setDetectedGame(null);
+                        setSessionStart(null);
+                        handleSessionEnded(current);
+                        updateTrayStatus("Session tracker active");
+                    }
                 }
             } catch {
                 // Silencioso

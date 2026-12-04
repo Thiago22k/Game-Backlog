@@ -1,6 +1,17 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
-import { ArrowLeft, Edit3, Heart, Share2, Trash2, Calendar, Gamepad2, User as UserIcon, Lock, Flag, X } from 'lucide-react';
+import {
+    ArrowLeft,
+    Edit3,
+    Heart,
+    Share2,
+    Trash2,
+    Gamepad2,
+    Lock,
+    Globe,
+    Flag,
+    CheckCircle2,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useCollections } from '../../hooks/useCollections';
 import { useGames } from '../../hooks/useGames';
@@ -11,9 +22,9 @@ import InteractiveGameCard from '../../components/games/InteractiveGameCard';
 import AnticipatedGameCard from '../../components/games/AnticipatedGameCard';
 import usePageTitle from '../../hooks/usePageTitle';
 import NotFound from '../../pages/NotFound';
-import { ASSETS_BASE_URL } from '../../utils/constants';
 import ConfirmModal from '../common/ConfirmModal';
 import ReportModal from '../common/ReportModal';
+import UserInlineBadges from '../common/UserInlineBadges';
 import { getAvatarUrl } from '../../utils/avatar';
 import axios from '../../api/axios';
 
@@ -22,7 +33,7 @@ const CollectionDetails = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { user } = useAuth();
-    const { getCollectionDetails, toggleLike, getComments, addComment, deleteComment, loading } = useCollections();
+    const { getCollectionDetails, toggleLike, getComments, addComment, deleteComment } = useCollections();
     const { addGame, updateGame, deleteGame, getUserGames, userGames } = useGames();
     const gridRef = useRef(null);
 
@@ -45,11 +56,11 @@ const CollectionDetails = () => {
 
     // Paginación
     const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 12; // 3 rows of 4
+    const itemsPerPage = 12;
 
     // Report Modals State
     const [isReportModalOpen, setIsReportModalOpen] = useState(false);
-    const [reportType, setReportType] = useState('collection'); // 'collection' or 'comment'
+    const [reportType, setReportType] = useState('collection');
     const [reportItemId, setReportItemId] = useState(null);
     const [reportReason, setReportReason] = useState('');
     const [reportDetails, setReportDetails] = useState('');
@@ -65,10 +76,10 @@ const CollectionDetails = () => {
         isLoading: false
     });
 
+    const focusClasses = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
 
     useEffect(() => {
         const fetchDetails = async () => {
-            // Cargar user games en paralelo si está autenticado
             const [result, userGamesResult] = await Promise.all([
                 getCollectionDetails(id),
                 user ? getUserGames() : Promise.resolve({ success: false, data: [] })
@@ -80,7 +91,6 @@ const CollectionDetails = () => {
                 const userGamesData = userGamesResult.success ? userGamesResult.data : [];
                 userGamesRef.current = userGamesData;
 
-                // Merge user status/rating into collection games
                 if (result.data.games) {
                     const mergedGames = result.data.games.map(cg => {
                         const userGameInfo = userGamesData.find(ug => ug.igdb_game_id === cg.igdb_game_id);
@@ -99,7 +109,6 @@ const CollectionDetails = () => {
                 setLikesCount(result.data.likes_count || 0);
                 setIsLiked(result.data.user_has_liked || false);
 
-                // Cargar comentarios
                 const commentsRes = await getComments(id);
                 if (commentsRes.success) {
                     setComments(commentsRes.data || []);
@@ -115,6 +124,35 @@ const CollectionDetails = () => {
 
         fetchDetails();
     }, [id, getCollectionDetails, getComments, navigate, user, getUserGames]);
+
+    // Arte de fondo atmosférico derivado de los juegos de la colección
+    const heroBackdrop = useMemo(() => {
+        if (!collectionGames || collectionGames.length === 0) return null;
+
+        for (const cg of collectionGames) {
+            const gd = cg.game_details;
+            const imgId =
+                gd?.screenshots?.[0]?.image_id ||
+                gd?.artworks?.[0]?.image_id ||
+                gd?.cover?.image_id;
+            if (imgId) {
+                return `https://images.igdb.com/igdb/image/upload/t_1080p/${imgId}.jpg`;
+            }
+        }
+        return null;
+    }, [collectionGames]);
+
+    // Progreso del usuario autenticado dentro de esta colección
+    const userProgress = useMemo(() => {
+        if (!user || !collectionGames || collectionGames.length === 0) return null;
+        const tracked = collectionGames.filter((cg) => cg.game_details?.status).length;
+        const completed = collectionGames.filter((cg) => cg.game_details?.status === 'completed').length;
+        return {
+            tracked,
+            completed,
+            total: collectionGames.length,
+        };
+    }, [user, collectionGames]);
 
     const totalPages = useMemo(() => {
         if (!collectionGames) return 0;
@@ -139,7 +177,6 @@ const CollectionDetails = () => {
         }
     }, [currentPage]);
 
-    // Constante local para statuses
     const STATUS_LABELS = {
         completed: 'Completed',
         playing: 'Playing',
@@ -182,7 +219,7 @@ const CollectionDetails = () => {
                 toast.error('Error adding to your wishlist');
             }
         }
-    }, [user, addGame, deleteGame]); // updateCollectionGame is not a dependency if it's not wrapped in useCallback, but it's defined in the component. Actually updateCollectionGame should be wrapped too or defined inside. I'll just add it to deps for now or skip it if it doesn't change.
+    }, [user, addGame, deleteGame]);
 
     const handleStatusChange = async (gameId, newStatus, currentRating = 0) => {
         if (!user) return;
@@ -250,18 +287,15 @@ const CollectionDetails = () => {
             return;
         }
 
-        // Optimistic update
         setIsLiked(!isLiked);
         setLikesCount(prev => isLiked ? prev - 1 : prev + 1);
 
         const result = await toggleLike(id);
         if (!result.success) {
-            // Revert changes if API fails
             setIsLiked(isLiked);
             setLikesCount(prev => isLiked ? prev + 1 : prev - 1);
             toast.error('Failed to update like status');
         } else {
-            // Sincronizar con datos reales del backend
             setIsLiked(result.data.liked);
             setLikesCount(result.data.likes_count);
         }
@@ -272,9 +306,9 @@ const CollectionDetails = () => {
         toast.success('Link copied to clipboard!');
     };
 
-    const handleReport = (type, id = null) => {
+    const handleReport = (type, itemId = null) => {
         setReportType(type);
-        setReportItemId(id);
+        setReportItemId(itemId);
         setIsReportModalOpen(true);
     };
 
@@ -352,13 +386,12 @@ const CollectionDetails = () => {
         });
     };
 
-    // Loading state while fetching initial data
     if (!collection && !isPrivateError && !notFound) {
         return (
             <div className="min-h-screen bg-surface-canvas">
                 <Navbar />
                 <div className="flex h-[calc(100vh-64px)] items-center justify-center">
-                    <div className="h-12 w-12 animate-spin rounded-full border-t-2 border-selection" />
+                    <div className="h-10 w-10 animate-spin rounded-full border-b-2 border-selection" />
                 </div>
                 <Footer />
             </div>
@@ -367,29 +400,29 @@ const CollectionDetails = () => {
 
     if (isPrivateError) {
         return (
-            <div className="min-h-screen bg-surface-canvas">
+            <div className="min-h-screen bg-surface-canvas flex flex-col">
                 <Navbar />
-                <main className="mx-auto max-w-7xl px-4 pb-8 pt-32 sm:px-6 lg:px-8">
+                <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-8 pt-32 sm:px-6 lg:px-8">
                     <button
                         type="button"
                         onClick={() => navigate(-1)}
-                        className="mb-6 flex cursor-pointer items-center rounded-md text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                        className={`mb-6 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-surface-card px-3.5 py-2 text-xs font-black uppercase tracking-widest text-ink-secondary shadow-md shadow-black/30 transition-all hover:bg-surface-hover hover:text-ink-primary ${focusClasses}`}
                     >
-                        <ArrowLeft size={20} className="mr-2" />
+                        <ArrowLeft size={15} />
                         Back
                     </button>
-                    <div className="relative mt-8 flex flex-col items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-card py-24 shadow-lg shadow-black/50">
-                        <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-selection/5 blur-3xl" />
-
-                        <div className="relative mb-6 rounded-full border border-line bg-surface-elevated p-5 shadow-inner">
-                            <Lock className="text-selection" size={56} strokeWidth={1.5} />
+                    <div className="mt-4 rounded-2xl bg-surface-card p-6 shadow-md shadow-black/30">
+                        <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-line-subtle py-20 px-4 text-center">
+                            <div className="mb-5 rounded-2xl bg-surface-deep p-4">
+                                <Lock className="text-selection" size={40} strokeWidth={1.75} />
+                            </div>
+                            <h3 className="mb-2 text-2xl font-black tracking-tight text-ink-primary">
+                                Private Collection
+                            </h3>
+                            <p className="max-w-md text-sm text-ink-secondary">
+                                The creator has chosen to keep this collection private.
+                            </p>
                         </div>
-                        <h3 className="mb-3 text-3xl font-bold tracking-wide text-ink-primary">
-                            Private Collection
-                        </h3>
-                        <p className="max-w-md text-center leading-relaxed text-ink-secondary">
-                            The creator has chosen to keep this collection private.
-                        </p>
                     </div>
                 </main>
                 <Footer />
@@ -400,148 +433,205 @@ const CollectionDetails = () => {
     if (notFound) return <NotFound />;
 
     const isOwner = user && user.id === collection.user_id;
+    const creatorName = isOwner ? user.username : collection.creator_username;
+    const creatorAvatar = isOwner
+        ? user
+        : {
+            avatar_url: collection.creator_avatar_url,
+            avatar_static_url: collection.creator_avatar_static_url,
+        };
 
     return (
-        <div className="min-h-screen bg-surface-canvas">
+        <div className="min-h-screen bg-surface-canvas flex flex-col">
             <Navbar />
-            <main className="mx-auto max-w-7xl px-4 pb-8 pt-32 sm:px-6 lg:px-8">
-                {/* Back Button */}
-                <button
-                    type="button"
-                    onClick={() => navigate(-1)}
-                    className="mb-6 flex cursor-pointer items-center rounded-md text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                >
-                    <ArrowLeft size={20} className="mr-2" />
-                    Back
-                </button>
 
-                {/* Header Section */}
-                <div className="mb-14">
-                    <div className="max-w-4xl">
-                        <h1 className="mb-4 text-balance text-3xl font-bold text-ink-primary md:text-5xl">
-                            {collection.title}
-                        </h1>
+            {/* Atmospheric Hero Backdrop */}
+            <div className="relative w-full overflow-hidden">
+                {heroBackdrop ? (
+                    <div
+                        className="pointer-events-none absolute inset-0 h-[420px] bg-cover bg-center opacity-25 blur-sm scale-105"
+                        style={{ backgroundImage: `url(${heroBackdrop})` }}
+                    />
+                ) : (
+                    <div
+                        className="pointer-events-none absolute inset-0 h-[360px] opacity-80"
+                        style={{
+                            background:
+                                'radial-gradient(60% 70% at 15% 15%, rgba(139, 124, 246, 0.14) 0%, transparent 70%), radial-gradient(50% 60% at 85% 20%, rgba(255, 222, 89, 0.08) 0%, transparent 70%)',
+                        }}
+                    />
+                )}
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-[430px] bg-gradient-to-b from-surface-canvas/55 via-surface-canvas/85 to-surface-canvas" />
 
-                        <div className="mb-6 flex flex-wrap items-center gap-4 text-sm text-ink-secondary">
-                            {isOwner ? (
-                                <Link
-                                    to={`/profile/${user.username}`}
-                                    className="flex items-center font-medium text-ink-primary transition-colors hover:text-action"
-                                >
-                                    <div className="mr-1.5 h-5 w-5 overflow-hidden rounded-full border border-line bg-surface-card">
-                                        <img
-                                            src={getAvatarUrl(user, { animated: false })}
-                                            alt={user.username}
-                                            className="h-full w-full object-cover"
-                                        />
-                                    </div>
-                                    {user.username}
-                                </Link>
-                            ) : (
-                                <Link
-                                    to={`/profile/${collection.creator_username}`}
-                                    className="flex items-center font-medium text-ink-primary transition-colors hover:text-action"
-                                >
-                                    <div className="mr-1.5 h-5 w-5 overflow-hidden rounded-full border border-line bg-surface-card">
-                                        <img
-                                            src={getAvatarUrl(
-                                                {
-                                                    avatar_url: collection.creator_avatar_url,
-                                                    avatar_static_url: collection.creator_avatar_static_url,
-                                                },
-                                                { animated: false }
-                                            )}
-                                            alt={collection.creator_username}
-                                            className="h-full w-full object-cover"
-                                        />
-                                    </div>
-                                    {collection.creator_username}
-                                </Link>
-                            )}
+                <div className="relative z-10 mx-auto max-w-7xl px-4 pt-28 pb-6 sm:px-6 lg:px-8">
+                    {/* Back Button */}
+                    <button
+                        type="button"
+                        onClick={() => navigate(-1)}
+                        className={`mb-6 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-surface-card/85 backdrop-blur-md px-3.5 py-2 text-xs font-black uppercase tracking-widest text-ink-secondary shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-0.5 hover:bg-surface-hover hover:text-ink-primary ${focusClasses}`}
+                    >
+                        <ArrowLeft size={15} />
+                        Back
+                    </button>
 
-                            <span className="text-ink-muted">•</span>
+                    {/* Structured Collection Header Card */}
+                    <div className="rounded-2xl bg-surface-card/90 backdrop-blur-md p-6 sm:p-8 shadow-xl shadow-black/40">
+                        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+                            {/* Left: Identity, Title & Description */}
+                            <div className="min-w-0 flex-1 max-w-3xl">
+                                {/* Monochromatic Meta Eyebrow */}
+                                <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-deep px-2.5 py-1 text-[10px] font-black text-ink-secondary">
+                                        {collection.is_public === false ? (
+                                            <>
+                                                <Lock size={11} className="text-ink-muted" />
+                                                Private
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Globe size={11} className="text-ink-muted" />
+                                                Public
+                                            </>
+                                        )}
+                                    </span>
 
-                            <span className="tabular-nums">
-                                {collection.games?.length || 0} Games
-                            </span>
+                                    <span>•</span>
 
-                            <span className="text-ink-muted">•</span>
+                                    <span className="tabular-nums text-ink-secondary">
+                                        {collection.games?.length || 0} {collection.games?.length === 1 ? 'Game' : 'Games'}
+                                    </span>
 
-                            <span>
-                                Updated {new Date(collection.updated_at).toLocaleDateString()}
-                            </span>
-                        </div>
+                                    <span>•</span>
 
-                        {/* Actions */}
-                        <div className="mb-8 flex flex-wrap items-center gap-3">
-                            {isOwner && (
-                                <Link
-                                    to={`/collections/${collection.id}/edit`}
-                                    state={{ from: location.pathname }}
-                                    className="flex items-center rounded-full border border-line bg-surface-card px-4 py-2 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                                >
-                                    <Edit3 size={16} className="mr-2" />
-                                    Edit
-                                </Link>
-                            )}
+                                    <span>
+                                        Updated {new Date(collection.updated_at).toLocaleDateString()}
+                                    </span>
+                                </div>
 
-                            <button
-                                type="button"
-                                onClick={handleShare}
-                                className="flex cursor-pointer items-center rounded-full border border-line bg-surface-card px-4 py-2 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                            >
-                                <Share2 size={16} className="mr-2" />
-                                Share
-                            </button>
+                                {/* Title */}
+                                <h1 className="mb-4 text-balance text-3xl font-black tracking-tight text-ink-primary sm:text-4xl md:text-5xl">
+                                    {collection.title}
+                                </h1>
 
-                            <button
-                                type="button"
-                                onClick={handleToggleLike}
-                                className={`flex cursor-pointer items-center rounded-full border px-4 py-2 text-sm font-medium tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${isLiked
-                                        ? 'border-pink-500/30 bg-pink-500/15 text-pink-400 hover:bg-pink-500/25'
-                                        : 'border-line bg-surface-card text-ink-primary hover:bg-surface-hover'
-                                    }`}
-                            >
-                                <Heart
-                                    size={16}
-                                    className={`mr-2 transition-transform ${isLiked ? 'scale-110 fill-current shadow-sm' : ''
-                                        }`}
-                                />
-                                {likesCount} {likesCount === 1 ? 'Like' : 'Likes'}
-                            </button>
+                                {/* Author + Equipped Badges */}
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                    <Link
+                                        to={`/profile/${creatorName}`}
+                                        className={`inline-flex items-center text-base font-bold text-ink-primary transition-colors hover:text-action rounded-lg ${focusClasses}`}
+                                    >
+                                        <div className="mr-2.5 h-8 w-8 overflow-hidden rounded-full ring-1 ring-line-subtle bg-surface-deep">
+                                            <img
+                                                src={getAvatarUrl(creatorAvatar, { animated: false })}
+                                                alt={creatorName}
+                                                className="h-full w-full object-cover"
+                                            />
+                                        </div>
+                                        <span>{creatorName}</span>
+                                    </Link>
+                                    <UserInlineBadges badges={collection.equipped_badges} max={3} fontSize={28} />
+                                </div>
 
-                            {!isOwner && user && (
+                                {/* Description */}
+                                {collection.description ? (
+                                    <p className="mt-4 text-sm sm:text-base leading-relaxed text-ink-secondary">
+                                        {collection.description}
+                                    </p>
+                                ) : isOwner ? (
+                                    <p className="mt-4 text-xs font-semibold italic text-ink-muted">
+                                        No description yet — add context about what makes this collection special.
+                                    </p>
+                                ) : null}
+                            </div>
+
+                            {/* Right: Actions */}
+                            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                                 <button
                                     type="button"
-                                    onClick={() => handleReport('collection')}
-                                    className="flex cursor-pointer items-center rounded-full border border-line bg-surface-card px-4 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-hover hover:text-rose-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                                    title="Report Collection"
+                                    onClick={handleToggleLike}
+                                    className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black uppercase tracking-wider tabular-nums shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-0.5 ${focusClasses} ${isLiked
+                                        ? 'bg-rose-500/15 text-rose-400 ring-1 ring-rose-500/40'
+                                        : 'bg-surface-deep text-ink-primary hover:bg-surface-hover'
+                                        }`}
                                 >
-                                    <Flag size={16} className="mr-2" />
-                                    Report
+                                    <Heart
+                                        size={14}
+                                        className={`transition-transform ${isLiked ? 'scale-110 fill-current' : ''}`}
+                                    />
+                                    {likesCount} {likesCount === 1 ? 'Like' : 'Likes'}
                                 </button>
+
+                                <button
+                                    type="button"
+                                    onClick={handleShare}
+                                    className={`inline-flex cursor-pointer items-center gap-2 rounded-xl bg-surface-deep px-4 py-2.5 text-xs font-black uppercase tracking-wider text-ink-primary shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-0.5 hover:bg-surface-hover ${focusClasses}`}
+                                >
+                                    <Share2 size={14} />
+                                    Share
+                                </button>
+
+                                {isOwner && (
+                                    <Link
+                                        to={`/collections/${collection.id}/edit`}
+                                        state={{ from: location.pathname }}
+                                        className={`inline-flex items-center gap-2 rounded-xl bg-action px-4 py-2.5 text-xs font-black uppercase tracking-wider text-action-ink shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-0.5 hover:bg-action-hover ${focusClasses}`}
+                                    >
+                                        <Edit3 size={14} />
+                                        Edit
+                                    </Link>
+                                )}
+
+                                {!isOwner && user && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleReport('collection')}
+                                        className={`inline-flex cursor-pointer items-center gap-2 rounded-xl bg-surface-deep px-3.5 py-2.5 text-xs font-black uppercase tracking-wider text-ink-muted shadow-md shadow-black/30 transition-all duration-200 hover:-translate-y-0.5 hover:bg-surface-hover hover:text-rose-400 ${focusClasses}`}
+                                        title="Report Collection"
+                                    >
+                                        <Flag size={14} />
+                                        Report
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-4 sm:px-6 lg:px-8">
+                {/* Games Grid */}
+                <div className="mb-12" ref={gridRef}>
+                    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                            <div className="rounded-xl bg-selection/15 p-2.5 shrink-0">
+                                <Gamepad2 size={20} className="text-selection" />
+                            </div>
+                            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-ink-primary">
+                                Games in this Collection
+                            </h2>
+                            {collectionGames && (
+                                <span className="rounded-full bg-surface-card px-3 py-1 text-xs font-black tabular-nums text-ink-secondary shadow-sm">
+                                    {collectionGames.length}
+                                </span>
                             )}
                         </div>
 
-                        {collection.description && (
-                            <p className="text-lg leading-relaxed text-ink-secondary">
-                                {collection.description}
-                            </p>
+                        {userProgress && (
+                            <div className="inline-flex items-center gap-2 rounded-xl bg-surface-card px-3.5 py-2 text-xs font-bold text-ink-secondary shadow-md shadow-black/30">
+                                <CheckCircle2 size={14} className="text-status-success shrink-0" />
+                                <span className="tabular-nums">
+                                    <strong className="text-ink-primary">{userProgress.tracked}</strong>/{userProgress.total} in your library
+                                </span>
+                                {userProgress.completed > 0 && (
+                                    <>
+                                        <span className="text-ink-muted">•</span>
+                                        <span className="text-status-success font-black tabular-nums">
+                                            {userProgress.completed} completed
+                                        </span>
+                                    </>
+                                )}
+                            </div>
                         )}
                     </div>
-                </div>
-
-                {/* Games Grid */}
-                <div className="mb-12" ref={gridRef}>
-                    <h2 className="mb-6 flex items-center text-2xl font-bold text-ink-primary">
-                        <Gamepad2 className="mr-3 text-selection" />
-                        Games in this Collection
-                        {collectionGames && (
-                            <span className="ml-3 text-sm font-normal tabular-nums text-ink-muted">
-                                ({collectionGames.length} games)
-                            </span>
-                        )}
-                    </h2>
 
                     {collectionGames && collectionGames.length > 0 ? (
                         <>
@@ -551,7 +641,6 @@ const CollectionDetails = () => {
                                         ? new Date(cg.game_details.first_release_date * 1000)
                                         : null;
 
-                                    // Periodo de gracia de 24 horas
                                     const releaseThreshold = releaseDate
                                         ? new Date(releaseDate.getTime() + 24 * 60 * 60 * 1000)
                                         : null;
@@ -590,20 +679,20 @@ const CollectionDetails = () => {
 
                             {/* Pagination Controls */}
                             {totalPages > 1 && (
-                                <div className="mt-8 flex flex-wrap items-center justify-center gap-2 pb-8">
+                                <div className="mt-8 flex flex-wrap items-center justify-center gap-2 pb-6">
                                     <button
                                         type="button"
                                         onClick={() => handlePageChange(currentPage - 1)}
                                         disabled={currentPage === 1}
-                                        className={`flex items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${currentPage === 1
-                                                ? 'cursor-not-allowed border-line-subtle bg-surface-card/40 text-ink-muted'
-                                                : 'cursor-pointer border-line bg-surface-card text-ink-primary hover:bg-surface-hover'
+                                        className={`inline-flex items-center rounded-xl px-4 py-2 text-xs font-black uppercase tracking-wider shadow-md shadow-black/30 transition-all ${focusClasses} ${currentPage === 1
+                                            ? 'cursor-not-allowed bg-surface-card/40 text-ink-muted'
+                                            : 'cursor-pointer bg-surface-card text-ink-primary hover:-translate-y-0.5 hover:bg-surface-hover'
                                             }`}
                                     >
                                         Prev
                                     </button>
 
-                                    <div className="mx-2 flex items-center gap-1">
+                                    <div className="mx-2 flex items-center gap-1.5">
                                         {Array.from({ length: totalPages }).map((_, idx) => {
                                             const pageNum = idx + 1;
                                             if (
@@ -616,9 +705,9 @@ const CollectionDetails = () => {
                                                         key={pageNum}
                                                         type="button"
                                                         onClick={() => handlePageChange(pageNum)}
-                                                        className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border text-sm font-medium tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${currentPage === pageNum
-                                                                ? 'scale-110 border-selection bg-selection font-bold text-selection-ink shadow-sm'
-                                                                : 'border-line bg-surface-card text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
+                                                        className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-xs font-black tabular-nums shadow-md shadow-black/30 transition-all ${focusClasses} ${currentPage === pageNum
+                                                            ? 'scale-105 bg-selection text-selection-ink'
+                                                            : 'bg-surface-card text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
                                                             }`}
                                                     >
                                                         {pageNum}
@@ -642,9 +731,9 @@ const CollectionDetails = () => {
                                         type="button"
                                         onClick={() => handlePageChange(currentPage + 1)}
                                         disabled={currentPage === totalPages}
-                                        className={`flex items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${currentPage === totalPages
-                                                ? 'cursor-not-allowed border-line-subtle bg-surface-card/40 text-ink-muted'
-                                                : 'cursor-pointer border-line bg-surface-card text-ink-primary hover:bg-surface-hover'
+                                        className={`inline-flex items-center rounded-xl px-4 py-2 text-xs font-black uppercase tracking-wider shadow-md shadow-black/30 transition-all ${focusClasses} ${currentPage === totalPages
+                                            ? 'cursor-not-allowed bg-surface-card/40 text-ink-muted'
+                                            : 'cursor-pointer bg-surface-card text-ink-primary hover:-translate-y-0.5 hover:bg-surface-hover'
                                             }`}
                                     >
                                         Next
@@ -653,49 +742,54 @@ const CollectionDetails = () => {
                             )}
                         </>
                     ) : (
-                        <div className="rounded-xl border border-line bg-surface-card p-12 text-center">
-                            <Gamepad2 size={48} className="mx-auto mb-4 text-ink-muted" />
-                            <h3 className="mb-2 text-xl font-medium text-ink-primary">
-                                No games yet
-                            </h3>
-                            <p className="text-ink-secondary">
-                                {isOwner
-                                    ? "You haven't added any games to this collection yet. Click 'Edit' to start."
-                                    : "The creator hasn't added any games to this collection yet."}
-                            </p>
+                        <div className="rounded-2xl bg-surface-card p-6 shadow-md shadow-black/30">
+                            <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-line-subtle py-14 px-4 text-center">
+                                <Gamepad2 size={40} className="mb-3 text-ink-muted/40" />
+                                <p className="text-xs font-black italic uppercase tracking-widest text-ink-muted mb-1.5">
+                                    No games yet
+                                </p>
+                                <p className="text-xs text-ink-secondary">
+                                    {isOwner
+                                        ? "You haven't added any games to this collection yet. Click 'Edit' to start."
+                                        : "The creator hasn't added any games to this collection yet."}
+                                </p>
+                            </div>
                         </div>
                     )}
                 </div>
 
                 {/* Comments Section */}
-                <div className="rounded-2xl bg-surface-card p-6 md:p-8">
-                    <h2 className="mb-8 border-b border-line pb-4 text-2xl font-bold text-ink-primary">
-                        Comments ({comments.length})
-                    </h2>
+                <div className="rounded-2xl bg-surface-card p-6 md:p-8 shadow-md shadow-black/30">
+                    <div className="mb-6 flex items-center gap-2.5">
+                        <h2 className="text-base font-bold text-ink-primary">Comments</h2>
+                        <span className="rounded-full bg-surface-deep px-2.5 py-0.5 text-xs font-black tabular-nums text-ink-secondary">
+                            {comments.length}
+                        </span>
+                    </div>
 
                     {/* Add Comment Form */}
                     {user ? (
-                        <form onSubmit={handleAddComment} className="mb-10">
+                        <form onSubmit={handleAddComment} className="mb-8">
                             <div className="flex items-start gap-4">
-                                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-surface-elevated text-lg font-bold text-ink-primary">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-line-subtle bg-surface-deep">
                                     <img
                                         src={getAvatarUrl(user, { animated: false })}
                                         alt="Avatar"
-                                        className="h-full w-full bg-surface-deep object-cover"
+                                        className="h-full w-full object-cover"
                                     />
                                 </div>
-                                <div className="relative flex flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface-deep transition-colors focus-within:border-selection">
+                                <div className="relative flex flex-1 flex-col overflow-hidden rounded-xl bg-surface-deep transition-all focus-within:ring-2 focus-within:ring-selection">
                                     <textarea
                                         value={newComment}
                                         onChange={(e) => setNewComment(e.target.value)}
                                         placeholder="Add a comment..."
-                                        className="min-h-[100px] w-full resize-none bg-transparent px-4 py-3 text-ink-primary placeholder:text-ink-muted focus:outline-none"
+                                        className="min-h-[96px] w-full resize-none bg-transparent px-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
                                     />
-                                    <div className="flex justify-end border-t border-line-subtle bg-surface-elevated/60 px-4 py-2">
+                                    <div className="flex justify-end bg-surface-elevated/40 px-4 py-2.5">
                                         <button
                                             type="submit"
                                             disabled={isSubmittingComment || !newComment.trim()}
-                                            className="cursor-pointer rounded-lg bg-action px-6 py-2 font-semibold text-action-ink transition-colors hover:bg-action-hover active:bg-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
+                                            className={`cursor-pointer rounded-xl bg-action px-5 py-2 text-xs font-black uppercase tracking-wider text-action-ink transition-all duration-200 hover:-translate-y-0.5 hover:bg-action-hover active:bg-action-active disabled:cursor-not-allowed disabled:opacity-50 ${focusClasses}`}
                                         >
                                             {isSubmittingComment ? 'Posting...' : 'Post Comment'}
                                         </button>
@@ -704,11 +798,11 @@ const CollectionDetails = () => {
                             </div>
                         </form>
                     ) : (
-                        <div className="mb-10 rounded-xl border border-line bg-surface-elevated p-4 text-center">
-                            <p className="text-ink-secondary">
+                        <div className="mb-8 rounded-xl bg-surface-deep p-4 text-center">
+                            <p className="text-xs font-semibold text-ink-secondary">
                                 <Link
                                     to="/login"
-                                    className="font-semibold text-action transition-colors hover:text-action-hover hover:underline"
+                                    className="font-black uppercase tracking-wider text-action transition-colors hover:text-action-hover hover:underline"
                                 >
                                     Log in
                                 </Link>{' '}
@@ -718,13 +812,13 @@ const CollectionDetails = () => {
                     )}
 
                     {/* Comments List */}
-                    <div className="space-y-6">
+                    <div className="space-y-4">
                         {comments.length > 0 ? (
                             comments.map((comment) => (
-                                <div key={comment.id} className="group flex gap-4">
+                                <div key={comment.id} className="group flex gap-3.5">
                                     <Link
                                         to={`/profile/${comment.username}`}
-                                        className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-elevated text-lg font-bold text-ink-primary transition-all hover:ring-2 hover:ring-selection"
+                                        className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-line-subtle bg-surface-deep transition-transform hover:scale-105 ${focusClasses}`}
                                     >
                                         <img
                                             src={getAvatarUrl(
@@ -734,21 +828,22 @@ const CollectionDetails = () => {
                                                 },
                                                 { animated: false }
                                             )}
-                                            alt="Avatar"
-                                            className="h-full w-full bg-surface-deep object-cover"
+                                            alt={comment.username}
+                                            className="h-full w-full object-cover"
                                         />
                                     </Link>
-                                    <div className="flex-1">
-                                        <div className="relative rounded-xl rounded-tl-none border border-line bg-surface-deep p-4">
-                                            <div className="mb-2 flex items-start justify-between">
-                                                <div>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="relative rounded-xl rounded-tl-none bg-surface-deep p-4">
+                                            <div className="mb-2 flex items-start justify-between gap-2">
+                                                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                                                     <Link
                                                         to={`/profile/${comment.username}`}
-                                                        className="mr-2 font-semibold text-ink-primary transition-colors hover:text-action"
+                                                        className={`font-bold text-sm text-ink-primary transition-colors hover:text-action truncate ${focusClasses}`}
                                                     >
                                                         {comment.username}
                                                     </Link>
-                                                    <span className="text-xs text-ink-muted">
+                                                    <UserInlineBadges badges={comment.equipped_badges} max={1} fontSize={22} />
+                                                    <span className="text-[11px] font-semibold text-ink-muted ml-1">
                                                         {new Date(comment.created_at).toLocaleDateString()} at{' '}
                                                         {new Date(comment.created_at).toLocaleTimeString([], {
                                                             hour: '2-digit',
@@ -762,10 +857,10 @@ const CollectionDetails = () => {
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDeleteComment(comment.id)}
-                                                        className="cursor-pointer rounded p-1 text-ink-muted opacity-0 transition-all hover:text-rose-400 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus group-hover:opacity-100"
+                                                        className={`cursor-pointer rounded-lg p-1 text-ink-muted opacity-0 transition-all hover:text-rose-400 focus-visible:opacity-100 group-hover:opacity-100 ${focusClasses}`}
                                                         title="Delete comment"
                                                     >
-                                                        <Trash2 size={16} />
+                                                        <Trash2 size={15} />
                                                     </button>
                                                 )}
 
@@ -774,14 +869,14 @@ const CollectionDetails = () => {
                                                     <button
                                                         type="button"
                                                         onClick={() => handleReport('comment', comment.id)}
-                                                        className="cursor-pointer rounded p-1 text-ink-muted opacity-0 transition-all hover:text-rose-400 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus group-hover:opacity-100"
+                                                        className={`cursor-pointer rounded-lg p-1 text-ink-muted opacity-0 transition-all hover:text-rose-400 focus-visible:opacity-100 group-hover:opacity-100 ${focusClasses}`}
                                                         title="Report comment"
                                                     >
-                                                        <Flag size={16} />
+                                                        <Flag size={15} />
                                                     </button>
                                                 )}
                                             </div>
-                                            <p className="whitespace-pre-wrap leading-relaxed text-ink-secondary">
+                                            <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink-secondary">
                                                 {comment.content}
                                             </p>
                                         </div>
@@ -789,9 +884,9 @@ const CollectionDetails = () => {
                                 </div>
                             ))
                         ) : (
-                            <div className="py-8 text-center">
-                                <p className="text-ink-muted">
-                                    No comments yet. Be the first to share your thoughts!
+                            <div className="flex items-center justify-center rounded-xl border-2 border-dashed border-line-subtle py-10 px-4">
+                                <p className="text-xs font-black italic uppercase tracking-widest text-ink-muted">
+                                    No comments yet — be the first to share your thoughts
                                 </p>
                             </div>
                         )}

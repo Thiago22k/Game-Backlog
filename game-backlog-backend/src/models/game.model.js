@@ -4,12 +4,13 @@ const Game = {
   // Agregar juego a la lista del usuario
   async addGame(userId, igdbGameId, status = 'completed', rating = null) {
     const query = `
-      INSERT INTO user_games (user_id, igdb_game_id, status, rating, completed_at, created_at, updated_at)
-      VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+      INSERT INTO user_games (user_id, igdb_game_id, status, rating, was_backlogged, completed_at, created_at, updated_at)
+      VALUES ($1, $2, $3, $4, $5, $6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
       RETURNING *
     `;
+    const wasBacklogged = status === 'backlog';
     const completedAt = status === 'completed' ? new Date() : null;
-    const values = [userId, igdbGameId, status, rating, completedAt];
+    const values = [userId, igdbGameId, status, rating, wasBacklogged, completedAt];
     const result = await pool.query(query, values);
     return result.rows[0];
   },
@@ -49,6 +50,10 @@ const Game = {
       valueIndex++;
       updates.push(`status_set_by = 'user'`);
 
+      if (status === 'backlog') {
+        updates.push(`was_backlogged = true`);
+      }
+
       if (status === 'completed') {
         updates.push(`completed_at = CURRENT_TIMESTAMP`);
       } else {
@@ -65,28 +70,73 @@ const Game = {
     updates.push('updated_at = CURRENT_TIMESTAMP');
 
     const query = `
-    UPDATE user_games 
-    SET ${updates.join(', ')}
-    WHERE user_id = $1 AND igdb_game_id = $2
-    RETURNING *
-  `;
+      UPDATE user_games 
+      SET ${updates.join(', ')}
+      WHERE user_id = $1 AND igdb_game_id = $2
+      RETURNING *
+    `;
 
     const result = await pool.query(query, values);
     return result.rows[0];
   },
 
-  // Agregar minutos de sesión
-  async addSessionMinutes(userId, igdbGameId, minutes) {
-    const query = `
-      UPDATE user_games
-      SET
-        playtime_minutes = COALESCE(playtime_minutes, 0) + $3,
-        updated_at = NOW()
-      WHERE user_id = $1 AND igdb_game_id = $2
-      RETURNING *
-    `;
-    const result = await pool.query(query, [userId, igdbGameId, minutes]);
-    return result.rows[0] || null;
+  // Agregar minutos de sesión y consolidar bloques continuos de escritorio
+  async addSessionMinutes(userId, igdbGameId, minutes, source = 'desktop') {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      const updateRes = await client.query(
+        `UPDATE user_games
+         SET
+           playtime_minutes = COALESCE(playtime_minutes, 0) + $3,
+           last_played_at = NOW(),
+           updated_at = NOW()
+         WHERE user_id = $1 AND igdb_game_id = $2
+         RETURNING *`,
+        [userId, igdbGameId, minutes]
+      );
+
+      const updatedGame = updateRes.rows[0] || null;
+      if (updatedGame) {
+        const mergeRes = await client.query(
+          `WITH recent_session AS (
+             SELECT id
+             FROM game_sessions
+             WHERE user_id = $1
+               AND igdb_game_id = $2
+               AND source = $4
+               AND ended_at >= NOW() - INTERVAL '7 minutes'
+             ORDER BY ended_at DESC
+             LIMIT 1
+           )
+           UPDATE game_sessions gs
+           SET
+             duration_minutes = gs.duration_minutes + $3,
+             ended_at = NOW()
+           FROM recent_session rs
+           WHERE gs.id = rs.id
+           RETURNING gs.id`,
+          [userId, igdbGameId, minutes, source]
+        );
+
+        if (mergeRes.rowCount === 0) {
+          await client.query(
+            `INSERT INTO game_sessions (user_id, igdb_game_id, duration_minutes, source, started_at, ended_at)
+             VALUES ($1, $2, $3::int, $4, NOW() - ($3::int * INTERVAL '1 minute'), NOW())`,
+            [userId, igdbGameId, minutes, source]
+          );
+        }
+      }
+
+      await client.query('COMMIT');
+      return updatedGame;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
   },
 
   // Eliminar juego de la lista del usuario
@@ -103,7 +153,7 @@ const Game = {
     return result.rows.length > 0;
   },
 
-  /// Aggregate community stats for a game (1 single round-trip via CTEs)
+  // Aggregate community stats for a game (1 single round-trip via CTEs)
   async getGameStats(igdbGameId) {
     const query = `
       WITH ug_stats AS (
@@ -242,7 +292,7 @@ const Game = {
 
     const { rows } = await pool.query(query, values);
     return rows;
-  }
+  },
 };
 
 module.exports = Game;

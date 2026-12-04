@@ -1,5 +1,26 @@
 const pool = require('../config/database');
 
+const EQUIPPED_BADGES_SQL = `
+    COALESCE((
+        SELECT json_agg(
+            json_build_object(
+                'slug', best.slug,
+                'name', best.name
+            ) ORDER BY best.slot_idx ASC
+        )
+        FROM (
+            SELECT DISTINCT ON (ub_idx.slot_idx)
+                bd.slug,
+                bd.name,
+                ub_idx.slot_idx
+            FROM unnest(u.featured_badges) WITH ORDINALITY AS ub_idx(gk, slot_idx)
+            JOIN badge_definitions bd ON bd.group_key = ub_idx.gk AND bd.is_active = true
+            JOIN user_badges ub ON ub.user_id = u.id AND ub.badge_slug = bd.slug
+            ORDER BY ub_idx.slot_idx ASC, bd.tier DESC
+        ) best
+    ), '[]'::json) AS equipped_badges
+`;
+
 const Review = {
     // 1. Crear una reseña
     async createReview(userId, igdbGameId, rating, status, subStatus, platform, containsSpoiler, content) {
@@ -17,6 +38,7 @@ const Review = {
     async getUserReviewForGame(userId, igdbGameId) {
         const query = `
             SELECT r.*, u.username, u.avatar_url, u.avatar_static_url,
+                   ${EQUIPPED_BADGES_SQL},
                    (SELECT COUNT(*) FROM review_likes rl WHERE rl.review_id = r.id) as likes_count,
                    (SELECT COUNT(*) FROM review_comments rc WHERE rc.review_id = r.id) as comments_count,
                    EXISTS(SELECT 1 FROM review_likes rl WHERE rl.review_id = r.id AND rl.user_id = $1) as has_liked
@@ -64,50 +86,37 @@ const Review = {
 
     // 6. Obtener las reseñas de un juego determinado
     async getReviewsByGame(igdbGameId, currentUserId = null, limit = 10, offset = 0) {
-        const query = `
-            SELECT r.*, 
-                   u.username, u.avatar_url, u.avatar_static_url,
-                   (SELECT COUNT(*) FROM review_likes rl WHERE rl.review_id = r.id) as likes_count,
-                   (SELECT COUNT(*) FROM review_comments rc WHERE rc.review_id = r.id) as comments_count
-                   ${currentUserId ? `, EXISTS(SELECT 1 FROM review_likes rl WHERE rl.review_id = r.id AND rl.user_id = $3) as has_liked` : ''}
-            FROM reviews r
-            JOIN users u ON r.user_id = u.id
-            WHERE r.igdb_game_id = $1
-            ORDER BY r.created_at DESC
-            LIMIT $2 OFFSET $4
-        `;
-        const values = currentUserId ? [igdbGameId, limit, currentUserId, offset] : [igdbGameId, limit, offset, offset];
-        // En PgSQL, si currentUserId es null la consulta requerirá un array de [igdbGameId, limit, offset] e ignorará el parameter $4.
-        // Let's refactor the array values to avoid issues stringifying pg query params.
-
-        let execQuery = query;
+        let execQuery = '';
         let execValues = [];
+
         if (currentUserId) {
             execQuery = `
                 SELECT r.*, 
                    u.username, u.avatar_url, u.avatar_static_url,
+                   ${EQUIPPED_BADGES_SQL},
                    (SELECT COUNT(*) FROM review_likes rl WHERE rl.review_id = r.id) as likes_count,
                    (SELECT COUNT(*) FROM review_comments rc WHERE rc.review_id = r.id) as comments_count,
                    EXISTS(SELECT 1 FROM review_likes rl WHERE rl.review_id = r.id AND rl.user_id = $3) as has_liked
-            FROM reviews r
-            JOIN users u ON r.user_id = u.id
-            WHERE r.igdb_game_id = $1
-            ORDER BY r.created_at DESC
-            LIMIT $2 OFFSET $4
+                FROM reviews r
+                JOIN users u ON r.user_id = u.id
+                WHERE r.igdb_game_id = $1
+                ORDER BY r.created_at DESC
+                LIMIT $2 OFFSET $4
             `;
             execValues = [igdbGameId, limit, currentUserId, offset];
         } else {
             execQuery = `
-                 SELECT r.*, 
+                SELECT r.*, 
                    u.username, u.avatar_url, u.avatar_static_url,
+                   ${EQUIPPED_BADGES_SQL},
                    (SELECT COUNT(*) FROM review_likes rl WHERE rl.review_id = r.id) as likes_count,
                    (SELECT COUNT(*) FROM review_comments rc WHERE rc.review_id = r.id) as comments_count,
                    false as has_liked
-            FROM reviews r
-            JOIN users u ON r.user_id = u.id
-            WHERE r.igdb_game_id = $1
-            ORDER BY r.created_at DESC
-            LIMIT $2 OFFSET $3
+                FROM reviews r
+                JOIN users u ON r.user_id = u.id
+                WHERE r.igdb_game_id = $1
+                ORDER BY r.created_at DESC
+                LIMIT $2 OFFSET $3
             `;
             execValues = [igdbGameId, limit, offset];
         }
@@ -138,7 +147,8 @@ const Review = {
                 VALUES ($1, $2, $3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                 RETURNING *
             )
-            SELECT ic.*, u.username, u.avatar_url, u.avatar_static_url
+            SELECT ic.*, u.username, u.avatar_url, u.avatar_static_url,
+                   ${EQUIPPED_BADGES_SQL}
             FROM inserted_comment ic
             JOIN users u ON ic.user_id = u.id
         `;
@@ -149,7 +159,8 @@ const Review = {
     // 9. Obtener los comentarios de una reseña
     async getComments(reviewId) {
         const query = `
-            SELECT rc.*, u.username, u.avatar_url, u.avatar_static_url
+            SELECT rc.*, u.username, u.avatar_url, u.avatar_static_url,
+                   ${EQUIPPED_BADGES_SQL}
             FROM review_comments rc
             JOIN users u ON rc.user_id = u.id
             WHERE rc.review_id = $1
@@ -210,6 +221,7 @@ const Review = {
             query = `
                  SELECT r.*, 
                         u.username, u.avatar_url, u.avatar_static_url,
+                        ${EQUIPPED_BADGES_SQL},
                         g.name as game_name, g.slug as game_slug,
                         (SELECT COUNT(*) FROM review_likes rl WHERE rl.review_id = r.id) as likes_count,
                         (SELECT COUNT(*) FROM review_comments rc WHERE rc.review_id = r.id) as comments_count,
@@ -225,6 +237,7 @@ const Review = {
             query = `
                  SELECT r.*, 
                         u.username, u.avatar_url, u.avatar_static_url,
+                        ${EQUIPPED_BADGES_SQL},
                         g.name as game_name, g.slug as game_slug,
                         (SELECT COUNT(*) FROM review_likes rl WHERE rl.review_id = r.id) as likes_count,
                         (SELECT COUNT(*) FROM review_comments rc WHERE rc.review_id = r.id) as comments_count,
@@ -251,6 +264,7 @@ const Review = {
             query = `
                 SELECT r.*, 
                        u.username, u.avatar_url, u.avatar_static_url,
+                       ${EQUIPPED_BADGES_SQL},
                        g.name as game_name, g.slug as game_slug,
                        (SELECT COUNT(*) FROM review_likes rl WHERE rl.review_id = r.id) as likes_count,
                        (SELECT COUNT(*) FROM review_comments rc WHERE rc.review_id = r.id) as comments_count,
@@ -266,6 +280,7 @@ const Review = {
             query = `
                 SELECT r.*, 
                        u.username, u.avatar_url, u.avatar_static_url,
+                       ${EQUIPPED_BADGES_SQL},
                        g.name as game_name, g.slug as game_slug,
                        (SELECT COUNT(*) FROM review_likes rl WHERE rl.review_id = r.id) as likes_count,
                        (SELECT COUNT(*) FROM review_comments rc WHERE rc.review_id = r.id) as comments_count,
@@ -304,6 +319,7 @@ const Review = {
             query = `
                 SELECT r.*, 
                        u.username, u.avatar_url, u.avatar_static_url,
+                       ${EQUIPPED_BADGES_SQL},
                        g.name as game_name, g.slug as game_slug,
                        (SELECT COUNT(*) FROM review_likes rl WHERE rl.review_id = r.id) as likes_count,
                        (SELECT COUNT(*) FROM review_comments rc WHERE rc.review_id = r.id) as comments_count,
@@ -318,6 +334,7 @@ const Review = {
             query = `
                 SELECT r.*, 
                        u.username, u.avatar_url, u.avatar_static_url,
+                       ${EQUIPPED_BADGES_SQL},
                        g.name as game_name, g.slug as game_slug,
                        (SELECT COUNT(*) FROM review_likes rl WHERE rl.review_id = r.id) as likes_count,
                        (SELECT COUNT(*) FROM review_comments rc WHERE rc.review_id = r.id) as comments_count,
@@ -355,6 +372,7 @@ const Review = {
             query = `
                 SELECT r.*, 
                        u.username, u.avatar_url, u.avatar_static_url,
+                       ${EQUIPPED_BADGES_SQL},
                        g.name as game_name, g.slug as game_slug,
                        (SELECT COUNT(*) FROM review_likes rl WHERE rl.review_id = r.id) as likes_count,
                        (SELECT COUNT(*) FROM review_comments rc WHERE rc.review_id = r.id) as comments_count,
@@ -371,6 +389,7 @@ const Review = {
             query = `
                 SELECT r.*, 
                        u.username, u.avatar_url, u.avatar_static_url,
+                       ${EQUIPPED_BADGES_SQL},
                        g.name as game_name, g.slug as game_slug,
                        (SELECT COUNT(*) FROM review_likes rl WHERE rl.review_id = r.id) as likes_count,
                        (SELECT COUNT(*) FROM review_comments rc WHERE rc.review_id = r.id) as comments_count,

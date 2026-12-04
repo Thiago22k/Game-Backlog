@@ -1,5 +1,26 @@
 const pool = require('../config/database');
 
+const EQUIPPED_BADGES_SQL = `
+    COALESCE((
+        SELECT json_agg(
+            json_build_object(
+                'slug', best.slug,
+                'name', best.name
+            ) ORDER BY best.slot_idx ASC
+        )
+        FROM (
+            SELECT DISTINCT ON (ub_idx.slot_idx)
+                bd.slug,
+                bd.name,
+                ub_idx.slot_idx
+            FROM unnest(u.featured_badges) WITH ORDINALITY AS ub_idx(gk, slot_idx)
+            JOIN badge_definitions bd ON bd.group_key = ub_idx.gk AND bd.is_active = true
+            JOIN user_badges ub ON ub.user_id = u.id AND ub.badge_slug = bd.slug
+            ORDER BY ub_idx.slot_idx ASC, bd.tier DESC
+        ) best
+    ), '[]'::json) AS equipped_badges
+`;
+
 const Collection = {
     // Crear una nueva colección
     async createCollection(userId, title, description = '', isPublic = true) {
@@ -40,7 +61,11 @@ const Collection = {
     // Obtener detalles de una colección específica
     async getCollectionById(collectionId) {
         const query = `
-            SELECT c.*, u.username as creator_username, u.avatar_url as creator_avatar_url, u.avatar_static_url as creator_avatar_static_url
+            SELECT c.*, 
+                   u.username as creator_username, 
+                   u.avatar_url as creator_avatar_url, 
+                   u.avatar_static_url as creator_avatar_static_url,
+                   ${EQUIPPED_BADGES_SQL}
             FROM collections c 
             JOIN users u ON c.user_id = u.id 
             WHERE c.id = $1
@@ -143,7 +168,6 @@ const Collection = {
             // 2. Verificar que el juego no está ya en la colección
             const duplicateCheck = await client.query('SELECT id FROM collection_games WHERE collection_id = $1 AND igdb_game_id = $2', [collectionId, igdbGameId]);
             if (duplicateCheck.rows.length > 0) {
-                // Ya existe, podemos retornar null o lanzar error. En este caso retornamos objeto para identificar duplicado.
                 return { isDuplicate: true };
             }
 
@@ -212,16 +236,13 @@ const Collection = {
     },
 
     async toggleLike(collectionId, userId) {
-        // Verificar si ya existe el like
         const checkQuery = 'SELECT id FROM collection_likes WHERE collection_id = $1 AND user_id = $2';
         const checkResult = await pool.query(checkQuery, [collectionId, userId]);
 
         if (checkResult.rows.length > 0) {
-            // Si existe, lo borramos (Unlike)
             await pool.query('DELETE FROM collection_likes WHERE collection_id = $1 AND user_id = $2', [collectionId, userId]);
             return { liked: false };
         } else {
-            // Si no existe, lo creamos (Like)
             await pool.query('INSERT INTO collection_likes (collection_id, user_id) VALUES ($1, $2)', [collectionId, userId]);
             return { liked: true };
         }
@@ -254,7 +275,9 @@ const Collection = {
 
     async getComments(collectionId) {
         const query = `
-            SELECT cc.id, cc.content, cc.created_at, u.id as user_id, u.username, u.avatar_url, u.avatar_static_url
+            SELECT cc.id, cc.content, cc.created_at, 
+                   u.id as user_id, u.username, u.avatar_url, u.avatar_static_url,
+                   ${EQUIPPED_BADGES_SQL}
             FROM collection_comments cc
             JOIN users u ON cc.user_id = u.id
             WHERE cc.collection_id = $1
@@ -265,7 +288,6 @@ const Collection = {
     },
 
     async deleteComment(commentId, userId) {
-        // Asegurarse de que el usuario que borra es el dueño del comentario
         const query = 'DELETE FROM collection_comments WHERE id = $1 AND user_id = $2 RETURNING *';
         const result = await pool.query(query, [commentId, userId]);
         return result.rows[0];
@@ -327,7 +349,6 @@ const Collection = {
 
     // Reportar una colección
     async reportCollection(collectionId, userId, reason, details) {
-        // Verificar si ya existe un reporte pendiente de este usuario para esta colección
         const checkQuery = 'SELECT id FROM collection_reports WHERE collection_id = $1 AND user_id = $2 AND status = $3';
         const existing = await pool.query(checkQuery, [collectionId, userId, 'pending']);
 

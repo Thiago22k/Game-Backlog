@@ -17,6 +17,7 @@ const MODES = [
     {
         id: 'for_you',
         label: 'For You',
+        tag: 'Personalized',
         description: 'Tailored to your ratings, completed titles, likes & Steam playtime',
         icon: Astroid,
         requiresAuth: false,
@@ -24,6 +25,7 @@ const MODES = [
     {
         id: 'hidden_gems',
         label: 'Hidden Gems',
+        tag: 'Under the Radar',
         description: 'Critically acclaimed titles off the mainstream radar',
         icon: Gem,
         requiresAuth: false,
@@ -31,6 +33,7 @@ const MODES = [
     {
         id: 'backlog',
         label: 'From Your Backlog',
+        tag: 'Owned Library',
         description: 'Best picks to play next from games you already own',
         icon: Archive,
         requiresAuth: true,
@@ -38,6 +41,7 @@ const MODES = [
     {
         id: 'because_you_played',
         label: 'Similar to a Favorite',
+        tag: 'Deep Dive',
         description: 'Deep-dive recommendations anchored to one of your games',
         icon: Compass,
         requiresAuth: true,
@@ -303,12 +307,15 @@ const Recommendations = () => {
         <div className="min-h-screen bg-surface-canvas text-ink-primary flex flex-col">
             <Navbar transparentMode={false} />
 
-            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-16">
+            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-16 space-y-6">
                 {/* Guest Banner */}
                 {!isAuthenticated && (
-                    <div className="mb-6 rounded-2xl bg-surface-card shadow-md shadow-black/30  p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div className="rounded-2xl bg-surface-card shadow-md shadow-black/30 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div>
-                            <h2 className="text-sm font-bold text-ink-primary">
+                            <span className="text-selection text-[10px] font-black uppercase tracking-[0.2em] block mb-1">
+                                Guest Preview
+                            </span>
+                            <h2 className="text-base font-bold text-ink-primary">
                                 Sign in to unlock personalized recommendations
                             </h2>
                             <p className="text-xs text-ink-secondary mt-0.5">
@@ -318,7 +325,7 @@ const Recommendations = () => {
                         <button
                             type="button"
                             onClick={() => navigate('/login')}
-                            className={`px-4 py-2 rounded-xl bg-action hover:bg-action-hover active:bg-action-active text-action-ink font-bold text-xs flex items-center gap-2 transition-colors shrink-0 cursor-pointer ${focusClasses}`}
+                            className={`px-4 py-2.5 rounded-xl bg-action hover:bg-action-hover active:bg-action-active text-action-ink font-black text-xs uppercase tracking-wider flex items-center gap-2 transition-all duration-200 hover:-translate-y-0.5 shadow-md shadow-black/30 shrink-0 cursor-pointer ${focusClasses}`}
                         >
                             <LogIn size={14} />
                             Sign In
@@ -327,51 +334,52 @@ const Recommendations = () => {
                 )}
 
                 {/* Header */}
-                <div className="mb-8">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                        <div>
-                            <h1 className="text-3xl md:text-4xl font-black tracking-tight text-ink-primary flex items-center gap-3">
-                                <Astroid className="text-selection" size={28} />
-                                {isAuthenticated ? 'Recommended for You' : 'Curated Picks'}
-                            </h1>
-                            <p className="text-ink-secondary text-sm mt-1">
-                                {isAuthenticated
-                                    ? MODES.find((m) => m.id === mode)?.description
-                                    : 'Critically acclaimed titles and community favorites across genres'}
-                            </p>
-                        </div>
-
-                        {/* Taste Profile Chips (only authenticated) */}
-                        {isAuthenticated && profileSummary && profileSummary.seed_count > 0 && (
-                            <div className="flex flex-wrap items-center gap-2 text-xs">
-                                <span className="text-ink-muted">Top affinities:</span>
-                                {profileSummary.top_genres?.map((g) => (
-                                    <span
-                                        key={`tg-${g.id}`}
-                                        className="px-2.5 py-1 rounded-full bg-surface-elevated text-ink-secondary font-medium"
-                                    >
-                                        {g.name}
-                                    </span>
-                                ))}
-                                {profileSummary.top_themes?.slice(0, 2).map((t) => (
-                                    <span
-                                        key={`tt-${t.id}`}
-                                        className="px-2.5 py-1 rounded-full bg-selection-bg text-selection font-medium"
-                                    >
-                                        {t.name}
-                                    </span>
-                                ))}
-                            </div>
-                        )}
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <h1 className="text-3xl font-black tracking-tight text-ink-primary flex items-center gap-3">
+                            <Astroid className="text-selection shrink-0" size={28} />
+                            {isAuthenticated ? 'Recommended for You' : 'Curated Picks'}
+                        </h1>
+                        <p className="text-ink-secondary text-sm mt-1">
+                            {isAuthenticated
+                                ? MODES.find((m) => m.id === mode)?.description
+                                : 'Critically acclaimed titles and community favorites across genres'}
+                        </p>
                     </div>
+
+                    {/* Taste Profile Chips (only authenticated) */}
+                    {isAuthenticated && profileSummary && profileSummary.seed_count > 0 && (
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[11px] font-black uppercase tracking-widest text-ink-muted mr-1">
+                                Top Affinities
+                            </span>
+                            {profileSummary.top_genres?.map((g) => (
+                                <span
+                                    key={`tg-${g.id}`}
+                                    className="px-3 py-1 rounded-full bg-surface-card shadow-sm text-ink-secondary text-xs font-bold"
+                                >
+                                    {g.name}
+                                </span>
+                            ))}
+                            {profileSummary.top_themes?.slice(0, 2).map((t) => (
+                                <span
+                                    key={`tt-${t.id}`}
+                                    className="px-3 py-1 rounded-full bg-selection/15 text-selection text-xs font-bold"
+                                >
+                                    {t.name}
+                                </span>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
-                {/* Mode Selector Tabs */}
-                <div className={`grid grid-cols-1 sm:grid-cols-2 ${isAuthenticated ? 'lg:grid-cols-4' : 'lg:grid-cols-2'} gap-3 mb-6`}>
+                {/* Mode Selector Cards */}
+                <div className={`grid grid-cols-1 sm:grid-cols-2 ${isAuthenticated ? 'lg:grid-cols-4' : 'lg:grid-cols-2'} gap-4 lg:gap-5`}>
                     {visibleModes.map((m) => {
                         const Icon = m.icon;
                         const active = mode === m.id;
                         const label = !isAuthenticated && m.id === 'for_you' ? 'Top Rated' : m.label;
+                        const tag = !isAuthenticated && m.id === 'for_you' ? 'Community' : m.tag;
                         const desc = !isAuthenticated && m.id === 'for_you'
                             ? 'Highest-rated releases across all genres and platforms'
                             : m.description;
@@ -380,18 +388,23 @@ const Recommendations = () => {
                                 key={m.id}
                                 type="button"
                                 onClick={() => setMode(m.id)}
-                                className={`text-left p-4 rounded-xl border border-transparent cursor-pointer transition-all ${focusClasses} ${active
-                                    ? 'bg-surface-card shadow-lg shadow-black/40 ring-1 ring-selection-border'
-                                    : 'bg-surface-card/60 hover:bg-surface-hover'
+                                className={`text-left p-5 rounded-2xl shadow-md shadow-black/30 cursor-pointer transition-all duration-200 group flex flex-col justify-between ${focusClasses} ${active
+                                        ? 'bg-surface-elevated ring-2 ring-selection shadow-xl shadow-black/50 -translate-y-1'
+                                        : 'bg-surface-card hover:bg-surface-hover hover:-translate-y-1'
                                     }`}
                             >
-                                <div className="flex items-center gap-2 mb-1">
-                                    <Icon size={16} className={active ? 'text-selection' : 'text-ink-secondary'} />
-                                    <span className={`font-bold text-sm ${active ? 'text-selection' : 'text-ink-primary'}`}>
+                                <div>
+                                    <div className="flex items-center justify-between gap-2 mb-2">
+                                        <span className={`text-[10px] font-black uppercase tracking-[0.2em] ${active ? 'text-selection' : 'text-ink-muted group-hover:text-action transition-colors'}`}>
+                                            {tag}
+                                        </span>
+                                        <Icon size={16} className={active ? 'text-selection' : 'text-ink-secondary group-hover:text-action transition-colors'} />
+                                    </div>
+                                    <span className={`block text-base font-black mb-1 transition-colors ${active ? 'text-ink-primary' : 'text-ink-primary group-hover:text-action'}`}>
                                         {label}
                                     </span>
+                                    <p className="text-xs text-ink-secondary line-clamp-2 leading-relaxed">{desc}</p>
                                 </div>
-                                <p className="text-xs text-ink-secondary line-clamp-2">{desc}</p>
                             </button>
                         );
                     })}
@@ -399,60 +412,68 @@ const Recommendations = () => {
 
                 {/* Seed Picker for "Because You Played" mode */}
                 {isAuthenticated && mode === 'because_you_played' && (
-                    <div className="bg-surface-card rounded-xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
-                        <span className="text-xs font-bold uppercase tracking-wider text-selection whitespace-nowrap">
-                            Anchor Game:
-                        </span>
-                        <div className="flex-1 max-w-md">
+                    <div className="bg-surface-card rounded-2xl p-5 shadow-md shadow-black/30 flex flex-col sm:flex-row sm:items-center gap-4">
+                        <div className="shrink-0">
+                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-selection block">
+                                Anchor Game
+                            </span>
+                            <span className="text-xs text-ink-secondary font-semibold">
+                                Pick a title from your library
+                            </span>
+                        </div>
+                        <div className="flex-1 max-w-md bg-surface-deep rounded-xl p-1">
                             {seedOptions.length > 0 ? (
                                 <CustomSelect options={seedOptions} value={seedGameId} onChange={setSeedGameId} />
                             ) : (
-                                <p className="text-xs text-ink-secondary">Add or rate a game in your library first to use this mode.</p>
+                                <p className="text-xs text-ink-muted font-bold uppercase tracking-wider px-3 py-2">
+                                    Add or rate a game in your library first
+                                </p>
                             )}
                         </div>
                     </div>
                 )}
 
                 {/* Filter Bar */}
-                <div className="bg-surface-card rounded-xl p-4 mb-8">
-                    <div className="flex items-center justify-between mb-3">
-                        <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink-secondary">
-                            <SlidersHorizontal size={14} className="text-selection" /> Refine Results
-                        </span>
+                <div className="bg-surface-card rounded-2xl p-6 shadow-md shadow-black/30">
+                    <div className="flex items-center justify-between mb-5">
+                        <h4 className="inline-flex items-center gap-2 text-base font-bold text-ink-primary">
+                            <SlidersHorizontal size={16} className="text-selection" />
+                            Refine Results
+                        </h4>
                         {hasActiveFilters && (
                             <button
                                 type="button"
                                 onClick={resetFilters}
-                                className={`inline-flex items-center gap-1 text-xs font-semibold text-action hover:text-action-hover rounded-sm transition-colors cursor-pointer ${focusClasses}`}
+                                className={`inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-action hover:text-action-hover rounded-lg px-2.5 py-1 bg-surface-deep hover:bg-surface-hover transition-colors cursor-pointer ${focusClasses}`}
                             >
-                                <RotateCcw size={12} /> Reset filters
+                                <RotateCcw size={12} /> Reset Filters
                             </button>
                         )}
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
                         <div>
-                            <label className="block text-[11px] text-ink-secondary mb-1">Platform</label>
+                            <label className="block text-[11px] font-black uppercase tracking-widest text-ink-muted mb-1.5">Platform</label>
                             <CustomSelect options={PLATFORM_OPTIONS} value={platformId} onChange={setPlatformId} />
                         </div>
                         <div>
-                            <label className="block text-[11px] text-ink-secondary mb-1">Include Genre</label>
+                            <label className="block text-[11px] font-black uppercase tracking-widest text-ink-muted mb-1.5">Include Genre</label>
                             <CustomSelect options={genreSelectOptions} value={genreId} onChange={setGenreId} />
                         </div>
                         <div>
-                            <label className="block text-[11px] text-ink-secondary mb-1">Exclude Genre</label>
+                            <label className="block text-[11px] font-black uppercase tracking-widest text-ink-muted mb-1.5">Exclude Genre</label>
                             <CustomSelect options={excludeGenreSelectOptions} value={excludeGenreId} onChange={setExcludeGenreId} />
                         </div>
                         <div>
-                            <label className="block text-[11px] text-ink-secondary mb-1">Game Mode</label>
+                            <label className="block text-[11px] font-black uppercase tracking-widest text-ink-muted mb-1.5">Game Mode</label>
                             <CustomSelect options={GAME_MODE_OPTIONS} value={gameModeId} onChange={setGameModeId} />
                         </div>
                         <div>
-                            <label className="block text-[11px] text-ink-secondary mb-1">Release Era</label>
+                            <label className="block text-[11px] font-black uppercase tracking-widest text-ink-muted mb-1.5">Release Era</label>
                             <CustomSelect options={MIN_YEAR_OPTIONS} value={minYear} onChange={setMinYear} />
                         </div>
                         <div>
-                            <label className="block text-[11px] text-ink-secondary mb-1">Min Score</label>
+                            <label className="block text-[11px] font-black uppercase tracking-widest text-ink-muted mb-1.5">Min Score</label>
                             <CustomSelect options={MIN_RATING_OPTIONS} value={minRating} onChange={setMinRating} />
                         </div>
                     </div>
@@ -466,22 +487,26 @@ const Recommendations = () => {
                         ))}
                     </div>
                 ) : games.length === 0 ? (
-                    <div className="bg-surface-card rounded-xl p-12 text-center">
-                        <p className="text-ink-primary font-medium mb-2">No recommendations matched this exact combination.</p>
-                        <p className="text-xs text-ink-muted mb-4">
-                            {mode === 'backlog'
-                                ? 'Your backlog is empty or none of your backlog games match the active filters.'
-                                : 'Try relaxing one of the filters or switching recommendation mode.'}
-                        </p>
-                        {hasActiveFilters && (
-                            <button
-                                type="button"
-                                onClick={resetFilters}
-                                className={`bg-action hover:bg-action-hover active:bg-action-active text-action-ink px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${focusClasses}`}
-                            >
-                                Clear Filters
-                            </button>
-                        )}
+                    <div className="bg-surface-card rounded-2xl p-6 shadow-md shadow-black/30">
+                        <div className="flex flex-col items-center justify-center py-12 px-4 border-2 border-dashed border-line-subtle rounded-xl text-center">
+                            <p className="text-ink-muted text-xs font-black italic uppercase tracking-widest mb-2">
+                                No recommendations matched this exact combination
+                            </p>
+                            <p className="text-xs text-ink-secondary mb-5 max-w-md">
+                                {mode === 'backlog'
+                                    ? 'Your backlog is empty or none of your backlog games match the active filters.'
+                                    : 'Try relaxing one of the filters or switching recommendation mode.'}
+                            </p>
+                            {hasActiveFilters && (
+                                <button
+                                    type="button"
+                                    onClick={resetFilters}
+                                    className={`bg-action hover:bg-action-hover active:bg-action-active text-action-ink px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${focusClasses}`}
+                                >
+                                    Clear Filters
+                                </button>
+                            )}
+                        </div>
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
@@ -495,11 +520,11 @@ const Recommendations = () => {
                                     onRatingChange={handleRatingChange}
                                 />
                                 {isAuthenticated && game.reasons?.length > 0 && (
-                                    <div className="mt-2 px-1 space-y-0.5">
+                                    <div className="mt-2.5 bg-surface-card/70 rounded-xl px-3 py-2 space-y-1">
                                         {game.reasons.map((reason, idx) => (
                                             <p
                                                 key={idx}
-                                                className="text-[11px] text-ink-secondary truncate flex items-center gap-1"
+                                                className="text-[11px] font-semibold text-ink-secondary truncate flex items-center gap-1.5"
                                                 title={reason}
                                             >
                                                 <Astroid size={10} className="text-selection shrink-0" />
