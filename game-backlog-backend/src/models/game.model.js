@@ -293,6 +293,35 @@ const Game = {
     const { rows } = await pool.query(query, values);
     return rows;
   },
+
+  // Obtener sesiones de juego de un usuario filtradas por mes (YYYY-MM)
+  async getUserSessionsByMonth(userId, year, month, tz = 'UTC') {
+    const query = `
+      SELECT
+        gs.id,
+        gs.igdb_game_id,
+        gs.duration_minutes,
+        gs.source,
+        gs.started_at,
+        gs.ended_at,
+        COALESCE(ug.status, 'playing') AS game_status,
+        ic.name AS game_name,
+        ic.slug AS game_slug,
+        ic.data->'cover'->>'image_id' AS cover_image_id
+      FROM game_sessions gs
+      LEFT JOIN user_games ug
+        ON ug.user_id = gs.user_id AND ug.igdb_game_id = gs.igdb_game_id
+      LEFT JOIN igdb_cache ic
+        ON ic.igdb_id = gs.igdb_game_id
+      WHERE gs.user_id = $1
+        AND EXTRACT(YEAR FROM gs.started_at AT TIME ZONE $4) = $2
+        AND EXTRACT(MONTH FROM gs.started_at AT TIME ZONE $4) = $3
+      ORDER BY gs.started_at ASC
+    `;
+
+    const { rows } = await pool.query(query, [userId, year, month, tz]);
+    return rows;
+  },
 };
 
 module.exports = Game;

@@ -570,6 +570,78 @@ const logGameSession = async (req, res) => {
   }
 };
 
+// Obtener sesiones mensuales de un usuario para el calendario de perfil
+const getUserSessions = async (req, res) => {
+  try {
+    const requestingUserId = req.user?.userId;
+    const { username } = req.params;
+
+    const now = new Date();
+    const year = parseInt(req.query.year, 10) || now.getUTCFullYear();
+    const month = parseInt(req.query.month, 10) || (now.getUTCMonth() + 1);
+    const tz = typeof req.query.tz === 'string' && req.query.tz.length <= 64 ? req.query.tz : 'UTC';
+
+    if (month < 1 || month > 12 || year < 2000 || year > 2100) {
+      return res.status(400).json({ error: 'Parámetros year/month inválidos' });
+    }
+
+    const user = await User.findByUsername(username);
+    if (!user) {
+      return res.status(404).json({ error: 'Usuario no encontrado' });
+    }
+
+    if (!user.is_profile_public && user.id !== requestingUserId) {
+      return res.json({
+        sessions: [],
+        is_profile_public: false,
+        year,
+        month,
+      });
+    }
+
+    const rows = await Game.getUserSessionsByMonth(user.id, year, month, tz);
+
+    // Fallback si algún juego no tenía entrada en igdb_cache
+    const missingIds = [
+      ...new Set(rows.filter((r) => !r.game_name).map((r) => r.igdb_game_id)),
+    ];
+    let fallbackMap = new Map();
+    if (missingIds.length > 0) {
+      const details = await igdbService.getGamesByIds(missingIds);
+      fallbackMap = new Map(details.map((g) => [g.id, g]));
+    }
+
+    const sessions = rows.map((r) => {
+      const fb = fallbackMap.get(r.igdb_game_id);
+      const imageId = r.cover_image_id || fb?.cover?.image_id || null;
+      return {
+        id: r.id,
+        igdb_game_id: r.igdb_game_id,
+        game_name: r.game_name || fb?.name || 'Unknown Game',
+        game_slug: r.game_slug || fb?.slug || String(r.igdb_game_id),
+        cover_url: imageId
+          ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${imageId}.jpg`
+          : null,
+        status: r.game_status,
+        duration_minutes: Number(r.duration_minutes) || 0,
+        source: r.source,
+        started_at: r.started_at,
+        ended_at: r.ended_at,
+      };
+    });
+
+    res.json({
+      sessions,
+      is_profile_public: user.is_profile_public,
+      year,
+      month,
+    });
+  } catch (error) {
+    console.error('Error en getUserSessions:', error);
+    res.status(500).json({ error: 'Error al obtener las sesiones de juego' });
+  }
+};
+
 module.exports = {
   searchGames,
   getGameDetails,
@@ -587,4 +659,5 @@ module.exports = {
   getGameStatUsers,
   getRecommendations,
   logGameSession,
+  getUserSessions,
 };

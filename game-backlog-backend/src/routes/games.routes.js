@@ -16,6 +16,7 @@ router.get('/platforms', memoryCache(3600), gamesController.getPlatforms);
 router.get('/explore', memoryCache(180), gamesController.exploreGames);
 router.get('/recommendations', optionalAuth, gamesController.getRecommendations);
 router.get('/user/:username', optionalAuth, gamesController.getUserGames);
+router.get('/user/:username/sessions', optionalAuth, gamesController.getUserSessions);
 
 router.get('/stats/:igdb_game_id', gamesController.getGameStats);
 router.get('/stats/:igdb_game_id/:stat/users', gamesController.getGameStatUsers);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useNavigate, useParams, useLocation, Link } from 'react-router-dom';
-import { Star, LayoutDashboard, Gamepad2, PlayingCardsFan, Lock, Camera, Trash2, Pencil, X, Settings as SettingsIcon, Image as ImageIcon, User as UserIcon, Link as LinkIcon, LayoutList, Heart, Flag, UserPlus, UserMinus, Users, Award, Check } from 'lucide-react';
+import { CalendarDays, Star, LayoutDashboard, Gamepad2, PlayingCardsFan, Lock, Camera, Trash2, Pencil, X, Settings as SettingsIcon, Image as ImageIcon, User as UserIcon, Link as LinkIcon, LayoutList, Heart, Flag, UserPlus, UserMinus, Users, Award, Check } from 'lucide-react';
 import CustomSelect from '../../components/common/CustomSelect';
 import { useAuth } from '../../context/AuthContext';
 import { useGames } from '../../hooks/useGames';
@@ -339,6 +339,7 @@ const ProfileLayout = () => {
     const tabs = [
         { name: 'Stats', path: `/profile/${username}`, icon: LayoutDashboard },
         { name: 'Games', path: `/profile/${username}/games`, icon: Gamepad2 },
+        { name: 'Sessions', path: `/profile/${username}/sessions`, icon: CalendarDays },
         { name: 'Collections', path: `/profile/${username}/collections`, icon: PlayingCardsFan },
         { name: 'Reviews', path: `/profile/${username}/reviews`, icon: Star },
         { name: 'Badges', path: `/profile/${username}/badges`, icon: Award },

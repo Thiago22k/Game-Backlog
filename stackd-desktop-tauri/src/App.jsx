@@ -25,6 +25,7 @@ import AdminDashboard from "./pages/moderation/AdminDashboard";
 
 import ProfileLayout from "./pages/profile/ProfileLayout";
 import ProfileGames from "./pages/profile/ProfileGames";
+import ProfileSessions from "./pages/profile/ProfileSessions";
 import ProfileActivity from "./pages/profile/ProfileActivity";
 import ProfileCollections from "./pages/profile/ProfileCollections";
 import ProfileLikes from "./pages/profile/ProfileLikes";
@@ -101,6 +102,7 @@ export default function App() {
               <Route index element={<ProfileStats />} />
               <Route path="stats" element={<ProfileStats />} />
               <Route path="games" element={<ProfileGames />} />
+              <Route path="sessions" element={<ProfileSessions />} />
               <Route path="activity" element={<ProfileActivity />} />
               <Route path="collections" element={<ProfileCollections />} />
               <Route path="likes" element={<ProfileLikes />} />

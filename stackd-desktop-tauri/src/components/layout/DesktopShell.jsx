@@ -186,12 +186,22 @@ export default function DesktopShell() {
                 .catch(() => { });
         };
 
-        const persistSessionMinutes = async (game, minutesToSave, { isFinal = false } = {}) => {
+        const formatMinutesLabel = (totalMins) => {
+            if (totalMins < 60) return `${totalMins}m`;
+            const hrs = Math.floor(totalMins / 60);
+            const mins = totalMins % 60;
+            return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`;
+        };
+
+        const persistSessionMinutes = async (
+            game,
+            minutesToSave,
+            { isFinal = false, totalSessionMinutes = minutesToSave } = {}
+        ) => {
             if (!game || minutesToSave < 1) return false;
             const gameId = game.igdb_game_id;
             const linked = getAllLinkedExecutables()[String(gameId)];
 
-            // Permitir guardar si está verificado localmente O si es un juego de la biblioteca del usuario
             const canLog = linked?.verified !== false;
             if (!canLog) return false;
 
@@ -200,59 +210,106 @@ export default function DesktopShell() {
                     minutes: minutesToSave,
                 });
 
-                const nowIso = new Date().toISOString();
-                setLibraryGames((prev) =>
-                    prev.map((item) =>
-                        item.igdb_game_id === gameId
-                            ? {
-                                ...item,
-                                playtime_minutes:
-                                    Number(item.playtime_minutes || 0) + minutesToSave,
-                                last_played_at: nowIso,
-                            }
-                            : item
-                    )
-                );
-                window.dispatchEvent(new Event("stackd:library-updated"));
+                if (activeSessionRef.current?.game?.igdb_game_id === gameId) {
+                    activeSessionRef.current.savedMinutes =
+                        (activeSessionRef.current.savedMinutes || 0) + minutesToSave;
+                }
 
                 if (isFinal) {
+                    const label = formatMinutesLabel(totalSessionMinutes);
                     toast.success(
-                        `Saved ${minutesToSave}m of playtime for ${game.name || game.game_details?.name || "game"}`,
+                        `Saved ${label} session for ${game.name || game.game_details?.name || "game"}`,
                         { id: `session-saved-${gameId}` }
                     );
                 }
 
                 const unlocked = res.data?.newly_unlocked || [];
-                unlocked.forEach((badge) => {
-                    toast.success(`Badge unlocked: ${badge.name}!`, {
-                        id: `badge-unlocked-${badge.slug}`,
-                        duration: 5000,
+                if (isFinal) {
+                    unlocked.forEach((badge) => {
+                        toast.success(`Badge unlocked: ${badge.name}!`, {
+                            id: `badge-unlocked-${badge.slug}`,
+                            duration: 5000,
+                        });
                     });
-                });
+                } else if (
+                    unlocked.length > 0 &&
+                    activeSessionRef.current?.game?.igdb_game_id === gameId
+                ) {
+                    const existing = activeSessionRef.current.pendingBadges || [];
+                    activeSessionRef.current.pendingBadges = [...existing, ...unlocked];
+                }
 
                 return true;
             } catch (err) {
                 console.error("Error logging session:", err?.response?.data || err);
-                toast.error(
-                    `Session sync failed: ${err?.response?.data?.error || err.message || "Network error"}`,
-                    { id: `session-err-${gameId}` }
-                );
+                if (isFinal) {
+                    toast.error(
+                        `Session sync failed: ${err?.response?.data?.error || err.message || "Network error"}`,
+                        { id: `session-err-${gameId}` }
+                    );
+                }
                 return false;
             }
         };
 
         const handleSessionEnded = async (sessionSnapshot) => {
             if (!sessionSnapshot?.game || !sessionSnapshot?.lastSavedMs) return;
-            const remainingMinutes = Math.floor((Date.now() - sessionSnapshot.lastSavedMs) / 60000);
+            const now = Date.now();
+            const remainingMinutes = Math.floor((now - sessionSnapshot.lastSavedMs) / 60000);
+            const totalSessionMinutes = Math.max(
+                remainingMinutes,
+                Math.floor((now - sessionSnapshot.startMs) / 60000)
+            );
 
             recordLocalLastPlayed(sessionSnapshot.game.igdb_game_id);
-            window.dispatchEvent(new Event("stackd:library-updated"));
 
+            let loggedRemaining = false;
             if (remainingMinutes >= 1) {
-                await persistSessionMinutes(sessionSnapshot.game, remainingMinutes, {
+                loggedRemaining = await persistSessionMinutes(sessionSnapshot.game, remainingMinutes, {
                     isFinal: true,
+                    totalSessionMinutes,
+                });
+            } else if (totalSessionMinutes >= 1) {
+                // Todos los minutos ya se guardaron en el último checkpoint exacto (ej. 15m, 20m)
+                const label = formatMinutesLabel(totalSessionMinutes);
+                toast.success(
+                    `Saved ${label} session for ${sessionSnapshot.game.name || sessionSnapshot.game.game_details?.name || "game"}`,
+                    { id: `session-saved-${sessionSnapshot.game.igdb_game_id}` }
+                );
+            }
+
+            const pendingBadges = sessionSnapshot.pendingBadges || [];
+            if (pendingBadges.length > 0) {
+                const seen = new Set();
+                pendingBadges.forEach((badge) => {
+                    if (!badge?.slug || seen.has(badge.slug)) return;
+                    seen.add(badge.slug);
+                    toast.success(`Badge unlocked: ${badge.name}!`, {
+                        id: `badge-unlocked-${badge.slug}`,
+                        duration: 5000,
+                    });
                 });
             }
+
+            const totalSavedMinutes =
+                (sessionSnapshot.savedMinutes || 0) + (loggedRemaining ? remainingMinutes : 0);
+            if (totalSavedMinutes > 0) {
+                const nowIso = new Date().toISOString();
+                const gameId = sessionSnapshot.game.igdb_game_id;
+                setLibraryGames((prev) =>
+                    prev.map((item) =>
+                        item.igdb_game_id === gameId
+                            ? {
+                                ...item,
+                                playtime_minutes:
+                                    Number(item.playtime_minutes || 0) + totalSavedMinutes,
+                                last_played_at: nowIso,
+                            }
+                            : item
+                    )
+                );
+            }
+            window.dispatchEvent(new Event("stackd:library-updated"));
         };
 
         const scan = async () => {

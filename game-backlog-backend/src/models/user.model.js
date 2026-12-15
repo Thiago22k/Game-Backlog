@@ -265,6 +265,7 @@ const User = {
     const query = `
       INSERT INTO profile_reports (reported_user_id, reporter_id, reason, details)
       VALUES ($1, $2, $3, $4)
+      ON CONFLICT (reported_user_id, reporter_id) DO NOTHING
       RETURNING *
     `;
     const result = await pool.query(query, [reportedUserId, reporterId, reason, details || null]);
